@@ -56,3 +56,11 @@ Owner to review the diff and say merge. Next: MR 002 (home redesign) needs desig
 ## 2026-12-17 · orchestrator (Claude Code) · Correction to the MR 001 entry
 Checked image dimensions after the PR was opened (`sips`, 29 modified webp files vs `main`): 24 are downscaled to at most 3200 px wide
 (sources 4500 to 12478 px), 5 only shrank in bytes. The brief's "keep pixel dimensions" criterion was wrong for this commit; PR 4 says so and asks the owner to confirm.
+
+## 2026-12-17 · orchestrator (Claude Code) · MR 004 chapter scrubber
+**Asked:** Continue bringing all branch content to main while MR 002 finishes.
+**Did:** Worktree `~/Developer/sagomade-wt/004`, branch `main-site/chapter-scrubber` from `main`. Added `chapter-scrubber.tsx` (wizardly `7b52865`), applied the projects-page diff of `3d2684a`
+(`git apply --3way`, clean) and the owner's uncommitted spacing edit from `~/sagomade-website` (clean), added `tools/grid-animations/assets` (10 files, 4.0M). `scripts/check.sh` passed.
+Browser, `/projects/1`: rail visible, hover card shows a section title, 0 console errors.
+**Decisions:** Assets go with this MR because MR 002's tool has scripts but no sources. The old projects-page edit in `~/sagomade-website` is now preserved here; that clone can be retired.
+**Open:** Merge after MR 002 and 003. Not checked: the other 13 project pages (same template, different data).
