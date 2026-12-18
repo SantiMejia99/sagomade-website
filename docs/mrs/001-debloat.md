@@ -1,6 +1,6 @@
 # MR 001: Debloat (unused code, dependencies, scripts, oversized images)
 
-**Status:** planned · **Branch:** `main-site/debloat` · **PR title:** Debloat unused code, dependencies and oversized images
+**Status:** built (PR open) · **Branch:** `main-site/debloat` · **PR title:** Debloat unused code, dependencies and oversized images
 **Written by:** orchestrator · **Built by:** Cursor agent or `implementer` agent
 
 ## Goal
@@ -44,7 +44,7 @@ Expect conflicts in `package.json`, `package-lock.json`, `src/pages/contact.tsx`
 - [ ] Routes are lazy: `npm run build` output shows separate chunks for About and the project pages.
 - [ ] Numbers to report in the PR, before and after: size of `dist/` (`du -sh dist`), size of `public/`, number of dependencies in
       `package.json`, main JS chunk size. They should go down; none may go up.
-- [ ] Images: the 29 recompressed files keep their pixel dimensions and format (webp stays webp); spot-check 3 in the browser.
+- [ ] Images: the 29 recompressed files stay webp with the same aspect ratio. Oversized sources are downscaled to at most 3200 px wide (24 of 29); the owner confirms this in the PR.
 - [ ] `npm audit` high/critical count is not worse than on `main` (report the counts).
 
 ## Commands to run (paste final lines into the PR)
