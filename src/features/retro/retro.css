@@ -276,7 +276,8 @@
   box-shadow:
     inset 2px 0 3px -1px color-mix(in srgb, var(--color-red-500) var(--crt-edge-fringe), transparent),
     inset -2px 0 3px -1px color-mix(in srgb, var(--color-blue-400) var(--crt-edge-fringe), transparent),
-    inset 0 0 calc(var(--retro-tube-radius) * 2 + 24px) color-mix(in srgb, var(--color-ink-950) var(--crt-vignette), transparent);
+    inset 0 0 calc(var(--retro-tube-radius) * 2 + 24px)
+      color-mix(in srgb, var(--color-ink-950) var(--crt-vignette), transparent);
   border-radius: inherit;
 }
 

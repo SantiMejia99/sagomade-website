@@ -78,3 +78,10 @@ temp/
 .Trashes
 ehthumbs.db
 Thumbs.db 
+# Append-only or generated: never reformat
+docs/
+AGENTS.md
+CLAUDE.md
+tools/
+vercel.json
+.claude/

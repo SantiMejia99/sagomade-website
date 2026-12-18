@@ -1,78 +1,101 @@
-# Personal Portfolio – SagoMade
+# Sago Made: Personal Portfolio
 
-### Video Demo:
+Portfolio site of Santiago Mejia Mora, a designer based in Toronto. Deployed on Vercel.
 
-https://youtu.be/wBHqlOYGtAY
+Video demo: https://youtu.be/wBHqlOYGtAY
 
-### Description:
+## About the project
 
-My coding journey began with learning front-end development fundamentals through **HTML and CSS**, which enabled me to transform static designs into web experiences. As I progressed, I developed an interest in creating dynamic, interactive websites, naturally drawing me toward JavaScript and modern frameworks. For my final project, I built a **personal portfolio website** that showcases my skills in a practical, personal way. This site not only demonstrates my technical abilities but also serves as a platform to present my professional work, projects, and design philosophy to potential clients and employers.
+My coding journey began with learning front-end development fundamentals through **HTML and CSS**, which enabled me to
+transform static designs into web experiences. As I progressed, I developed an interest in creating dynamic, interactive
+websites, naturally drawing me toward JavaScript and modern frameworks. This **personal portfolio website** showcases my
+skills in a practical, personal way: it demonstrates my technical abilities and presents my professional work, projects
+and design philosophy to potential clients and employers.
 
-I built this project with **React** and **TypeScript**, taking advantage of React's modular structure, scalability, and rich ecosystem. I created a **component architecture** where each section (landing page, about, contact, projects) functions as a reusable component, keeping the codebase clean and maintainable. For navigation, I used **React Router** to create a seamless multi-page experience within a single-page framework. The **landing page** features engaging scroll-based interactions, including an **infinite scroll effect** and **dynamic scroll behaviors** that reveal content and animations progressively. Rather than hardcoding pages, I implemented **dynamic page templates** that pull content from structured data, making the portfolio flexible and easy to update. I also focused on **web optimization** by minimizing asset sizes, optimizing images, and refining code structure for faster loading and smooth performance across all devices.
+The site has four parts:
 
----
+- **Home (`/`)**: a full-screen, endlessly pannable grid of project tiles floating in a dark void, curved like a CRT
+  screen. Drag, scroll or swipe in any direction; most tiles are looping video. Hovering a tile after a pause shows a
+  terminal-style readout; click a tile to open the case study. A short intro plays first.
+- **Project pages (`/projects/:id`)**: case-study template rendered from `src/data/projectData.json` (overview, vision,
+  problem, research, process, solution, impact, images and "deep dive" dialogs). On wide screens a chapter scrubber
+  (tick rail on the left) jumps between sections. Typography projects also get an interactive type playground.
+- **About (`/about`)**: links (CV, portfolio, LinkedIn, GitHub) and a "Design Uptime" calendar heatmap of logged design
+  sessions from `src/data/designActivities.json`.
+- **Contact (`/contact`)**: contact details and availability (the route exists but is not linked from the nav).
 
-### Repository Structure
+Every in-app navigation runs through a full-screen pixel-dissolve transition (GSAP).
 
-The repository for my project is available here:
+## Tech stack
 
-https://github.com/SantiMejia99/sagomade-website
+- [Vite 6](https://vite.dev) + [React 19](https://react.dev) + TypeScript (strict)
+- [React Router 7](https://reactrouter.com) with lazy-loaded routes
+- [Tailwind CSS 4](https://tailwindcss.com) via `@tailwindcss/vite`, plus `tw-animate-css`
+- [GSAP](https://gsap.com) (page transition), [Motion](https://motion.dev) (typing animation, chapter scrubber)
+- [three.js](https://threejs.org) with `@react-three/fiber` (retro intro scene, not wired in yet)
+- [react-day-picker](https://daypicker.dev) (heatmap), [Headless UI](https://headlessui.com) (dialogs),
+  [lucide-react](https://lucide.dev) (icons)
+- [Vercel Analytics](https://vercel.com/docs/analytics) and Speed Insights
 
-Below is an overview of the important files and folders:
+## Getting started
 
-- **`/public`**  
-  Contains static assets such as fonts and images. Includes the `index.html` file, which serves as the entry point of the app. Files in this folder are publicly accessible and bypass the build process.  
-  - **`/fonts`**: Custom fonts like `Espacio Ideal.otf`.  
-  - **`/projects`**: Project-specific images.  
+Requires Node 20+.
 
-- **`/src`**  
-  The main source folder where all React and TypeScript code resides. Key subfolders include:  
-  - **`App.tsx`**: The root component that defines the app's structure and page routing.  
-  - **`main.tsx`**: The entry file that renders the React app into the DOM.  
-  - **`/components`**: Contains reusable components like `NavigationMenu`, `Layout`, and UI elements such as `Button` and `DetailDialog`.  
-  - **`/pages`**: High-level page components such as `Home`, `About`, `Contact`, and `Project-page`.  
-  - **`/app`**: Includes dashboard-related data like `data.json`.  
-  - **`/lib`**: Utility functions, such as `cn` for merging class names.  
+```bash
+npm ci
+npm run dev        # dev server at http://localhost:5173
+```
 
-- **`package.json`**  
-  Defines project dependencies, scripts, and metadata. Includes React, TypeScript, React Router, and animation libraries.  
+| Script                 | What it does                                                     |
+| ---------------------- | ---------------------------------------------------------------- |
+| `npm run dev`          | Start the Vite dev server                                        |
+| `npm run build`        | Type-check (`tsc -b`) and build to `dist/`                       |
+| `npm run preview`      | Serve the production build locally                               |
+| `npm run lint`         | ESLint                                                           |
+| `npm run format`       | Format with Prettier                                             |
+| `npm run format:check` | Check formatting without writing                                 |
+| `scripts/check.sh`     | Lint, type-checking build and privacy scan (run before every PR) |
 
-- **`tsconfig.json`**  
-  Configures TypeScript behavior, enforcing strict typing rules to reduce runtime errors.  
+There are no automated tests; `scripts/check.sh` is the gate. The repo is public: never commit personal emails or phone
+numbers, `.env` files or keys (`scripts/privacy_check.py` enforces it; see `AGENTS.md`).
 
-- **`.gitignore`**  
-  Specifies files and folders to exclude from version control, such as `node_modules` and build outputs.  
+## Project structure
 
-- **`README.md`**  
-  Provides documentation about the project, its purpose, and its structure.  
+```
+public/
+  fonts/                 Espacio Ideal typeface (used by the type playground)
+  videos/grid/           Home-grid loops (mp4, webm) and posters
+  intro/                 Placeholder images for the retro intro scene
+  projects/<slug>/       Case-study images, referenced from projectData.json
+src/
+  main.tsx               Entry point
+  App.tsx                Router, lazy routes, Vercel Analytics / Speed Insights
+  index.css              Tailwind import, fonts, global styles, CSS variables
+  pages/                 home.tsx, about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
+  components/
+    Layout.tsx, NavigationMenu.tsx, PixelPageTransition.tsx, transitionRef.ts   Route shell, nav and page transition
+    LoadingScreen-v2.tsx, calendar-heatmap.tsx
+    playground/          The home grid: infinite grid, project card, terminal readout, grid data and void config
+    ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...
+  features/retro/        Retro intro scene (three.js) and CRT styles; not imported by any page yet
+  data/                  projectData.json, designActivities.json
+  app/dashboard/data.json   Home-grid project list (read by components/playground/grid-data.ts)
+  lib/                   utils (cn)
+tools/grid-animations/   Render scripts and sources for the animated grid stills (not part of the site build)
+docs/                    Workflow: LOG.md, handoff, MR briefs, plans, ADRs (see AGENTS.md)
+optimize-images.sh, optimize-gifs.sh, test-optimization.sh   ffmpeg media helpers (repo root)
+```
 
----
+The `@/` import alias points to `src/` (configured in `vite.config.ts` and `tsconfig.app.json`).
 
-### Technical Decisions
+## Editing content
 
-- **React with TypeScript**  
-  Used React for its component-based architecture, and TypeScript ensures type safety, reducing runtime errors and improving maintainability.  
+- **Add or edit a case study**: add an entry to `src/data/projectData.json` keyed by its id (image fields are indexes
+  into `images`). To show it on the home grid, add it to `src/app/dashboard/data.json` and its loop to
+  `public/videos/grid/`.
+- **Log a design session**: append `{ "date": "YYYY-MM-DD", "weight": <hours>, "entry": "..." }` to
+  `src/data/designActivities.json`. The most recent entry is shown by default on the About page.
 
-- **React Router**  
-  Enables navigation between pages like `Home`, `About`, `Contact`, and `Projects` while maintaining a single-page application structure.  
+## Deployment
 
-- **Reusable Components**  
-  Components like `NavigationMenu`, `CustomCursor`, `Carousel`, and `Table` are designed for reusability and consistency across the app.  
-
-- **Dynamic Content**  
-  Content is dynamically rendered using JSON data, allowing for easy updates without modifying the codebase.  
-
-- **Performance Optimization**  
-  Techniques like lazy loading, code splitting, and asset optimization are implemented to ensure smooth performance across devices.  
-
-- **Custom Utilities and Hooks**  
-  Utilities like `cn` simplify class name management, while custom hooks manage state, mobile breakpoints, and behavior efficiently.  
-
-- **Tailwind CSS**  
-  Used for styling, enabling a utility-first approach to create responsive and consistent designs.  
-
----
-
-### Conclusion
-
-This portfolio project reflects both my coding journey and my technical growth in building modern, efficient web applications. By combining my foundation in HTML and CSS with the capabilities of React and TypeScript, I've created a portfolio that's visually engaging and technically sound. The project not only showcases my work but also serves as a foundation I can build upon as I continue to develop as a programmer and designer.
+Deployed on Vercel from `main`. `vercel.json` rewrites every path to `index.html` so client-side routes work on refresh.

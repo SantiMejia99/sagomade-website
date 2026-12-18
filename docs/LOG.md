@@ -88,3 +88,11 @@ Worktree `~/Developer/sagomade-wt/005`, branch `main-site/bugfixes-dead-code`. `
 `scripts/check.sh` passed; browser pass on `/about`, `/projects/9`, home -> About click; 0 console errors.
 **Decisions:** Skip wizardly's dead-code, deps and asset commits (already done by MR 001; `05f8025` also removes root media scripts the owner keeps).
 **Open:** Merge after review. MR 006 (`src/` reorganisation) next.
+
+## 2026-12-17 · orchestrator (Claude Code) · MR 006 not applicable, MR 007 built
+**Asked:** Bring all branch content to main.
+**Did:** MR 005 merged (PR 8, `54121fe`). Checked `b796024` (`src/` reorganisation): it extracts components from the old 600-line `home.tsx`, which MR 002 replaced, so it cannot be cherry-picked; recorded in the roadmap, not applied.
+MR 007: worktree `~/Developer/sagomade-wt/007`, branch `main-site/readme-agent-format`. README rewritten for the real structure, implementer agent copied with stale facts corrected, `baseUrl` removed from both tsconfigs, Prettier run on src/index.html/README only (6 files), `.prettierignore` extended.
+`scripts/check.sh` passed, `npx prettier --check .` passed.
+**Decisions:** Adapt, do not copy verbatim, documents that describe a structure `main` lacks. Docs, `tools/`, `.claude/` are not formatted by Prettier (append-only log).
+**Open:** Owner reviews README and agent file, then says merge for the 007 PR. Optional: redo the `src/` reorganisation from scratch (006).

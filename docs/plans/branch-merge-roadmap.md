@@ -21,3 +21,15 @@ State as of 2026-12-17 (`main` = `da61677`). `claude/blissful-ptolemy-fmohm0` co
 
 Rules for every MR: branch `main-site/<topic>` from the fresh `main`; `scripts/check.sh` green; diff read in full; squash-merge only when the owner says.
 After the last MR: archive the source branches and retire the old clones and worktrees (use `/cleanup`, with the owner's confirmation).
+
+## Status (2026-12-17, end of session)
+| MR | Result |
+|---|---|
+| 001 debloat | merged (PR 4) |
+| 002 home redesign | merged (PR 6); the projects-page half of the WIP commit went to 004 |
+| 003 retro intro | merged (PR 5), unwired |
+| 004 chapter scrubber, spacing, grid-animations assets | merged (PR 7) |
+| 005 bug fixes | merged (PR 8): `8e5dca0` + debug logs removed; wizardly's dead-code, deps and asset commits skipped because MR 001 already did them |
+| 006 `src/` reorganisation | NOT applied: `b796024` splits the old `home.tsx` and moves files that the redesign (002) replaced, so it cannot be cherry-picked. A reorganisation would have to be redone from scratch against current `main`. Owner decides if wanted |
+| 007 README, agent, baseUrl, Prettier | PR open for owner review (adapted, see its brief) |
+| Vercel Analytics branch | not merged: `main` already has `<Analytics/>`; PR 1 can be closed |
