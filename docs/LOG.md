@@ -96,3 +96,10 @@ MR 007: worktree `~/Developer/sagomade-wt/007`, branch `main-site/readme-agent-f
 `scripts/check.sh` passed, `npx prettier --check .` passed.
 **Decisions:** Adapt, do not copy verbatim, documents that describe a structure `main` lacks. Docs, `tools/`, `.claude/` are not formatted by Prettier (append-only log).
 **Open:** Owner reviews README and agent file, then says merge for the 007 PR. Optional: redo the `src/` reorganisation from scratch (006).
+
+## 2026-12-18 · orchestrator (Claude Code) · Cleanup and handoff
+**Asked:** Run /cleanup, apply "All recommended", apply the process fixes, then run the handoff.
+**Did:** Cleanup (owner approved the list): 10 branches deleted (8 merged `main-site/*`, `claude/blissful-ptolemy-fmohm0`, the Vercel Analytics branch; tags `archive/blissful-ptolemy` and `archive/retro-redesign` pushed first; local `claude/retro-redesign` deleted), 7 worktrees removed, PR 1 closed with a comment, 2 old clones moved to `~/.Trash`, 3 sessions archived. Baseline and final `scripts/check.sh` passed (after `npm ci`).
+Process audit: 5 fixes applied in sago-kit (`a218a64`): union-merge note, merge-authority rule, evidence-based criteria, cleanup baseline, Trash handling.
+**Decisions:** Root media scripts were not in the approved set, so they were left alone. No cleanup PR: no repo file changed.
+**Open:** See `docs/handoff/next.md`.
