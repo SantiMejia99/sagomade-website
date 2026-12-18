@@ -39,3 +39,16 @@ Brief 001 keeps the root media scripts unless the owner says otherwise.
 **Open:** Owner go to build 001. Home redesign needs design approval. Uncommitted work to preserve: retro intro in `~/Desktop/sagomade-retro-work/site`
 (package files, `docs/`, `public/intro/`, `src/features/`), projects-page edit in `~/sagomade-website`, untracked `chapter-scrubber.tsx` in the blissful worktree.
 Two dev servers I started are still running (ports 5176 and 5180).
+
+## 2026-12-17 · orchestrator (Claude Code) · MR 001 debloat built from brief
+**Asked:** Build `docs/mrs/001-debloat.md`.
+**Did:** Branch `main-site/debloat` from `main` (`4bcf063`). `git cherry-pick ad11b5f 7df68dc a5669d1 5ae6349`: no conflicts. Restored the 3 root
+`optimize-*.sh`/`test-optimization.sh` scripts that `ad11b5f` deleted (brief: keep them unless the owner says otherwise). `npm install` refreshed the lockfile.
+`scripts/check.sh` -> lint 0 errors, build ok, privacy clean (204 files), all passed (no tests).
+Grep checks: no removed component or dependency is still imported; no code references the 21 deleted `public/videos/*` files or the favicon `.ico`.
+Browser (dev server): `/`, `/about`, `/contact`, `/projects/1`, `/projects/9` render, 0 console errors.
+Before -> after: `dist/` 64M -> 41M; `public/` 55M -> 35M; dependencies 41 -> 14 (dev 22 -> 17); main JS chunk 603 kB -> 362 kB
+(now 5 JS chunks, About and Projects split out); `npm audit` 21 (14 high, 3 critical) -> 10 (1 high, 1 critical).
+**Decisions:** Kept root media scripts. `src/App.css` was trimmed (not deleted) by the commit, still imported by `App.tsx`: fine.
+**Open:** Remaining audit findings (1 high, 1 critical, in `cross-spawn`, a dev-tool dependency) left for a separate MR; `npm audit fix` would change the lockfile beyond this brief.
+Owner to review the diff and say merge. Next: MR 002 (home redesign) needs design approval; see `docs/plans/branch-merge-roadmap.md`.

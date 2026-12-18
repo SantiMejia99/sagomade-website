@@ -1,6 +1,6 @@
 # MR 001: Debloat (unused code, dependencies, scripts, oversized images)
 
-**Status:** planned · **Branch:** `main-site/debloat` · **PR title:** Debloat unused code, dependencies and oversized images
+**Status:** built (PR open) · **Branch:** `main-site/debloat` · **PR title:** Debloat unused code, dependencies and oversized images
 **Written by:** orchestrator · **Built by:** Cursor agent or `implementer` agent
 
 ## Goal
