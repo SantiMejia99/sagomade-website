@@ -52,3 +52,7 @@ Before -> after: `dist/` 64M -> 41M; `public/` 55M -> 35M; dependencies 41 -> 14
 **Decisions:** Kept root media scripts. `src/App.css` was trimmed (not deleted) by the commit, still imported by `App.tsx`: fine.
 **Open:** Remaining audit findings (1 high, 1 critical, in `cross-spawn`, a dev-tool dependency) left for a separate MR; `npm audit fix` would change the lockfile beyond this brief.
 Owner to review the diff and say merge. Next: MR 002 (home redesign) needs design approval; see `docs/plans/branch-merge-roadmap.md`.
+
+## 2026-12-17 · orchestrator (Claude Code) · Correction to the MR 001 entry
+Checked image dimensions after the PR was opened (`sips`, 29 modified webp files vs `main`): 24 are downscaled to at most 3200 px wide
+(sources 4500 to 12478 px), 5 only shrank in bytes. The brief's "keep pixel dimensions" criterion was wrong for this commit; PR 4 says so and asks the owner to confirm.
