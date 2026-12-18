@@ -1,13 +1,12 @@
 # Handoff (overwritten each session)
 
-**State:** `main` = adopt-sago-kit + brief 001/roadmap. MR 001 (debloat) is built on `main-site/debloat`, PR open, check green, NOT merged (owner says).
-**Plan:** `docs/plans/branch-merge-roadmap.md` (7 MRs). 001 done pending merge. Next is 002, the home grid redesign from `claude/blissful-ptolemy-fmohm0`.
-**Check:** `scripts/check.sh` (lint + build + privacy; no tests). Debloat numbers: dist 64M->41M, public 55M->35M, deps 41->14, audit 21->10.
+**State:** `main` = `9111c64` (MR 001 debloat merged, PR 4). MR 002 (home grid redesign) is on `main-site/home-grid`, PR open, check green, NOT merged (owner says).
+**Plan:** `docs/plans/branch-merge-roadmap.md` (7 MRs). 001 done, 002 awaiting merge. Next is 003 (retro intro) or 004 (chapter scrubber).
+**Check:** `scripts/check.sh` (lint + build + privacy; no tests). 002 sizes: dist 41M -> 40M, public 35M -> 35M.
 **Open, needs the owner:**
-- Merge MR 001 PR.
-- 002: design approval of the home redesign (previewed; branch is WIP); fate of WIP commit `3d2684a`; rebase onto debloated `main` will conflict (home.tsx, removed components such as lazy-video, terminal come back).
-- Uncommitted work to save before cleanup: retro intro (`~/Desktop/sagomade-retro-work/site`), projects-page edit (`~/sagomade-website`), `chapter-scrubber.tsx` in the blissful worktree.
-- Close `origin/vercel/install-and-configure-vercel-w-vpf3iw` (obsolete); approve `.claude/agents/implementer.md` (MR 007).
+- Merge the MR 002 PR.
+- 004 must also take the projects-page half of WIP `3d2684a` (it imports `chapter-scrubber`); the other half (type fix) is in 002. Compare the untracked `chapter-scrubber.tsx` in `~/Desktop/sagomade-blissful-work` with `7b52865` on wizardly. `tools/grid-animations/` already came in with 002.
+- 003: retro intro is UNCOMMITTED in `~/Desktop/sagomade-retro-work/site`; owner must commit it to a branch first.
+- Uncommitted projects-page edit in `~/sagomade-website`; close `origin/vercel/install-and-configure-vercel-w-vpf3iw`; approve `.claude/agents/implementer.md` (MR 007).
 - Remaining audit findings (cross-spawn, 1 high, 1 critical): separate small MR if wanted.
-**Tools:** Vercel CLI 69.5.0 installed, not logged in. Dev server I started: port 5176.
-**Next session:** run /start after merging; fresh session; Opus/high effort for 002 (design + conflicts).
+**Next session:** run /handoff, then /start in a fresh session; Opus/high for 004 (design choice between two versions), Sonnet/medium fine for 003 once committed.
