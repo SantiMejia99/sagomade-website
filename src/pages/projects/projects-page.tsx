@@ -132,10 +132,6 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   const project = id ? typedProjectData[id] : undefined;
   const chapters = useMemo(() => (project ? buildProjectChapters(project) : []), [project]);
 
-  console.log('ProjectPage rendered with id:', id);
-  console.log('Available project IDs:', Object.keys(typedProjectData));
-  console.log('Project data for this id:', typedProjectData[id]);
-
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);

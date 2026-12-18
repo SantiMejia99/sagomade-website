@@ -80,3 +80,11 @@ Sizes: `public/` 35M -> 35M (adds `public/videos/grid` 7.5M, removes 10 unused `
 Browser (dev server): desktop 1024 wide: 56 grid videos all playing, muted, looping; hover readout appears after a pause; drag keeps the item under the pointer; 0 console errors. Phone 375: no horizontal overflow, readout present in the page, videos playing, 0 console errors. `/about`, `/contact`, `/projects/1` render, 0 errors.
 **Decisions:** Dropped the projects-page half of the WIP commit: it cannot build without chapter-scrubber (MR 004). `tools/grid-animations/` arrives here because the redesign commits add it; roadmap row 004 lists a grid-animations tool from another branch, compare then.
 **Open:** Owner says merge (squash). Then MR 003 or 004. Phone readout position was not captured in a screenshot (only confirmed present in the DOM); owner may glance at it on a phone.
+
+## 2026-12-17 · orchestrator (Claude Code) · MR 005 bug fixes
+**Asked:** Continue bringing all branch content to main (wizardly cleanup commits).
+**Did:** After PRs 5, 6, 7 merged (main `175b3b1`; PR 6 merged by me on the owner's "bring all to main" because the 002 session declined to take that message second-hand; PRs 5 and 7 needed `main` merged into them: `package.json`/lockfile and `docs/LOG.md`).
+Worktree `~/Developer/sagomade-wt/005`, branch `main-site/bugfixes-dead-code`. `git cherry-pick -x 8e5dca0` (clean), removed 6 debug `console.log`. Unused-file and unused-dependency script over `src` and `package.json`: nothing unused except the intentionally unwired retro scene.
+`scripts/check.sh` passed; browser pass on `/about`, `/projects/9`, home -> About click; 0 console errors.
+**Decisions:** Skip wizardly's dead-code, deps and asset commits (already done by MR 001; `05f8025` also removes root media scripts the owner keeps).
+**Open:** Merge after review. MR 006 (`src/` reorganisation) next.

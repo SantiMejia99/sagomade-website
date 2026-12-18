@@ -150,7 +150,6 @@ function CalendarHeatmap({
               {...dayProps}
               className={dayClassName}
               onMouseEnter={() => {
-                console.log('Day hovered:', day.date);
                 onDayMouseEnter?.(day.date);
               }}
               onMouseLeave={() => onDayMouseLeave?.()}
