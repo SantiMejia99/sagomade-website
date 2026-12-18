@@ -1,12 +1,14 @@
 # Handoff (overwritten each session)
 
-**State:** `main` = `9111c64` (MR 001 debloat merged, PR 4). MR 002 (home grid redesign) is on `main-site/home-grid`, PR open, check green, NOT merged (owner says).
-**Plan:** `docs/plans/branch-merge-roadmap.md` (7 MRs). 001 done, 002 awaiting merge. Next is 003 (retro intro) or 004 (chapter scrubber).
-**Check:** `scripts/check.sh` (lint + build + privacy; no tests). 002 sizes: dist 41M -> 40M, public 35M -> 35M.
+**State:** `main` has MRs 001 to 005 (debloat, home redesign, retro intro unwired, chapter scrubber, bug fixes). MR 007 (README, implementer agent, baseUrl, Prettier) is a PR waiting for the owner.
+**Plan:** `docs/plans/branch-merge-roadmap.md` has the final status table. MR 006 (`src/` reorganisation) was not applied: it targets code that the redesign replaced.
+**Check:** `scripts/check.sh` (lint + build + privacy; no tests).
 **Open, needs the owner:**
-- Merge the MR 002 PR.
-- 004 must also take the projects-page half of WIP `3d2684a` (it imports `chapter-scrubber`); the other half (type fix) is in 002. Compare the untracked `chapter-scrubber.tsx` in `~/Desktop/sagomade-blissful-work` with `7b52865` on wizardly. `tools/grid-animations/` already came in with 002.
-- 003: retro intro is UNCOMMITTED in `~/Desktop/sagomade-retro-work/site`; owner must commit it to a branch first.
-- Uncommitted projects-page edit in `~/sagomade-website`; close `origin/vercel/install-and-configure-vercel-w-vpf3iw`; approve `.claude/agents/implementer.md` (MR 007).
-- Remaining audit findings (cross-spawn, 1 high, 1 critical): separate small MR if wanted.
-**Next session:** run /handoff, then /start in a fresh session; Opus/high for 004 (design choice between two versions), Sonnet/medium fine for 003 once committed.
+- Read the README and `.claude/agents/implementer.md` in the MR 007 PR; say merge.
+- Close PR 1 (Vercel Analytics, obsolete).
+- Decide whether to redo the `src/` reorganisation from scratch (006) and where to use the retro intro scene (`src/features/retro`, unwired).
+- Phone readout position of the home grid was not seen on screen; glance at it on a phone. Only `/projects/1` and `/projects/9` were opened with the scrubber and fixes; the other project pages share the template.
+- Cleanup (with `/cleanup`, owner confirms): branches `claude/*` and `vercel/*`, worktrees under `~/Desktop/sagomade-*-work` and `~/Developer/sagomade-wt/*`, old clones `~/sagomade-website` (its edit is now on main) and `~/Desktop/Sago Made/sagomade-website`. The retro-work worktree still holds the original uncommitted files (copied, not moved).
+- `cross-spawn` audit findings (1 high, 1 critical, dev tooling): small separate MR if wanted.
+**Tools:** Vercel CLI 69.5.0 installed, not logged in.
+**Next session:** run /start; fresh session.
