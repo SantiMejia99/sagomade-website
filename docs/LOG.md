@@ -57,6 +57,12 @@ Owner to review the diff and say merge. Next: MR 002 (home redesign) needs desig
 Checked image dimensions after the PR was opened (`sips`, 29 modified webp files vs `main`): 24 are downscaled to at most 3200 px wide
 (sources 4500 to 12478 px), 5 only shrank in bytes. The brief's "keep pixel dimensions" criterion was wrong for this commit; PR 4 says so and asks the owner to confirm.
 
+## 2026-12-17 · orchestrator (Claude Code) · MR 003 retro intro (unwired)
+**Asked:** "Bring all to main": includes the owner's uncommitted retro-redesign files in `~/Desktop/sagomade-retro-work/site`.
+**Did:** Worktree `~/Developer/sagomade-wt/003`, branch `main-site/retro-intro` from `main`. Copied `src/features/retro` (7 files), `public/intro` (2 files, 100K),
+`docs/retro-redesign/tools` (1 file); added 5 dependencies via `npm pkg set` + `npm install`. `scripts/check.sh` passed. Source worktree untouched.
+**Decisions:** Merge unwired: the scene is not imported anywhere, so the bundle is unchanged. Handoff left for the last MR to avoid conflicting rewrites.
+**Open:** Owner to decide where the scene is used. Merge after MR 002 lands.
 ## 2026-12-17 · orchestrator (Claude Code) · MR 002 home grid redesign
 **Asked:** Bring the home-grid redesign from `claude/blissful-ptolemy-fmohm0` onto main as one MR; brief first; owner approves design before building.
 **Did:** Wrote `docs/mrs/002-home-grid-redesign.md`. Dry run in a scratch worktree: `git cherry-pick` of `20bb32c` and `4378c50`..`f14534d` (skipping `5ae6349`, already on main) applied with no conflicts, check green.

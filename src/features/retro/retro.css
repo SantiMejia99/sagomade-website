@@ -1,0 +1,1277 @@
+/**
+ * Retro screen: CRT treatment, desk intro layers, and the per-concept chrome.
+ * Plain CSS on purpose. It ships with the lazy /lab chunk and adds nothing to
+ * the main stylesheet.
+ *
+ * Colours come from sago-tokens.css. Elements with `.sago` read the Sago
+ * names. The root and the tube sit above site content, so they only read the
+ * `--retro-*` aliases.
+ */
+
+/* ── Root and CRT knobs ─────────────────────────────────────────────────── */
+
+.retro {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--retro-ink);
+
+  /* Tube placement. A bezel is the space between the stage and the tube. */
+  --retro-bezel-top: 0px;
+  --retro-bezel-x: 0px;
+  --retro-bezel-bottom: 0px;
+  --retro-tube-radius: 0px;
+
+  /* CRT treatment. Each concept overrides a few of these. */
+  --crt-scan-size: 3px;
+  --crt-scan-alpha: 9%;
+  --crt-mask-alpha: 0%;
+  --crt-vignette: 22%;
+  --crt-glare: 3%;
+  --crt-glow-radius: 6px;
+  --crt-glow-alpha: 22%;
+  --crt-fringe: 0.35px;
+  --crt-edge-fringe: 14%;
+  --crt-flicker: 0.015;
+  --crt-noise: 0;
+  --crt-tint: transparent;
+  --crt-tint-alpha: 0;
+  --crt-tint-blend: normal;
+  --crt-roll-alpha: 0%;
+}
+
+/* ── Stage layers (desk intro) ──────────────────────────────────────────── */
+
+.retro__desk,
+.retro__gl,
+.retro__glass {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Flat photo. The CSS fallback, and what shows until the WebGL scene is ready. */
+.retro__desk {
+  top: 0;
+  left: 0;
+  height: 1000px;
+  transform-origin: 0 0;
+  will-change: transform;
+  /* Soft edges, so the photo can sit as a band on portrait screens. */
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+
+.retro__desk img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.retro__gl {
+  inset: 0;
+  opacity: 0;
+  transition: opacity 320ms linear;
+}
+
+.retro__gl[data-ready='true'] {
+  opacity: 1;
+}
+
+/* The monitor's glass. Covers the photo's screen; the site sits on top of it. */
+.retro__glass {
+  top: var(--retro-bezel-top);
+  right: var(--retro-bezel-x);
+  bottom: var(--retro-bezel-bottom);
+  left: var(--retro-bezel-x);
+  transform-origin: 0 0;
+  background: var(--color-ink-950);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper-50) 6%, transparent);
+}
+
+.retro[data-phase='boot'] .retro__desk,
+.retro[data-phase='boot'] .retro__glass,
+.retro[data-phase='boot'] .retro__tube {
+  visibility: hidden;
+}
+
+/* ── Tube and picture ───────────────────────────────────────────────────── */
+
+.retro__tube {
+  position: absolute;
+  top: var(--retro-bezel-top);
+  right: var(--retro-bezel-x);
+  bottom: var(--retro-bezel-bottom);
+  left: var(--retro-bezel-x);
+  overflow: hidden;
+  border-radius: var(--retro-tube-radius);
+  background: var(--retro-ink);
+  /* A transform makes the tube the containing block for the site's fixed layers. */
+  transform: translateZ(0);
+  transform-origin: 0 0;
+  isolation: isolate;
+}
+
+.retro__picture {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  /* Phosphor glow and a light chromatic fringe. text-shadow inherits, so the
+     site's own type picks it up without being edited. */
+  text-shadow:
+    0 0 var(--crt-glow-radius) color-mix(in srgb, currentColor var(--crt-glow-alpha), transparent),
+    calc(var(--crt-fringe) * -1) 0 0 color-mix(in srgb, var(--retro-fringe-warm) 50%, transparent),
+    var(--crt-fringe) 0 0 color-mix(in srgb, var(--retro-fringe-cool) 50%, transparent);
+}
+
+/* White-hot flash during power on. Lives inside the picture so it collapses with it. */
+.retro__picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10000;
+  background: var(--retro-paper);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * Lab shim. The home grid is `fixed inset-0 w-screen h-screen`. Fixed already
+ * resolves against the tube; this makes its size follow the tube as well,
+ * which matters when a bezel makes the tube smaller than the window.
+ */
+.retro__picture .fixed.inset-0.w-screen {
+  width: 100%;
+  height: 100%;
+}
+
+/* Power. Base rules are the end state; keyframes only describe the way there,
+   so reduced motion (animations off) lands on the end state directly. */
+.retro[data-power='standby'] .retro__picture,
+.retro[data-power='off'] .retro__picture {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.retro[data-power='on'] .retro__picture {
+  animation: crt-power-on 760ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.retro[data-power='on'] .retro__picture::after {
+  animation: crt-flash 760ms ease-out both;
+}
+
+.retro[data-power='off'] .retro__picture {
+  animation: crt-power-off 480ms cubic-bezier(0.6, 0, 0.8, 0.4) both;
+}
+
+.retro[data-power='off'] .retro__picture::after {
+  animation: crt-flash-off 480ms ease-in both;
+}
+
+@keyframes crt-power-on {
+  0% {
+    transform: scale(0, 0.004);
+  }
+  28% {
+    transform: scale(1, 0.004);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes crt-flash {
+  0%,
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes crt-power-off {
+  0% {
+    visibility: visible;
+    transform: scale(1, 1);
+  }
+  55% {
+    visibility: visible;
+    transform: scale(1, 0.004);
+  }
+  100% {
+    visibility: visible;
+    transform: scale(0, 0.004);
+  }
+}
+
+@keyframes crt-flash-off {
+  0% {
+    opacity: 0;
+  }
+  55%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ── CRT overlay ────────────────────────────────────────────────────────── */
+
+.crt {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.crt > * {
+  position: absolute;
+  inset: 0;
+}
+
+/* Phosphor colour or warmth. One blended layer. */
+.crt__tint {
+  background: var(--crt-tint);
+  opacity: var(--crt-tint-alpha);
+  mix-blend-mode: var(--crt-tint-blend);
+}
+
+/* Everything that does not move, in one layer: glare, aperture mask,
+   scanlines, curvature shading, and the fringe at the glass edge. */
+.crt__static {
+  background:
+    linear-gradient(
+      118deg,
+      color-mix(in srgb, var(--color-paper-50) var(--crt-glare), transparent) 0%,
+      transparent 30%
+    ),
+    repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-red-500) var(--crt-mask-alpha), transparent) 0 1px,
+      color-mix(in srgb, var(--color-green-400) var(--crt-mask-alpha), transparent) 1px 2px,
+      color-mix(in srgb, var(--color-blue-400) var(--crt-mask-alpha), transparent) 2px 3px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--crt-scan-size) - 1px),
+      color-mix(in srgb, var(--color-ink-950) var(--crt-scan-alpha), transparent) calc(var(--crt-scan-size) - 1px),
+      color-mix(in srgb, var(--color-ink-950) var(--crt-scan-alpha), transparent) var(--crt-scan-size)
+    ),
+    radial-gradient(
+      ellipse 78% 78% at 50% 50%,
+      transparent 52%,
+      color-mix(in srgb, var(--color-ink-950) var(--crt-vignette), transparent) 100%
+    );
+  box-shadow:
+    inset 2px 0 3px -1px color-mix(in srgb, var(--color-red-500) var(--crt-edge-fringe), transparent),
+    inset -2px 0 3px -1px color-mix(in srgb, var(--color-blue-400) var(--crt-edge-fringe), transparent),
+    inset 0 0 calc(var(--retro-tube-radius) * 2 + 24px) color-mix(in srgb, var(--color-ink-950) var(--crt-vignette), transparent);
+  border-radius: inherit;
+}
+
+/* Slow hum bar. Compositor-only: one element, one transform. */
+.crt__roll {
+  inset: auto 0 auto 0;
+  top: 0;
+  height: 22%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--color-paper-50) var(--crt-roll-alpha), transparent) 50%,
+    transparent
+  );
+  transform: translate3d(0, -110%, 0);
+  animation: crt-roll 9s linear infinite;
+}
+
+@keyframes crt-roll {
+  to {
+    transform: translate3d(0, 520%, 0);
+  }
+}
+
+/* Rare, soft brightness flicker. Peaks at a few percent, twice in 11s. */
+.crt__flicker {
+  background: var(--color-paper-50);
+  opacity: 0;
+  animation: crt-flicker 11s linear infinite;
+}
+
+@keyframes crt-flicker {
+  0%,
+  95.4% {
+    opacity: 0;
+  }
+  95.9% {
+    opacity: var(--crt-flicker);
+  }
+  96.5% {
+    opacity: 0;
+  }
+  97.4% {
+    opacity: calc(var(--crt-flicker) * 0.6);
+  }
+  98.2%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Static grain. One rasterised noise tile, nudged in steps. */
+.crt__noise {
+  inset: -64px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: var(--crt-noise);
+  animation: crt-noise 640ms steps(1) infinite;
+}
+
+@keyframes crt-noise {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-31px, 17px, 0);
+  }
+  50% {
+    transform: translate3d(23px, -41px, 0);
+  }
+  75% {
+    transform: translate3d(-12px, 37px, 0);
+  }
+}
+
+/* Burst of static when the set turns on. Only where the concept has grain. */
+.retro[data-power='on'] .crt__noise {
+  animation:
+    crt-noise 640ms steps(1) infinite,
+    crt-static-burst 620ms ease-out both;
+}
+
+@keyframes crt-static-burst {
+  0% {
+    opacity: calc(var(--crt-noise) * 9);
+  }
+  100% {
+    opacity: var(--crt-noise);
+  }
+}
+
+.retro[data-concept='a'] .crt__roll,
+.retro[data-concept='a'] .crt__noise,
+.retro[data-concept='a'] .crt__tint,
+.retro[data-concept='b'] .crt__noise {
+  display: none;
+}
+
+/* Reduced motion: a static scanline and nothing else. The site's global rule
+   already stops animations; these also drop the layers that only exist to move. */
+@media (prefers-reduced-motion: reduce) {
+  .crt__roll,
+  .crt__flicker {
+    display: none;
+  }
+
+  .crt__noise {
+    animation: none;
+  }
+}
+
+/* ── Concept presets ────────────────────────────────────────────────────── */
+
+/* A. Swiss broadcast: edge to edge, the lightest treatment. */
+.retro[data-concept='a'] {
+  --crt-scan-size: 3px;
+  --crt-scan-alpha: 9%;
+  --crt-vignette: 20%;
+}
+
+/* B. Phosphor terminal: monochrome tube, heavier lines, slim dark bezel. */
+.retro[data-concept='b'] {
+  --retro-bezel-top: 10px;
+  --retro-bezel-x: 10px;
+  --retro-bezel-bottom: 48px;
+  --retro-tube-radius: 18px;
+  --crt-scan-size: 3px;
+  --crt-scan-alpha: 24%;
+  --crt-mask-alpha: 0%;
+  --crt-vignette: 44%;
+  --crt-glare: 4%;
+  --crt-glow-radius: 10px;
+  --crt-glow-alpha: 46%;
+  --crt-fringe: 0.5px;
+  --crt-edge-fringe: 0%;
+  --crt-flicker: 0.03;
+  --crt-tint: var(--retro-phosphor-green);
+  --crt-tint-alpha: 1;
+  --crt-tint-blend: color;
+  --crt-roll-alpha: 3%;
+}
+
+.retro[data-concept='b'][data-phosphor='amber'] {
+  --crt-tint: var(--retro-phosphor-amber);
+}
+
+/* C. Living room TV: warm picture, grain, a real cabinet around the tube. */
+.retro[data-concept='c'] {
+  --retro-bezel-top: 28px;
+  --retro-bezel-x: 28px;
+  --retro-bezel-bottom: 104px;
+  --retro-tube-radius: 26px;
+  --crt-scan-size: 4px;
+  --crt-scan-alpha: 16%;
+  --crt-mask-alpha: 4%;
+  --crt-vignette: 40%;
+  --crt-glare: 7%;
+  --crt-glow-radius: 8px;
+  --crt-glow-alpha: 30%;
+  --crt-fringe: 0.7px;
+  --crt-edge-fringe: 26%;
+  --crt-flicker: 0.025;
+  --crt-noise: 0.05;
+  --crt-tint: var(--retro-warm);
+  --crt-tint-alpha: 0.14;
+  --crt-tint-blend: soft-light;
+  --crt-roll-alpha: 2.5%;
+}
+
+@media (max-width: 640px) {
+  .retro[data-concept='b'] {
+    --retro-bezel-top: 6px;
+    --retro-bezel-x: 6px;
+    --retro-bezel-bottom: 88px;
+    --retro-tube-radius: 14px;
+  }
+
+  .retro[data-concept='c'] {
+    --retro-bezel-top: 12px;
+    --retro-bezel-x: 12px;
+    --retro-bezel-bottom: 132px;
+    --retro-tube-radius: 22px;
+  }
+}
+
+/* ── Chrome: shared ─────────────────────────────────────────────────────── */
+
+.retro__chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  color: var(--foreground);
+  text-shadow: none;
+}
+
+.retro[data-phase='boot'] .retro__chrome,
+.retro[data-phase='intro'] .retro__chrome {
+  opacity: 0;
+}
+
+.retro__chrome :is(button, a),
+.retro-hud :is(button, a) {
+  pointer-events: auto;
+}
+
+/* Cabinet around the tube: one element the size of the tube, with a spread
+   shadow that paints everything outside its rounded corners. */
+.retro-cabinet {
+  position: absolute;
+  top: var(--retro-bezel-top);
+  right: var(--retro-bezel-x);
+  bottom: var(--retro-bezel-bottom);
+  left: var(--retro-bezel-x);
+  border-radius: var(--retro-tube-radius);
+  box-shadow: 0 0 0 200vmax var(--cabinet, var(--background));
+}
+
+/* Rim where the glass meets the cabinet. */
+.retro-cabinet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 var(--border-width-hairline) var(--cabinet-rim, var(--border)),
+    inset 0 2px 10px color-mix(in srgb, var(--color-ink-950) 60%, transparent);
+}
+
+/* Control. Square, 2px ring with a 2px offset, as in Sago's navbar link. */
+.retro-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 9);
+  padding: 0 calc(var(--spacing) * 3);
+  border: var(--border-width-hairline) solid var(--input);
+  border-radius: var(--radius-none);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.retro-btn:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.retro-btn:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--ring);
+}
+
+.retro-btn[aria-pressed='true'],
+.retro-btn[aria-current='page'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.retro-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.retro-btn--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.retro-btn--primary:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  filter: brightness(0.94);
+}
+
+.retro-mono {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.retro-muted {
+  color: var(--muted-foreground);
+}
+
+.retro-controls {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+/* Shown on the dark glass while the set is off. */
+.retro-standby {
+  position: absolute;
+  top: var(--retro-bezel-top);
+  right: var(--retro-bezel-x);
+  bottom: var(--retro-bezel-bottom);
+  left: var(--retro-bezel-x);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-400);
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.retro[data-power='off'] .retro-standby {
+  display: flex;
+}
+
+/* ── Chrome A: on-screen display over an edge-to-edge picture ───────────── */
+
+.osd-a {
+  position: absolute;
+  inset: 0;
+}
+
+/* Registration marks at the corners of a 16px margin. */
+.osd-a__mark {
+  position: absolute;
+  width: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 3);
+  border: 0 solid var(--foreground);
+  opacity: 0.72;
+}
+
+.osd-a__mark--tl {
+  top: calc(var(--spacing) * 4);
+  left: calc(var(--spacing) * 4);
+  border-top-width: var(--border-width-hairline);
+  border-left-width: var(--border-width-hairline);
+}
+
+.osd-a__mark--tr {
+  top: calc(var(--spacing) * 4);
+  right: calc(var(--spacing) * 4);
+  border-top-width: var(--border-width-hairline);
+  border-right-width: var(--border-width-hairline);
+}
+
+.osd-a__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  column-gap: calc(var(--spacing) * 4);
+  min-height: calc(var(--spacing) * 14);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+  border-top: var(--border-width-hairline) solid var(--border);
+  background: var(--background);
+}
+
+.osd-a__id {
+  grid-column: span 4;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.osd-a__dot {
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  flex: none;
+  background: var(--sidebar-primary);
+}
+
+.osd-a__name {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.osd-a__time {
+  grid-column: span 3;
+}
+
+.osd-a .retro-controls {
+  grid-column: span 5;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .osd-a__time {
+    display: none;
+  }
+
+  .osd-a__id {
+    grid-column: span 12;
+  }
+
+  .osd-a .retro-controls {
+    grid-column: span 12;
+    justify-content: flex-start;
+    margin-top: calc(var(--spacing) * 2);
+  }
+}
+
+/* ── Chrome B: terminal status line under the tube ──────────────────────── */
+
+.term-b {
+  position: absolute;
+  inset: 0;
+  --cabinet: var(--color-ink-950);
+  --cabinet-rim: var(--color-ink-800);
+  --phosphor: var(--color-green-400);
+  font-family: var(--font-mono);
+}
+
+.retro[data-phosphor='amber'] .term-b {
+  --phosphor: var(--color-amber-300);
+}
+
+.term-b__line {
+  position: absolute;
+  right: var(--retro-bezel-x);
+  bottom: 0;
+  left: var(--retro-bezel-x);
+  height: var(--retro-bezel-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  padding: 0 calc(var(--spacing) * 2);
+  color: var(--phosphor);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.term-b__prompt {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  white-space: nowrap;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--phosphor) 50%, transparent);
+}
+
+.term-b__cursor {
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--phosphor);
+  animation: term-blink 1.1s steps(1) infinite;
+}
+
+@keyframes term-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.term-b .retro-btn {
+  height: calc(var(--spacing) * 8);
+  min-width: calc(var(--spacing) * 8);
+  padding: 0 calc(var(--spacing) * 2.5);
+  border-color: color-mix(in srgb, var(--phosphor) 55%, var(--color-ink-950));
+  background: var(--color-ink-950);
+  color: var(--phosphor);
+  font-weight: 400;
+}
+
+.term-b .retro-btn:hover {
+  background: color-mix(in srgb, var(--phosphor) 16%, var(--color-ink-950));
+}
+
+.term-b .retro-btn:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-ink-950),
+    0 0 0 4px var(--phosphor);
+}
+
+.term-b .retro-btn[aria-pressed='true'],
+.term-b .retro-btn[aria-current='page'] {
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+  color: var(--color-ink-950);
+}
+
+@media (max-width: 640px) {
+  .term-b__line {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: calc(var(--spacing) * 2);
+  }
+}
+
+/* ── Chrome C: cabinet with a control strip ─────────────────────────────── */
+
+.tv-c {
+  position: absolute;
+  inset: 0;
+  --cabinet: var(--card);
+  --cabinet-rim: var(--color-ink-900);
+}
+
+.tv-c__strip {
+  position: absolute;
+  right: var(--retro-bezel-x);
+  bottom: 0;
+  left: var(--retro-bezel-x);
+  height: var(--retro-bezel-bottom);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  column-gap: calc(var(--spacing) * 4);
+  color: var(--card-foreground);
+}
+
+.tv-c__brand {
+  grid-column: span 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+}
+
+.tv-c__brand strong {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: var(--tracking-normal);
+}
+
+/* Speaker grille: a dot matrix in the border step. */
+.tv-c__grille {
+  grid-column: span 4;
+  height: calc(var(--spacing) * 10);
+  background-image: radial-gradient(circle, var(--color-paper-400) 1.25px, transparent 1.6px);
+  background-size: calc(var(--spacing) * 2) calc(var(--spacing) * 2);
+  background-position: center;
+}
+
+.tv-c .retro-controls {
+  grid-column: span 5;
+  justify-content: flex-end;
+}
+
+.tv-c .retro-btn {
+  background: var(--card);
+}
+
+.tv-c .retro-btn:hover {
+  background: var(--secondary);
+}
+
+.tv-c .retro-btn:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--ring);
+}
+
+.tv-c .retro-btn--primary,
+.tv-c .retro-btn--primary:hover {
+  background: var(--primary);
+}
+
+.tv-c .retro-btn--round {
+  border-radius: var(--radius-full);
+  width: calc(var(--spacing) * 11);
+  height: calc(var(--spacing) * 11);
+  padding: 0;
+}
+
+.tv-c__led {
+  width: calc(var(--spacing) * 1.5);
+  height: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-full);
+  background: var(--color-paper-400);
+}
+
+.retro[data-power='on'] .tv-c__led {
+  background: var(--primary);
+}
+
+@media (max-width: 640px) {
+  .tv-c__strip {
+    row-gap: calc(var(--spacing) * 2);
+    align-content: center;
+  }
+
+  .tv-c__grille {
+    display: none;
+  }
+
+  .tv-c__brand {
+    grid-column: span 12;
+    flex-direction: row;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .tv-c .retro-controls {
+    grid-column: span 12;
+    justify-content: flex-start;
+  }
+}
+
+/* ── Intro HUD ──────────────────────────────────────────────────────────── */
+
+.retro-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto;
+  column-gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+.retro-hud__caption {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+}
+
+.retro-hud__title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.retro-hud__log {
+  margin: calc(var(--spacing) * 2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-green-400);
+}
+
+/* Sago's terminal print: each line holds at 0 until its delay, then appears. */
+.retro-hud__log li {
+  animation: terminal-line 1ms linear both;
+}
+
+@keyframes terminal-line {
+  from {
+    opacity: 0;
+  }
+}
+
+.retro-hud__foot {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+}
+
+/* Hairline that fills left to right with the dolly. */
+.retro-hud__track {
+  flex: 1;
+  height: var(--stroke-width-mark);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.retro-hud__fill {
+  width: 100%;
+  height: 100%;
+  background: var(--foreground);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.retro-hud .retro-btn {
+  min-height: calc(var(--spacing) * 11);
+  padding: 0 calc(var(--spacing) * 4);
+}
+
+/* ── Lab index and calibrate pages ──────────────────────────────────────── */
+
+.lab {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.lab__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6) calc(var(--spacing) * 24);
+}
+
+.lab__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: calc(var(--spacing) * 6);
+}
+
+.lab__header {
+  padding: calc(var(--spacing) * 24) 0 calc(var(--spacing) * 16);
+}
+
+.lab__header > .sago-heading {
+  grid-column: 1 / span 8;
+}
+
+.lab__lede {
+  grid-column: 1 / span 6;
+  margin: calc(var(--spacing) * 6) 0 0;
+  font-size: var(--text-lg);
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.lab__row {
+  padding: calc(var(--spacing) * 8) 0;
+  border-top: var(--border-width-hairline) solid var(--border);
+  row-gap: calc(var(--spacing) * 4);
+}
+
+.lab__num {
+  grid-column: span 1;
+  color: var(--muted-foreground);
+}
+
+.lab__name {
+  grid-column: span 3;
+}
+
+.lab__body {
+  grid-column: span 5;
+  margin: 0;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.lab__body dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--spacing) calc(var(--spacing) * 4);
+  margin: calc(var(--spacing) * 4) 0 0;
+  font-size: var(--text-xs);
+}
+
+.lab__body dt {
+  color: var(--foreground);
+}
+
+.lab__body dd {
+  margin: 0;
+}
+
+.lab__actions {
+  grid-column: span 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 2);
+}
+
+.lab__note {
+  grid-column: 2 / span 8;
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.lab code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--foreground);
+}
+
+@media (max-width: 760px) {
+  .lab__inner {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+
+  .lab__header {
+    padding: calc(var(--spacing) * 12) 0 calc(var(--spacing) * 10);
+  }
+
+  .lab__header > .sago-heading,
+  .lab__lede,
+  .lab__num,
+  .lab__name,
+  .lab__body,
+  .lab__actions,
+  .lab__note {
+    grid-column: 1 / -1;
+  }
+
+  .lab__actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Heading, ported from sago-ui registry/heading. */
+.sago-heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1.1;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+
+.sago-heading--sm {
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-normal);
+}
+
+.sago-heading--md {
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-tight);
+}
+
+.sago-heading--lg {
+  font-size: var(--text-3xl);
+  letter-spacing: var(--tracking-tight);
+}
+
+.sago-heading--xl {
+  font-size: var(--text-4xl);
+  letter-spacing: var(--tracking-tighter);
+}
+
+@media (min-width: 761px) {
+  .sago-heading--display {
+    font-size: var(--text-6xl);
+    letter-spacing: var(--tracking-tighter);
+    line-height: 1;
+  }
+}
+
+/* Navbar, ported from sago-ui registry/navbar. */
+.sago-navbar {
+  border-bottom: var(--border-width-hairline) solid var(--input);
+}
+
+.sago-navbar ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sago-navbar a {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--spacing) * 9);
+  padding: 0 calc(var(--spacing) * 3);
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  text-decoration: none;
+  outline: none;
+}
+
+.sago-navbar a:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.sago-navbar a[aria-current='page'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 500;
+}
+
+.sago-navbar a:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--ring);
+}
+
+/* Calibrate */
+.calib {
+  padding-top: calc(var(--spacing) * 10);
+  row-gap: calc(var(--spacing) * 6);
+}
+
+.calib__photo {
+  grid-column: 1 / span 8;
+  position: relative;
+  align-self: start;
+  border: var(--border-width-hairline) solid var(--border);
+  touch-action: none;
+  user-select: none;
+}
+
+.calib__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.calib__photo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.calib__photo polygon {
+  fill: color-mix(in srgb, var(--sidebar-primary) 18%, transparent);
+  stroke: var(--sidebar-primary);
+  stroke-width: var(--stroke-width-mark);
+  vector-effect: non-scaling-stroke;
+}
+
+.calib__handle {
+  position: absolute;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  margin: calc(var(--spacing) * -3.5) 0 0 calc(var(--spacing) * -3.5);
+  padding: 0;
+  border: var(--stroke-width-mark) solid var(--sidebar-primary);
+  border-radius: var(--radius-none);
+  background: color-mix(in srgb, var(--color-ink-950) 60%, transparent);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+
+.calib__handle:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--ring);
+}
+
+.calib__side {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  color: var(--muted-foreground);
+}
+
+.calib__side ol {
+  margin: 0;
+  padding-left: calc(var(--spacing) * 5);
+}
+
+.calib__side pre {
+  margin: 0;
+  padding: calc(var(--spacing) * 4);
+  overflow-x: auto;
+  border: var(--border-width-hairline) solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .calib__photo,
+  .calib__side {
+    grid-column: 1 / -1;
+  }
+}
