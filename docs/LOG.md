@@ -56,3 +56,14 @@ Owner to review the diff and say merge. Next: MR 002 (home redesign) needs desig
 ## 2026-12-17 · orchestrator (Claude Code) · Correction to the MR 001 entry
 Checked image dimensions after the PR was opened (`sips`, 29 modified webp files vs `main`): 24 are downscaled to at most 3200 px wide
 (sources 4500 to 12478 px), 5 only shrank in bytes. The brief's "keep pixel dimensions" criterion was wrong for this commit; PR 4 says so and asks the owner to confirm.
+
+## 2026-12-17 · orchestrator (Claude Code) · MR 002 home grid redesign
+**Asked:** Bring the home-grid redesign from `claude/blissful-ptolemy-fmohm0` onto main as one MR; brief first; owner approves design before building.
+**Did:** Wrote `docs/mrs/002-home-grid-redesign.md`. Dry run in a scratch worktree: `git cherry-pick` of `20bb32c` and `4378c50`..`f14534d` (skipping `5ae6349`, already on main) applied with no conflicts, check green.
+Owner approved the design and asked to include WIP `3d2684a`. Branch `main-site/home-grid` from `origin/main`: 24 commits cherry-picked, no conflicts. `3d2684a` has two parts: a 3-line type fix in
+`infinite-playground-grid.tsx` (kept) and a `projects-page.tsx` rewrite that imports `@/components/ui/chapter-scrubber` (does not exist on main, build fails with TS2307). Reverted only the projects-page part (`git checkout origin/main -- ...`); it goes with MR 004.
+`scripts/check.sh` -> lint 0 errors, build ok, privacy clean (257 files), all passed (no tests).
+Sizes: `public/` 35M -> 35M (adds `public/videos/grid` 7.5M, removes 10 unused `public/optimized/*.webp`); `dist/` 41M -> 40M. One new dependency key: `@fontsource-variable/geist-mono`.
+Browser (dev server): desktop 1024 wide: 56 grid videos all playing, muted, looping; hover readout appears after a pause; drag keeps the item under the pointer; 0 console errors. Phone 375: no horizontal overflow, readout present in the page, videos playing, 0 console errors. `/about`, `/contact`, `/projects/1` render, 0 errors.
+**Decisions:** Dropped the projects-page half of the WIP commit: it cannot build without chapter-scrubber (MR 004). `tools/grid-animations/` arrives here because the redesign commits add it; roadmap row 004 lists a grid-animations tool from another branch, compare then.
+**Open:** Owner says merge (squash). Then MR 003 or 004. Phone readout position was not captured in a screenshot (only confirmed present in the DOM); owner may glance at it on a phone.
