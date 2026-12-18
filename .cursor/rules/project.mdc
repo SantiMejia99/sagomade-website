@@ -1,0 +1,10 @@
+---
+description: Project rules (single source is AGENTS.md)
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` at the repo root before any task. It is the only source of project
+rules; do not duplicate them here. Build only from the MR brief you were given (`docs/mrs/`).
+Stay inside its scope, run the commands it lists, open a pull request
+and stop. Do not merge. Never put real data, secrets or personal details in code, tests, commits
+or pull requests.

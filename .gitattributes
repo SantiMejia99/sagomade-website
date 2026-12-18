@@ -1,0 +1,2 @@
+# Append-only logs: on concurrent edits keep both sides.
+docs/LOG.md merge=union

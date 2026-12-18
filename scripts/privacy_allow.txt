@@ -1,0 +1,3 @@
+# Public contact details of the site that may appear in git (one address or bare domain per line).
+# Anything else that looks like an email address is blocked.
+santiagommora1999@gmail.com
