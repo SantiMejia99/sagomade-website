@@ -1,6 +1,6 @@
 # MR 002: Home grid redesign
 
-**Status:** planned (design approval pending) · **Branch:** `main-site/home-grid` · **PR title:** Redesign the home grid: void, CRT curve, looping video, terminal readout
+**Status:** design approved by the owner (WIP commit included) · **Branch:** `main-site/home-grid` · **PR title:** Redesign the home grid: void, CRT curve, looping video, terminal readout
 **Written by:** orchestrator · **Built by:** orchestrator (cherry-picks only, no new code)
 
 ## Goal
@@ -9,13 +9,12 @@ screen (grid and nav) with faded edges, no project sits next to itself, items ar
 hover lifts the item and shows a terminal-style readout (after the user pauses; below the grid on phones), and the grabbed item stays under the pointer while dragging.
 
 ## In scope
-- Cherry-pick, in order, onto `main-site/home-grid` from `origin/main`: `20bb32c` and `4378c50` through `f14534d` (23 commits; `5ae6349` is skipped, it is already on main via MR 001).
-- Touches: `src/pages/home.tsx`, `src/components/NavigationMenu.tsx`, new `src/components/playground/*`, `public/videos/grid/*` (mp4, webm, poster per project),
+- Cherry-pick, in order, onto `main-site/home-grid` from `origin/main`: `20bb32c` and `4378c50` through `f14534d` plus the WIP commit `3d2684a` (owner approved including it; playground grid tweak and a projects-page change) (24 commits; `5ae6349` is skipped, it is already on main via MR 001).
+- Touches: `src/pages/home.tsx`, `src/pages/projects/projects-page.tsx` (from the WIP commit), `src/components/NavigationMenu.tsx`, new `src/components/playground/*`, `public/videos/grid/*` (mp4, webm, poster per project),
   4 project placeholder webps, removal of 10 now-unused `public/optimized/*.webp`, `package.json` (+ `@fontsource-variable/geist-mono`), `tools/grid-animations/` (render sources for the animated stills).
 - Update `docs/handoff/next.md` (MR 001 is merged) and append to `docs/LOG.md`.
 
 ## Out of scope
-- `3d2684a` "WIP: playground grid and projects page changes": NOT included unless the owner says so.
 - Chapter scrubber (MR 004), retro intro (MR 003). Note: `tools/grid-animations/` arrives with this MR because the redesign commits add it; roadmap row 004 mentions a grid-animations tool from another branch, to be compared then.
 - Any new design change; the code is taken as previewed.
 
