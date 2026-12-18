@@ -59,5 +59,5 @@ npm run lint           # eslint
 npm run build          # tsc -b (type-check) && vite build
 scripts/check.sh       # lint + build + privacy scan. There are NO automated tests in this repo.
 python3 scripts/privacy_check.py --all
-./scripts/optimize-images.sh   # media helper, not part of the check
+./optimize-images.sh           # media helper (repo root), not part of the check
 ```
