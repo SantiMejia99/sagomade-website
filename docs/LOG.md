@@ -103,3 +103,15 @@ MR 007: worktree `~/Developer/sagomade-wt/007`, branch `main-site/readme-agent-f
 Process audit: 5 fixes applied in sago-kit (`a218a64`): union-merge note, merge-authority rule, evidence-based criteria, cleanup baseline, Trash handling.
 **Decisions:** Root media scripts were not in the approved set, so they were left alone. No cleanup PR: no repo file changed.
 **Open:** See `docs/handoff/next.md`.
+
+## 2026-12-28 · Builder (Claude Code) · Galaxy home prototype (local only)
+**Asked:** Build section 5 of `docs/plans/experience-redesign.md` (on branch `main-site/performance`, not on main yet) as a local prototype at `/lab/galaxy`; leave the home untouched; measure both; no push, no PR.
+**Did:** New `src/features/galaxy/` plus the lazy route in `src/App.tsx`. One WebGL canvas (`three`), 14 clips each decoded once, fish-eye computed in the vertex shader (`lens.ts`), three levels, drag with momentum, readout on the project, plain link list for keyboard, screen readers, reduced motion and no WebGL. Tunables in `config.ts`, draft categories in `categories.ts`.
+Frame times, production build, visible Chrome 159 window, 1440x898 at 2x, M4 Pro at 120 Hz, same 4 s scripted drag, 3 runs each:
+home median 33.3 ms, slowest 5% average 39.7 ms (30 fps); prototype category level 8.3 / 9.3 ms, overview 8.3 / 9.3 ms (120 fps). Main-thread work per frame 5.95 ms against 0.76 ms.
+With the processor slowed 4x (2 runs): home 33.3 / 53.2 ms, prototype 8.3 / 9.3 ms.
+Cause on the home: 63 to 70 videos playing at once. With them paused the same drag runs at 8.3 / 9.3 ms.
+Download: 146 kB gzip more (572 kB raw), only on this route; the home requests none of it.
+`scripts/check.sh` -> all passed. Browser: 18 scripted checks at 1440 and 390 wide passed, console clean.
+**Decisions:** Plain `three` instead of `@react-three/fiber`: nothing here re-renders through React, so fiber would only add download. Lens in the vertex shader, not a screen filter: no blur, and pointer hits stay exact.
+**Open:** Owner has not judged the look, the categories or the scroll direction. Not tried on a real phone, in Safari or in Firefox. Clips are 480x376, so they look soft at project level.
