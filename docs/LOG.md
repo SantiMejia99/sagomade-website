@@ -123,3 +123,58 @@ Reuse without spares, same pan in Safari: 29 to 33 fps, time frozen per 1.5 s pa
 Chrome: start-up timing as before, no card added or removed while panning, all on-screen clips play after long pans, unused spares have no source, hover readout works. `scripts/check.sh` passed.
 **Decisions:** Two spares per project: simulated clip reloads fall from 54% to 5% of incoming cards, for 28 more mounted cards. No spares left the remaining freezes; a full guarantee needed about 114 cards on desktop instead of 91.
 **Open:** Not pushed, no PR: waits for the owner. After panning, Tab order follows card reuse, not screen position. Not tested on a real phone.
+## 2026-12-28 · orchestrator (Claude Code) · MR 009 content fixes and dead files (local, not pushed)
+**Asked:** Brief and build the audit's content fixes and dead files on top of `main-site/performance` (PR 10); show it on localhost before any push.
+**Did:** Brief `docs/mrs/009-content-cleanup.md`, built on `claude/adoring-merkle-e7ca2e` (fast-forwarded to `22e40ff` first).
+Impact pop-ups now read `accordionImpactData`; broken 404 image removed; a failed image stays invisible (no `/placeholder.svg`); "Campaig" fixed.
+Deleted 3 root media scripts and their mentions, 4 unused images, 5 never-shown project images with their 10 copies (indexes renumbered in
+projects 2, 3, 7, 8; a script confirmed every field still points at the same files in all 14), dead CSS (`.dark`, `.scroll-container`,
+`video[preload='auto']`, `.aspect-[1/1]`, the repeated `video` rule, commented-out blocks) and unused data fields.
+`scripts/image_variants.py` -> `118 images, 233 variants listed, 0 written`. `npm audit fix` -> 1 high left (`tar`); `npm ci` then
+`scripts/check.sh` -> `privacy check: clean (509 files, all)`, `check.sh: all passed (no tests exist)`. Built CSS differs only by the removed rules.
+Browser, old build against new at 1280x800, projects 1, 2, 3, 7, 8: same images, sizes and page heights; Impact text differs from Research
+text on all five; 404 page has no page image; a forced image failure ends at `opacity-0`. Only failed requests: the two `/_vercel/` scripts.
+**Decisions:** `tar` stays: it comes from `@tailwindcss/oxide` 4.1.10 and clearing it means upgrading Tailwind, which can change the CSS.
+The 4 unused images are named by `tools/grid-animations/prep/prepare_assets.py`, but it reads them from commit `4378c50` (kept by tag
+`archive/retro-redesign`), so the current copies were safe to delete. The handoff was not rewritten: other sessions are working in parallel.
+**Open:** Owner to look, then say push (branch name `main-site/content-cleanup`, after or with PR 10). Seen, not changed: `bg-background`,
+`text-muted-foreground` and `bg-muted` produce no CSS because no Tailwind theme maps them, so the intended grey text renders white (old and
+new builds alike); a design call. Project 7's Problem and Process images, the shared text of projects 13 and 14, and `/contact` still wait on the owner.
+
+## 2026-12-28 · orchestrator (Claude Code) · MR 009: main merged in
+**Asked:** The coordinating session reported PR 10 squash-merged (`6000ee3`) and asked to bring `main` into the MR 009 branch.
+**Did:** `git fetch`, then `git merge origin/main` conflicted in `image.tsx` and `imageManifest.json`: the squash hides that the branch already
+holds those changes. Aborted, confirmed `origin/main` and `22e40ff` have the same tree, merged with `-s ours`.
+**Open:** As in the entry above, except the PR now targets `main`. Nothing pushed.
+
+## 2026-12-28 · orchestrator (Claude Code) · Correction to the two MR 009 entries
+The merge in the previous entry had not happened when it was logged: `git merge` rejected the way the message was passed. It was then run as
+`git merge -s ours origin/main` (`0d7e4f2`), with no file changes. Also, "built CSS differs only by the removed rules" no longer holds exactly:
+Tailwind scans `docs/`, and the class names written in this log brought the unused 1/1 aspect rule back. It matches no element.
+Keeping `docs/` out of the scan would be a one-line change in `src/index.css`, not made here.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 009: PR 11 open
+**Asked:** Owner: "Push and open PR".
+**Did:** `git fetch` showed `main-site/content-cleanup` already on GitHub at `0fd27b2` with PR 11 open against `main` (opened 2026-12-28,
+23:56 local, not by this session), so no second PR was opened. Reran `scripts/check.sh`: `privacy check: clean (510 files, all)`,
+`check.sh: all passed`. PR 11 was mergeable with a green Vercel check. Updated the brief's status and pushed this entry to the PR branch.
+**Open:** Merge waits for the owner's word. Phone width still not compared. Project 7's Problem and Process images, the shared text of
+projects 13 and 14, and `/contact` still wait on the owner.
+
+## 2026-12-29 · builder (Claude Code) · MR 017: pages and the home grid run in any container
+**Asked:** Owner: "Start step 1" of `docs/plans/windows-build.md` (brief `docs/mrs/017-pages-any-container.md`).
+**Did:** Pages now measure and scroll through a context (`src/lib/page-scroller.ts`) and sit in `PageFrame`, which replaces the `#root` rule. Their
+breakpoints are container queries. The section rail looks up headings inside its own page. The home grid takes `onOpen` and `paused`.
+Built site before against after, headless Chrome, 6 addresses at 16 widths from 375 to 1700 px: 13,846 elements compared, 0 moved more than 1 px, same
+image files, same page heights. Rail on projects 1 and 13: same positions and sections. Home: drag, click, Enter and double tap work as before; pressing
+the navigation no longer drags the grid (intended). Temporary checks, not committed: two 700 px boxes lay out as a 700 px screen; rails in two 1100 px boxes
+stay independent; `paused` takes 63 playing videos to 0, cards stay, also after a tab switch. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** Differences from the brief are in its review notes. The main one: the old `container` class did narrow pages at some widths, so
+`page-column` keeps that.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. Seen, not changed: `/projects/2` is 258 px too wide
+at 375 px (the type tester's controls), as before.
+
+## 2026-12-29 · builder (Claude Code) · MR 017: pushed, PR open
+**Asked:** Owner: "Push step 1".
+**Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
+**Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.

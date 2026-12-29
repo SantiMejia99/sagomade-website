@@ -52,7 +52,7 @@ const ProjectCard = React.memo(
     baseX,
     baseY,
     media,
-    isPageVisible,
+    isPlaying,
     hasMoved,
     onNavigate,
   }: {
@@ -67,7 +67,7 @@ const ProjectCard = React.memo(
     baseY: number;
     // Same object per project id (see getProjectMedia), so it does not break memoization.
     media: GridMedia | undefined;
-    isPageVisible: boolean;
+    isPlaying: boolean;
     // Read at event time, so the click-vs-drag check sees the live value rather than one captured at render.
     hasMoved: RefObject<boolean>;
     onNavigate: (projectId: number) => void;
@@ -101,17 +101,17 @@ const ProjectCard = React.memo(
       videoRef.current?.load();
     }, [projectId]);
 
-    // Play while near the viewport and the tab is visible; pause otherwise.
+    // Play while near the viewport and the grid is not paused; pause otherwise.
     useEffect(() => {
       const video = videoRef.current;
       if (!video || !activated) return;
-      if (inView && isPageVisible) {
+      if (inView && isPlaying) {
         // Rejections (autoplay policy, or a pause() that interrupts the pending play) are expected and harmless.
         video.play().catch(() => {});
       } else {
         video.pause();
       }
-    }, [activated, inView, isPageVisible, projectId]);
+    }, [activated, inView, isPlaying, projectId]);
 
     // After deactivation, keep the readout mounted for its fade-out, then remove it.
     useEffect(() => {
