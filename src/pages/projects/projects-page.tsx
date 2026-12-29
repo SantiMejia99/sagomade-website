@@ -11,7 +11,6 @@ import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button
 import { DetailDialog } from '@/components/ui/detail-dialog';
 import { ChapterScrubber, type Chapter } from '@/components/ui/chapter-scrubber';
 import { usePageScroller, usePageWidthStep } from '@/lib/page-scroller';
-import { cn } from '@/lib/utils';
 
 // Define the TypeScript type
 type ProjectData = Record<
@@ -119,8 +118,8 @@ function buildProjectChapters(project: ProjectData[string]): Chapter[] {
   }));
 }
 
-/** Page widths from which the section rail shows, and from which it sits a little further in. */
-const RAIL_STEPS = [1024, 1280];
+/** Page width from which the section rail shows. */
+const RAIL_STEPS = [1024];
 
 const findSection = (page: HTMLElement | null, id: string) =>
   page?.querySelector<HTMLElement>(`[data-section="${id}"]`);
@@ -139,7 +138,8 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   // Sections are looked up inside this page only: two open projects have the same ones.
   const pageRef = useRef<HTMLDivElement>(null);
   const scroller = usePageScroller();
-  const railStep = usePageWidthStep(RAIL_STEPS);
+  const detailsRef = useRef<HTMLElement>(null);
+  const showRail = usePageWidthStep(RAIL_STEPS) > 0;
   const { id } = params;
   const project = id ? typedProjectData[id] : undefined;
   const chapters = useMemo(() => (project ? buildProjectChapters(project) : []), [project]);
@@ -223,13 +223,16 @@ export default function ProjectPage({ params }: ProjectPageProps) {
     <div className='bg-background'>
       {/* Fixed, so the rail stays put while the case study scrolls.
           The card opens inward; the ticks themselves stay in the left gutter. */}
-      {railStep > 0 && (
-        <aside className={cn('fixed top-1/2 z-40 -translate-y-1/2', railStep > 1 ? 'left-6' : 'left-4')}>
+      {showRail && (
+        <aside className='fixed top-1/2 left-3 z-40 -translate-y-1/2'>
           <ChapterScrubber
             chapters={chapters}
             currentIndex={currentIndex}
             side='right'
-            rowHeight={18}
+            rowHeight={14}
+            restLength={10}
+            peakLength={22}
+            contentRef={detailsRef}
             label='Project sections'
             onSelect={scrollToChapter}
           />
@@ -281,7 +284,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
           </section>
 
           {/* Project Details - 2 COLUMNS */}
-          <section className='mb-1 text-left'>
+          <section ref={detailsRef} className='mb-1 text-left'>
             <div className='grid @min-[48rem]:grid-cols-2 gap-12'>
               {/* Left Column: Project Metadata */}
               <div className='space-y-8'>
@@ -644,7 +647,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         </main>
       </PageFrame>
       {/* Blur overlay */}
-      {railStep > 0 && (
+      {showRail && (
         <ProgressiveBlur position='bottom' height='10%' className='fixed bottom-0 left-0 right-0 pointer-events-none' />
       )}
     </div>
