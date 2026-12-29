@@ -248,6 +248,8 @@ export default function ProjectPage({ params }: ProjectPageProps) {
                   alt={`${project.title} hero image`}
                   aspectRatio='natural'
                   className='w-full h-200 object-cover rounded-none'
+                  loading='eager'
+                  fetchPriority='high'
                 />
               </div>
             )}
