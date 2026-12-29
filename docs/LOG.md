@@ -153,3 +153,12 @@ Same scripted 4 s drag, visible window 1440x898 at 2x, 120 Hz, 3 runs, median / 
 Download: 144 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 32 desktop, phone and fallback checks passed, console clean.
 **Decisions:** Mouse wheels zoom and trackpads scroll, told apart by how each reports its steps; when unsure it scrolls. It opens zoomed out, since zooming is now how categories are found.
 **Open:** Owner has not judged this version. Wheel and trackpad were simulated: not tried with real ones, on a real phone, or in Safari or Firefox. Categories are still a draft. Poss magazine still needs a new export; clips look soft at project level.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype: projects only, closer, hover back (local only)
+**Asked (owner):** the grid is too zoomed out; get rid of the categories and keep only the projects; the hover on projects is gone.
+**Did:** Removed categories everywhere (grid, corner, list, `categories.ts`, `names.ts`). Every cell of the endless grid is now a project, in the site's order, with copies kept as far apart as possible (`layout.ts`).
+It opens with projects about 260 px tall at 1440x900 (120 px before), 8 whole ones in view. Zoom has two stops: the grid and one floating project.
+Hover works across the grid: the project grows, turns toward the pointer and types its text, the others dim. Close up, the drifting projects respond too.
+Download: about 142 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 32 desktop, phone and fallback checks passed, console clean.
+**Decisions:** No view further out than the opening one, since the owner found that too far.
+**Open:** Frame times not measured again on this version (the last one ran at 8.3 ms median). Owner has not judged it. Not tried with a real trackpad, mouse or phone, or in Safari or Firefox. Poss magazine needs a new export.

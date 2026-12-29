@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { VOID, hash01 } from '@/components/playground/void-config';
-import { pad2, type GalaxyProject } from './categories';
+import { pad2, type GalaxyProject } from './projects';
 
 const R = VOID.readout;
 

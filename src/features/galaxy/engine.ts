@@ -1,20 +1,17 @@
 import * as THREE from 'three';
 import { hash01, VOID } from '@/components/playground/void-config';
-import { DRAFT_CATEGORIES, galaxyProjects } from './categories';
 import { ClipPool } from './clips';
 import { GALAXY } from './config';
-import { CELL_H, CELL_W, cellX, cellY, CLIP_ASPECT, COLS, contentAt, nearestCell, ROWS, type Cell } from './layout';
-import { buildNames } from './names';
+import { CELL_H, CELL_W, cellX, cellY, CLIP_ASPECT, nearestCopy, projectAt, type Cell } from './layout';
+import { galaxyProjects } from './projects';
 import { Rig, type Level, type Projected } from './rig';
-import { clipFragment, clipVertex, nameFragment, nameVertex } from './shaders';
+import { clipFragment, clipVertex } from './shaders';
 
 export type View = {
   level: Level;
   /** Index of the project the readout is on, or null, and which copy of it. */
   active: number | null;
   activeKey: string;
-  /** Index of the category standing out, or null. */
-  category: number | null;
   touch: boolean;
 };
 
@@ -33,10 +30,10 @@ type Batch = {
   count: number;
 };
 
+/** A project drawn this frame. */
 type Item = {
   col: number;
   row: number;
-  kind: 'project' | 'category';
   index: number;
   x: number;
   y: number;
@@ -45,10 +42,9 @@ type Item = {
   scale: number;
   sx: number;
   sy: number;
-  size: number;
 };
 
-const CAPACITY = 40; // copies of one project (or name) on screen at once
+const CAPACITY = 40; // copies of one project on screen at once
 
 /** The last project opened, so coming back from its page returns you to where you left. */
 let lastPlace: { level: Level; cell: Cell } | null = null;
@@ -78,8 +74,6 @@ export class GalaxyEngine {
   private readonly camera = new THREE.Camera();
   private readonly clips: ClipPool;
   private readonly cards: Batch[];
-  private readonly names: Batch[];
-  private readonly nameArt: ReturnType<typeof buildNames>;
   private readonly phone: boolean;
   private pixelRatio = 1;
   private slowFrames = 0;
@@ -89,12 +83,11 @@ export class GalaxyEngine {
     uAspect: { value: 1 },
     uTime: { value: 0 },
   };
-  private readonly still = { value: new THREE.Vector3() };
   private readonly turning = { value: new THREE.Vector3() };
   /** What was drawn this frame and where, nearest first: what the pointer can touch. */
   private drawn: Item[] = [];
-  /** Per category, 1 when it stands in front, 0 when it stands back. */
-  private readonly front = new Float32Array(DRAFT_CATEGORIES.length).fill(1);
+  /** Brightness of everything not pointed at. */
+  private others = 1;
 
   private raf = 0;
   private last = 0;
@@ -104,12 +97,12 @@ export class GalaxyEngine {
   /** Per project, this frame: distance of its nearest copy from the centre of the screen, and its largest size. */
   private readonly nearest = new Float32Array(galaxyProjects.length);
   private readonly largest = new Float32Array(galaxyProjects.length);
-  private readonly light = new Float32Array(galaxyProjects.length).fill(1);
 
-  private view: View = { level: 0, active: null, activeKey: '', category: null, touch: false };
-  /** The project carrying the readout, and cards still closing. */
+  private view: View = { level: 0, active: null, activeKey: '', touch: false };
+  /** The project carrying the readout, the one pointed at, and how far each has come forward. */
   private activeCell: Cell | null = null;
   private readonly opened = new Map<string, number>();
+  private pointed: Cell | null = null;
   private candidate: Cell | null = null;
   private candidateSince = 0;
   private pointer: { x: number; y: number } | null = null;
@@ -149,20 +142,18 @@ export class GalaxyEngine {
       galaxyProjects.map(p => p.id),
       anisotropy
     );
-    this.nameArt = buildNames(anisotropy);
     this.cards = this.buildCards();
-    this.names = this.buildNames();
     this.resize();
 
     const { focus, focusTarget } = this.rig;
     if (lastPlace) this.rig.flyTo(lastPlace.level, lastPlace.cell);
-    // Start far out, on the middle of a block.
+    // Start between projects, so whole ones fill the screen.
     else {
-      focusTarget.x = cellX((COLS - 1) / 2);
-      focusTarget.y = cellY((ROWS - 1) / 2);
+      focusTarget.x = this.phone ? 0 : CELL_W / 2;
+      focusTarget.y = CELL_H / 2;
     }
     Object.assign(focus, focusTarget);
-    this.rig.zoom = this.rig.zoomTarget + 0.3; // arrive by drifting back a little
+    this.rig.zoom = this.rig.zoomTarget + 0.25; // arrive by drifting back a little
     this.listen();
     this.start();
   }
@@ -173,13 +164,13 @@ export class GalaxyEngine {
     const geometry = new THREE.InstancedBufferGeometry();
     geometry.index = source.index;
     for (const name of Object.keys(source.attributes)) geometry.setAttribute(name, source.attributes[name]);
-    const attribute = () => {
-      const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
+    const attribute = (size: number) => {
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * size), size);
       a.setUsage(THREE.DynamicDrawUsage);
       return a;
     };
-    const center = attribute();
-    const state = attribute();
+    const center = attribute(3);
+    const state = attribute(4);
     geometry.setAttribute('iCenter', center);
     geometry.setAttribute('iState', state);
     geometry.instanceCount = 0;
@@ -207,7 +198,7 @@ export class GalaxyEngine {
             uAspect,
             uTime,
             uPhase: { value: i },
-            uTurn: this.still,
+            uTurn: this.turning,
             uMap: { value: this.clips.clips[i].texture },
             uReady: { value: 0 },
             uKey: { value: GALAXY.clips.key[galaxyProjects[i].id] ?? 0 },
@@ -216,31 +207,6 @@ export class GalaxyEngine {
         }),
         CAPACITY,
         10
-      )
-    );
-  }
-
-  private buildNames() {
-    const plane = new THREE.PlaneGeometry(1, 1, 16, 8);
-    const { uFocal, uAspect } = this.shared;
-    return this.nameArt.textures.map(texture =>
-      this.batch(
-        plane,
-        new THREE.ShaderMaterial({
-          vertexShader: nameVertex,
-          fragmentShader: nameFragment,
-          transparent: true,
-          depthTest: false,
-          depthWrite: false,
-          uniforms: {
-            uFocal,
-            uAspect,
-            uMap: { value: texture },
-            uSize: { value: new THREE.Vector2(CLIP_ASPECT, 1) },
-          },
-        }),
-        CAPACITY,
-        11
       )
     );
   }
@@ -351,32 +317,42 @@ export class GalaxyEngine {
     }
   }
 
-  /** How bright each project is, which category stands in front, and how far a pointed-at project has lifted. */
+  /** How far each pointed-at project has come forward, how dim the rest are, and which way things turn. */
   private updateLight(dt: number) {
-    const slow = 1 - Math.exp(-dt * 6);
-    const { category } = this.view;
-    const { related, others } = GALAXY.hover;
-    // Close up, distance does the dimming instead.
-    const near = smooth(this.rig.zoom - 1);
-    galaxyProjects.forEach((p, i) => {
-      const light = category === null ? 1 : p.category === category ? (this.activeCell ? related : 1) : others;
-      this.light[i] += (light + (1 - light) * near - this.light[i]) * slow;
+    const { hover, space } = GALAXY;
+    const ease = 1 - Math.exp(-dt * hover.rate);
+    const near = smooth(this.rig.zoom);
+    galaxyProjects.forEach((_, i) => {
       const { uReady } = this.cards[i].mesh.material.uniforms;
       if (this.clips.clips[i].ready) uReady.value = Math.min(1, uReady.value + dt * 3.5);
     });
-    for (let c = 0; c < this.front.length; c++)
-      this.front[c] += ((category === null || c === category ? 1 : 0) - this.front[c]) * slow;
-    const { tilt, follow } = GALAXY.space;
-    this.turning.value.set(this.rig.leanX * follow * near, this.rig.leanY * follow * near, tilt * near);
 
-    const ease = 1 - Math.exp(-dt * GALAXY.hover.open);
-    const key = this.activeCell && keyOf(this.activeCell);
+    const key = this.pointed && keyOf(this.pointed);
     if (key && !this.opened.has(key)) this.opened.set(key, 0);
     for (const [k, v] of this.opened) {
       const next = v + ((k === key ? 1 : 0) - v) * ease;
       if (k !== key && next < 0.004) this.opened.delete(k);
       else this.opened.set(k, next);
     }
+    // Close up, distance does the dimming instead.
+    this.others += ((key && this.rig.level === 0 ? hover.others : 1) - this.others) * ease;
+
+    // In the grid the project turns toward the pointer on it; close up, toward the pointer anywhere.
+    const turn = this.turning.value;
+    let x = this.rig.leanX * space.follow;
+    let y = this.rig.leanY * space.follow;
+    const at = this.rig.level === 0 && this.pointer && this.drawn.find(it => same(it, this.pointed));
+    if (at && this.pointer) {
+      x = Math.max(-1, Math.min(1, (this.pointer.x - at.sx) / (at.scale * CLIP_ASPECT * 0.5))) * hover.turn;
+      y = Math.max(-1, Math.min(1, (this.pointer.y - at.sy) / (at.scale * 0.5))) * hover.turn;
+    } else if (this.rig.level === 0) {
+      // Nothing pointed at: keep the last turn while the project settles back.
+      x = turn.x;
+      y = turn.y;
+    }
+    turn.x += (x - turn.x) * ease;
+    turn.y += (y - turn.y) * ease;
+    turn.z = space.tilt * near;
   }
 
   private readonly corner = { x: 0, y: 0, z: 0 };
@@ -392,7 +368,6 @@ export class GalaxyEngine {
       [0, height],
       [width, height],
     ]) {
-      // prettier-ignore
       const hit = this.rig.planeHit(px, py, this.corner, z);
       x = Math.max(x, Math.abs(hit.x));
       y = Math.max(y, Math.abs(hit.y));
@@ -400,10 +375,11 @@ export class GalaxyEngine {
     return { x, y };
   }
 
-  private put(batch: Batch, x: number, y: number, z: number, a: number, b: number, c: number) {
+  private put(batch: Batch, x: number, y: number, z: number, blur: number, light: number, size: number, turn: number) {
+    // prettier-ignore
     if (batch.count * 3 >= batch.center.array.length) return;
     batch.center.setXYZ(batch.count, x, y, z);
-    batch.state.setXYZ(batch.count, a, b, c);
+    batch.state.setXYZW(batch.count, blur, light, size, turn);
     batch.count++;
   }
 
@@ -419,80 +395,65 @@ export class GalaxyEngine {
    * project you are at stays, and the rest drift back into the void, each ring much further than the one before.
    */
   private placeCells() {
-    const { rig, cards, names } = this;
-    const { near, grow, spread, scatter, fade, recess } = GALAXY.space;
+    const { rig, cards } = this;
+    const { near, grow, spread, scatter, fade } = GALAXY.space;
     for (const b of cards) b.count = 0;
-    for (const b of names) b.count = 0;
     this.nearest.fill(Infinity);
     this.largest.fill(0);
     const { focus, width, height, distance, zoom } = rig;
-    const inside = clamp01(zoom);
-    const loose = smooth((zoom - 1.1) / 0.85);
+    const loose = smooth((zoom - 0.1) / 0.85);
     const fx = focus.x;
     const fy = focus.y + GALAXY.size.raise * loose;
-    let { x: rx, y: ry } = this.reach(-recess * inside);
+    let { x: rx, y: ry } = this.reach(0);
     rx = Math.max(rx, loose && CELL_W * 4.5);
     ry = Math.max(ry, loose && CELL_H * 4.5);
     const c0 = Math.floor((fx - rx) / CELL_W);
     const c1 = Math.ceil((fx + rx) / CELL_W);
     const r0 = Math.floor((-fy - ry) / CELL_H);
     const r1 = Math.ceil((-fy + ry) / CELL_H);
-    const nameScale = 1 + (GALAXY.names.inside - 1) * inside;
     const items: Item[] = [];
     for (let row = r0; row <= r1; row++)
       for (let col = c0; col <= c1; col++) {
-        const content = contentAt({ col, row });
-        if (content.kind === 'empty') continue;
-        const isName = content.kind === 'category';
-        if (isName && loose === 1) continue;
         const dx = cellX(col) - fx;
         const dy = cellY(row) - fy;
-        let away = 0;
+        let push = 0;
         if (loose) {
           const d = Math.hypot(dx / CELL_W, dy / CELL_H);
-          away =
-            loose * smooth((d - 0.3) / 0.6) * near * grow ** Math.max(0, d - 1) * (0.75 + 0.6 * hash01(17, col, row));
+          const vary = 0.75 + 0.6 * hash01(17, col, row);
+          push = loose * smooth((d - 0.3) / 0.6) * near * grow ** Math.max(0, d - 1) * vary;
         }
-        const k = (1 + away / distance) ** spread;
-        const category = isName ? content.index : galaxyProjects[content.index].category;
-        const push = away + recess * (1 - this.front[category]) * inside * (1 - loose);
+        const k = (1 + push / distance) ** spread;
         // The further back, the more room to stray: the offset looks the same size at any distance.
-        const stray = away * scatter;
-        const ox = stray * (hash01(18, col, row) - 0.5);
-        const oy = stray * (hash01(19, col, row) - 0.5) * 1.4;
+        const ox = push * scatter * (hash01(18, col, row) - 0.5);
+        const oy = push * scatter * (hash01(19, col, row) - 0.5) * 1.4;
         const v = this.toView(fx + dx * k + ox, fy + dy * k + oy, -push, this.center);
         const s = rig.viewToScreen(v.x, v.y, -v.z, this.spot);
         const r = s.scale * 0.95;
         if (s.x < -r || s.x > width + r || s.y < -r || s.y > height + r) continue;
-        items.push({ col, row, kind: content.kind, index: content.index, x: v.x, y: v.y, z: v.z, push, scale: s.scale, sx: s.x, sy: s.y, size: 1 }); // prettier-ignore
+        const index = projectAt({ col, row });
+        items.push({ col, row, index, x: v.x, y: v.y, z: v.z, push, scale: s.scale, sx: s.x, sy: s.y });
       }
     // Far ones first, so nearer ones cover them.
     items.sort((a, b) => a.z - b.z);
     items.forEach((it, order) => {
       const { index: i } = it;
-      if (it.kind === 'category') {
-        const front = this.front[i];
-        const alpha = (0.35 + 0.65 * front) * (1 - 0.12 * inside) * (1 - loose);
-        this.put(names[i], it.x, it.y, it.z, 0, alpha, nameScale);
-        names[i].mesh.renderOrder = order;
-        return;
-      }
       this.nearest[i] = Math.min(this.nearest[i], Math.hypot(it.sx - width / 2, it.sy - height / 2));
       this.largest[i] = Math.max(this.largest[i], it.scale);
       const open = this.opened.get(keyOf(it)) ?? 0;
-      const light = this.light[i] + (VOID.hover.liftBrightness - this.light[i]) * open;
-      const lift = 1 + (GALAXY.hover.lift - 1) * open * clamp01(2 - zoom);
-      this.put(cards[i], it.x, it.y, it.z, Math.min(1.5, it.push * 0.25), light / (1 + it.push / fade), lift);
+      const away = 1 / (1 + it.push / fade);
+      const dim = this.others * away;
+      const light = dim + (VOID.hover.liftBrightness * (it.push > 0.5 ? Math.max(0.75, away) : 1) - dim) * open;
+      // The one you are at close up is as big as it gets; everything else comes forward when pointed at.
+      const lift = 1 + (GALAXY.hover.lift - 1) * open * (it.push > 0.5 ? 1 : 1 - loose);
+      const turn = Math.max(open, it.push < 0.5 ? loose : 0);
+      this.put(cards[i], it.x, it.y, it.z, Math.min(1.5, it.push * 0.25) * (1 - open), light, lift, turn);
       cards[i].mesh.renderOrder = order;
-      // Only the project you are at turns.
-      cards[i].mesh.material.uniforms.uTurn = loose && it.push < near * 0.5 ? this.turning : this.still;
     });
     this.drawn = items.reverse();
     for (const b of cards) this.flush(b);
-    for (const b of names) this.flush(b);
   }
 
-  /** The project or name under a screen point, nearest first. */
+  /** The project under a screen point, nearest first. */
   private hit(x: number, y: number): Item | null {
     return (
       this.drawn.find(it => Math.abs(it.sx - x) < (it.scale * CLIP_ASPECT) / 2 && Math.abs(it.sy - y) < it.scale / 2) ??
@@ -518,40 +479,22 @@ export class GalaxyEngine {
   private updateHover(now: number) {
     const { rig } = this;
     const still = rig.speed < 0.3;
-    let active: Cell | null = null;
-    // Inside a category, that one stands out; zoomed out, whichever is pointed at.
-    let category = rig.level > 0 ? rig.category : null;
     const under = this.pointer && !this.pressed.size && still ? this.hit(this.pointer.x, this.pointer.y) : null;
     this.setCursor(under ? 'pointer' : 'grab');
-
-    if (rig.level === 2) {
-      // Close up, the project you are at always carries its information.
-      const { centre } = rig;
-      if (!this.moved && still && rig.zoom > 1.85 && contentAt(centre).kind === 'project') active = centre;
-    } else {
-      if (!same(under, this.candidate)) {
-        this.candidate = under && { col: under.col, row: under.row };
-        this.candidateSince = now;
-      }
-      const rested = now - this.candidateSince >= GALAXY.hover.restMs;
-      if (under && !rested) {
-        active = same(this.candidate, this.activeCell) ? this.activeCell : null;
-        category = this.view.category;
-      } else if (under) {
-        category = under.kind === 'category' ? under.index : galaxyProjects[under.index].category;
-        // Too small to read on when zoomed out: there, pointing only brings the category forward.
-        if (under.kind === 'project' && rig.level === 1 && rig.zoom > 0.8) active = this.candidate;
-      }
+    if (!same(under, this.candidate)) {
+      this.candidate = under && { col: under.col, row: under.row };
+      this.candidateSince = now;
     }
+    // A moment's rest first, so crossing the grid does not set everything off; staying on one keeps it.
+    const rested = now - this.candidateSince >= GALAXY.hover.restMs;
+    this.pointed = under && (rested || same(this.candidate, this.pointed)) ? this.candidate : null;
 
-    if (same(active, this.activeCell) && category === this.view.category) return;
+    // In the grid the text belongs to the project pointed at; close up, to the one you are at.
+    let active = this.pointed;
+    if (rig.level === 1) active = !this.moved && still && rig.zoom > 0.85 ? rig.centre : null;
+    if (same(active, this.activeCell)) return;
     this.activeCell = active;
-    const content = active && contentAt(active);
-    this.setView({
-      active: content?.kind === 'project' ? content.index : null,
-      activeKey: active ? keyOf(active) : '',
-      category,
-    });
+    this.setView({ active: active && projectAt(active), activeKey: active ? keyOf(active) : '' });
   }
 
   private cursor = '';
@@ -713,11 +656,9 @@ export class GalaxyEngine {
       return;
     }
     const cell = { col: under.col, row: under.row };
-    // From far out, a click goes into that category.
-    if (under.kind === 'category' || rig.level === 0) return rig.flyTo(1, cell);
     // A finger cannot point, so its first tap goes to the project (which shows its information) and the second opens it.
-    if (rig.level === 2 ? same(cell, rig.centre) : !this.lastTouch) this.open(cell, under.index);
-    else rig.flyTo(2, cell);
+    if (rig.level === 1 ? same(cell, rig.centre) : !this.lastTouch) this.open(cell, under.index);
+    else rig.flyTo(1, cell);
   }
 
   /** Move in on a project and hand over to its page. */
@@ -725,7 +666,7 @@ export class GalaxyEngine {
     if (this.opening) return;
     this.opening = true;
     lastPlace = { level: this.rig.level, cell };
-    this.rig.flyTo(2, cell);
+    this.rig.flyTo(1, cell);
     this.on.onOpen(galaxyProjects[index].id);
   }
 
@@ -734,21 +675,15 @@ export class GalaxyEngine {
   toProject(index: number) {
     this.lastTouch = false;
     const { focus } = this.rig;
-    this.rig.flyTo(2, nearestCell('project', index, focus.x, focus.y));
+    this.rig.flyTo(1, nearestCopy(index, focus.x, focus.y));
   }
 
   in() {
-    const { rig } = this;
-    if (rig.level < 2) rig.flyTo((rig.level + 1) as Level);
-  }
-
-  toLevel(level: Level) {
-    this.rig.flyTo(level);
+    if (this.rig.level === 0) this.rig.flyTo(1);
   }
 
   out() {
-    const { rig } = this;
-    if (rig.level > 0) rig.flyTo((rig.level - 1) as Level);
+    if (this.rig.level === 1) this.rig.flyTo(0);
   }
 
   /** Numbers for the measuring script. */
@@ -758,7 +693,6 @@ export class GalaxyEngine {
       pixelRatio: this.pixelRatio,
       zoom: this.rig.zoom,
       cards: this.cards.reduce((n, b) => n + b.count, 0),
-      names: this.names.reduce((n, b) => n + b.count, 0),
     };
   }
 
@@ -766,8 +700,7 @@ export class GalaxyEngine {
     this.stop();
     for (const fn of this.cleanups) fn();
     this.clips.dispose();
-    this.nameArt.dispose();
-    for (const { mesh } of [...this.cards, ...this.names]) {
+    for (const { mesh } of this.cards) {
       mesh.geometry.dispose();
       mesh.material.dispose();
     }

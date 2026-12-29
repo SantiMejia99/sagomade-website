@@ -3,7 +3,6 @@ import { CLIP_ASPECT } from './layout';
 import { LENS_GLSL } from './lens';
 
 const VOID = 'vec3(0.051)';
-const PAPER = 'vec3(0.957, 0.937, 0.914)';
 
 /* A project: its whole clip, bent by the lens because the card is made of many small pieces. The clip's background is
    the same colour as the page and is removed around the artwork, so there is no box: only the work, floating. */
@@ -13,7 +12,7 @@ export const clipVertex = /* glsl */ `
   uniform float uPhase;
   uniform vec3 uTurn; // toward the pointer x, y | idle turning
   attribute vec3 iCenter; // in view space
-  attribute vec3 iState; // blur, brightness, scale
+  attribute vec4 iState; // blur, brightness, scale, how much it turns
   varying vec2 vUv;
   varying vec2 vEdge;
   varying vec2 vState;
@@ -21,10 +20,10 @@ export const clipVertex = /* glsl */ `
     vUv = uv;
     vState = iState.xy;
     vec3 p = vec3(position.xy * vec2(${CLIP_ASPECT.toFixed(5)}, 1.0) * iState.z, 0.0);
-    // Weightless: each one bobs in its own time, and the one you are at slowly turns.
+    // Weightless: each one bobs in its own time, and the one you are at turns.
     float t = uTime + uPhase * 7.3;
-    vec2 a = uTurn.xy + uTurn.z * vec2(sin(t * 0.43), cos(t * 0.31));
-    float roll = uTurn.z * 0.35 * sin(t * 0.27);
+    vec2 a = iState.w * (uTurn.xy + uTurn.z * vec2(sin(t * 0.43), cos(t * 0.31)));
+    float roll = iState.w * uTurn.z * 0.35 * sin(t * 0.27);
     p.xy = mat2(cos(roll), sin(roll), -sin(roll), cos(roll)) * p.xy;
     p = vec3(p.x * cos(a.x), p.y, -p.x * sin(a.x));
     p = vec3(p.x, p.y * cos(a.y) - p.z * sin(a.y), p.y * sin(a.y) + p.z * cos(a.y));
@@ -72,31 +71,5 @@ export const clipFragment = /* glsl */ `
     // Brighten or dim the picture, never the void around it.
     color = ${VOID} + (color - ${VOID}) * vState.y;
     gl_FragColor = vec4(color, art * uReady);
-  }
-`;
-
-/* A category's name, set as large type in a cell of its own. Red channel: name; green: how many projects. */
-export const nameVertex = /* glsl */ `
-  ${LENS_GLSL}
-  uniform vec2 uSize;
-  attribute vec3 iCenter;
-  attribute vec3 iState; // unused, brightness, scale
-  varying vec2 vUv;
-  varying vec2 vState;
-  void main() {
-    vUv = uv;
-    vState = iState.xy;
-    gl_Position = lens(iCenter + vec3(position.xy * uSize * iState.z, 0.0));
-  }
-`;
-
-export const nameFragment = /* glsl */ `
-  precision mediump float;
-  uniform sampler2D uMap;
-  varying vec2 vUv;
-  varying vec2 vState;
-  void main() {
-    vec2 ink = texture2D(uMap, vUv).rg;
-    gl_FragColor = vec4(${PAPER}, min(1.0, ink.r + ink.g * 0.5) * vState.y);
   }
 `;

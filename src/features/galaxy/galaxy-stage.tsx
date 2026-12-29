@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { transitionRef } from '@/components/transitionRef';
-import { DRAFT_CATEGORIES, galaxyProjects } from './categories';
 import { GalaxyEngine, type View } from './engine';
 import GalaxyList from './galaxy-list';
 import GalaxyReadout from './galaxy-readout';
+import { galaxyProjects } from './projects';
 
-const START: View = { level: 0, active: null, activeKey: '', category: null, touch: false };
+const START: View = { level: 0, active: null, activeKey: '', touch: false };
 const coarse = () => window.matchMedia('(pointer: coarse)').matches;
 
 /** The canvas and the few controls around it. React renders only when the view changes, never per frame. */
@@ -79,26 +79,15 @@ export default function GalaxyStage({ onFail }: { onFail: () => void }) {
       </nav>
 
       <div className='gx-bar' data-gx-ui>
-        {/* Where you are. Zooming changes it; each earlier step is a way back out. */}
-        <nav className='gx-path' aria-label='Where you are'>
-          {view.level > 0 && view.category !== null ? (
-            <>
-              <button type='button' onClick={() => engineRef.current?.toLevel(0)}>
-                All
-              </button>
-              <span aria-hidden='true'>/</span>
-              {view.level === 2 ? (
-                <button type='button' onClick={() => engineRef.current?.toLevel(1)}>
-                  {DRAFT_CATEGORIES[view.category].name}
-                </button>
-              ) : (
-                <span className='gx-here'>{DRAFT_CATEGORIES[view.category].name}</span>
-              )}
-            </>
+        <div className='gx-path'>
+          {view.level === 1 ? (
+            <button type='button' onClick={() => engineRef.current?.out()}>
+              All projects
+            </button>
           ) : (
-            hint && <span>{coarse() ? 'Drag to move, pinch to zoom in' : 'Scroll to move, pinch to zoom in'}</span>
+            hint && <span>{coarse() ? 'Drag to move, pinch to zoom' : 'Scroll to move, pinch to zoom'}</span>
           )}
-        </nav>
+        </div>
         <div className='gx-tools'>
           <button
             type='button'
@@ -113,7 +102,7 @@ export default function GalaxyStage({ onFail }: { onFail: () => void }) {
             type='button'
             className='gx-zoom'
             aria-label='Zoom in'
-            disabled={view.level === 2}
+            disabled={view.level === 1}
             onClick={() => engineRef.current?.in()}
           >
             +

@@ -124,11 +124,6 @@
   margin-left: -10px;
 }
 
-.gx-here {
-  padding: 0 10px;
-  color: var(--gx-bright);
-}
-
 .gx-bar button {
   flex: none;
   min-width: 40px;
@@ -186,7 +181,7 @@
   touch-action: pan-y;
 }
 
-/* The list covers the corner that says where you are; the buttons stay reachable above it. */
+/* The list covers the corner with the way back; the buttons stay reachable above it. */
 .gx-list:is([data-open], :focus-within) ~ .gx-bar .gx-path {
   visibility: hidden;
 }
@@ -206,15 +201,6 @@
 .gx-list h1,
 .gx-plain h1 {
   margin-bottom: 20px;
-  font-size: 12px;
-  font-weight: 400;
-  text-transform: uppercase;
-}
-
-.gx-list h2,
-.gx-plain h2 {
-  margin-top: 20px;
-  color: var(--gx-dim);
   font-size: 12px;
   font-weight: 400;
   text-transform: uppercase;
