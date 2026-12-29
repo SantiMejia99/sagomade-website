@@ -161,6 +161,13 @@ Keeping `docs/` out of the scan would be a one-line change in `src/index.css`, n
 **Open:** Merge waits for the owner's word. Phone width still not compared. Project 7's Problem and Process images, the shared text of
 projects 13 and 14, and `/contact` still wait on the owner.
 
+## 2026-12-29 · Claude Code (orchestrator, implementer agent) · MR 010: tighter project sidebar
+**Asked:** Tighten the project sidebar and preview it on localhost, then stop.
+**Did:** Brief `docs/mrs/010-project-sidebar.md`; the `implementer` agent built it on `main-site/project-sidebar`. Ticks are shorter (10 to 22 px, were 14 to 56), rows tighter (14 px, were 18) and the rail sits 12 px from the edge. On hover a one-line title shows; the full card returns only where it fits beside the text (`contentRef` in `chapter-scrubber.tsx` measures the room).
+**Checked:** `scripts/check.sh` -> all passed. In Chrome at 10 widths, 820 to 2560 px: ticks end at least 14 px before the text (they ran up to 32 px into it), the card covers no text. Click, arrow keys, Home and End work; tick names and page layout match `main` on project 7 at 1440 px.
+**Decisions:** Text margins are 48 px at 1024 and 1280 px, so the title label still covers part of one line while hovering (at most 133 px, was 312).
+**Open:** Owner to look on localhost; not pushed. The windows build (`main-site/pages-any-container`) edits the same two files, so whichever merges second takes `main` in first.
+
 ## 2026-12-29 · builder (Claude Code) · MR 017: pages and the home grid run in any container
 **Asked:** Owner: "Start step 1" of `docs/plans/windows-build.md` (brief `docs/mrs/017-pages-any-container.md`).
 **Did:** Pages now measure and scroll through a context (`src/lib/page-scroller.ts`) and sit in `PageFrame`, which replaces the `#root` rule. Their
@@ -178,3 +185,12 @@ at 375 px (the type tester's controls), as before.
 **Asked:** Owner: "Push step 1".
 **Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
 **Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 010: main merged in, PR 12 merging
+**Asked:** Owner: "Merge the sidebar once Vercel's check passes".
+**Did:** Vercel was green, but PR 13 and PR 14 had merged first and `projects-page.tsx` conflicted. Took `main`'s version of the page and put the
+sidebar changes back on it. The rail now sits at one distance from the edge, so its second width step (1280 px) went.
+**Checked:** `scripts/check.sh` -> `privacy check: clean (517 files, all)`, `check.sh: all passed`. In Chrome at 10 widths, 820 to 2560 px, against a build
+of `main`: same tick gap (14 px), label cover (133 px at 1280, 53 at 1440, 5 at 1536, 0 from 1728) and card sizes as the approved version; page
+layout and tick names on project 7 identical to `main`; click, arrow keys, Enter, Home and End work.
+**Open:** Not checked in Safari or Firefox, nor inside a container smaller than the screen. PR 15 (new home) is open and separate.
