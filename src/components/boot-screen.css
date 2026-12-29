@@ -1,4 +1,4 @@
-/* The start-up screen. Geist Mono comes from playground.css. */
+/* The start-up screen, and the loading screen of the other pages. Geist Mono comes from playground.css. */
 .boot {
   position: fixed;
   inset: 0;
@@ -89,6 +89,30 @@
 }
 
 .boot[data-leaving] .boot-text {
+  visibility: hidden;
+}
+
+/* The loading screen of the other pages. */
+.boot-load {
+  touch-action: none; /* the page underneath stays where it is */
+}
+
+.boot-load[data-entering] {
+  animation: boot-dark 120ms linear; /* the time is set in loading-screen.tsx */
+}
+
+@keyframes boot-dark {
+  from {
+    background: transparent;
+  }
+}
+
+/* The whole command takes its space from the start, so a long title does not change lines while it is typed. */
+.boot-command .boot-cursor {
+  position: absolute;
+}
+
+.boot-command .boot-cursor + span {
   visibility: hidden;
 }
 

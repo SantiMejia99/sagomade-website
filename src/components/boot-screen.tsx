@@ -1,25 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getProjectMedia, projectsArray } from '@/components/playground/grid-data';
 import '@/components/playground/playground.css';
 import './boot-screen.css';
+import { BOOT, pad } from './use-boot';
 
-// Look, timing and words are the owner's call; change them here. All times in ms.
-const BOOT = {
-  darkMs: 260, // only a cursor
-  headMs: 170, // between the opening lines
-  projectMs: 62, // between projects, when they are already loaded
-  waitMs: 4000, // a slow connection stops holding things up after this long
-  pauseMs: 240, // before the prompt
-  typeMs: 55, // per letter of the command
-  holdMs: 700, // long enough to read the last line
-  leaveMs: 520, // the void opens
-  command: 'ENTER',
-  hint: 'Move, drag or scroll anywhere.',
-};
+// The pieces the loading screen of the other pages is made of too.
 
-const pad = (n: number) => String(n).padStart(2, '0');
 const label = (s: string) => `${s} `.padEnd(16, '.') + ' ';
+
+export const BootLogo = () => (
+  <img className='boot-logo' src='/sago-logo-96.webp' alt='' width={264} height={96} draggable={false} />
+);
+
+export const BootLine = ({ name, children }: { name: string; children: ReactNode }) => (
+  <p>
+    <i>{label(name)}</i>
+    {children}
+  </p>
+);
+
+export function BootDisplay() {
+  const [screen] = useState(() => `${window.innerWidth} x ${window.innerHeight}`);
+  return <BootLine name='Display'>{screen}</BootLine>;
+}
+
+export const BootCursor = () => <span className='boot-cursor'>█</span>;
 
 /** Loads every project's still picture and reports each one as it arrives. */
 function usePictures() {
@@ -100,26 +106,16 @@ export default function BootScreen({ onOpen, onDone }: { onOpen: () => void; onD
   }, [pictures]);
 
   const count = projectsArray.length;
-  const [screen] = useState(() => `${window.innerWidth} x ${window.innerHeight}`);
-  const cursor = <span className='boot-cursor'>█</span>;
 
   return createPortal(
     <div className='boot' data-leaving={at.leaving ? '' : undefined} role='status' aria-label='Loading'>
       <div className='boot-text' aria-hidden='true'>
-        {at.head > 0 && (
-          <img className='boot-logo' src='/sago-logo-96.webp' alt='' width={264} height={96} draggable={false} />
-        )}
-        {at.head > 1 && (
-          <p>
-            <i>{label('Display')}</i>
-            {screen}
-          </p>
-        )}
+        {at.head > 0 && <BootLogo />}
+        {at.head > 1 && <BootDisplay />}
         {at.head > 2 && (
-          <p>
-            <i>{label('Projects')}</i>
+          <BootLine name='Projects'>
             {pad(at.projects)}/{pad(count)}
-          </p>
+          </BootLine>
         )}
         {at.projects > 0 && (
           <ol>
@@ -134,18 +130,20 @@ export default function BootScreen({ onOpen, onDone }: { onOpen: () => void; onD
         )}
         {at.ready && (
           <>
-            <p>
-              <i>{label('Void')}</i>Open
-            </p>
+            <BootLine name='Void'>Open</BootLine>
             <p className='boot-prompt'>
               <i>{'> '}</i>
               {BOOT.command.slice(0, at.typed)}
-              {cursor}
+              <BootCursor />
             </p>
             {at.typed === BOOT.command.length && <p>{BOOT.hint}</p>}
           </>
         )}
-        {!at.ready && <p>{cursor}</p>}
+        {!at.ready && (
+          <p>
+            <BootCursor />
+          </p>
+        )}
       </div>
     </div>,
     document.body

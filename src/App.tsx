@@ -1,5 +1,5 @@
 import './App.css';
-import { lazy, useEffect } from 'react';
+import { lazy, useEffect, useState, type ComponentType } from 'react';
 import { BrowserRouter as Router, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import Contact from './pages/contact';
 import NotFound from './pages/NotFound';
@@ -8,15 +8,32 @@ import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/Layout';
 import Home from './features/galaxy/galaxy-page'; // its 3D code loads later
 
+/**
+ * Like lazy(), but a page whose code is already here renders at once. lazy() always shows its fallback first, and React
+ * keeps a fallback up for 300 ms.
+ */
+function lazyPage<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
+  let loaded: ComponentType<P> | undefined;
+  const preload = () =>
+    load().then(module => {
+      loaded = module.default;
+      return module;
+    });
+  const Lazy = lazy(preload) as unknown as ComponentType<P>;
+  function Page(props: P) {
+    const [Content] = useState(() => loaded ?? Lazy);
+    return <Content {...props} />;
+  }
+  return { Page, preload };
+}
+
 // About and project pages pull in heavy deps (react-day-picker, headlessui,
 // projectData.json), so they load as separate chunks.
-const loadAbout = () => import('./pages/about');
-const loadProjectPage = () => import('./pages/projects/projects-page');
-const About = lazy(loadAbout);
-const ProjectPage = lazy(loadProjectPage);
+const { Page: About, preload: loadAbout } = lazyPage(() => import('./pages/about'));
+const { Page: ProjectPage, preload: loadProjectPage } = lazyPage(() => import('./pages/projects/projects-page'));
 
-// Page transitions reveal the new route on a fixed timer, so prefetch the
-// lazy chunks once the browser is idle to avoid a blank flash on navigation.
+// Prefetch the lazy chunks once the browser is idle, so the loading screen
+// has nothing to wait for when a page is opened.
 function usePrefetchRoutes() {
   useEffect(() => {
     const prefetch = () => {

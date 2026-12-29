@@ -293,3 +293,12 @@ Checks: `scripts/check.sh` -> all passed. Chrome: 16 of 16 new checks (links, lo
 `scripts/check.sh` -> `privacy check: clean (528 files, all)`, `check.sh: all passed`. Headless Chrome on the built site: 16 of 16 navigation checks; 32 of 33 interaction and boot checks. The other expects a boot screen with reduced motion, which the new home skips by design.
 **Decisions:** The old grid's components stay in `src/components/playground/`, used by no page. The home still uses that folder's data, config and CSS, so clearing the rest is a separate cleanup.
 **Open:** Merge PR 15 only when the owner says so. Poss magazine needs a new export. `docs/plans/windows-build.md` expects the home to take `onOpen` and `paused`; the new home does not have those props yet.
+
+## 2026-12-29 · Claude Code (orchestrator, implementer agent) · MR 019: project pages load like the boot screen (prototype)
+**Asked:** Owner: "Prototype loading for the project pages, matching the terminal boot screen", then "go ahead with this plan".
+**Did:** Brief `docs/mrs/019-project-loading.md`, on `main` with `main-site/galaxy-home` merged in. `loading-screen.tsx` replaces the pixel wipe behind the same
+`navigate` handle: a typed command, then Project, Year, Page and Picture lines that say OK only once true. Repeat opens and other pages show the command only.
+**Checked:** Production build in headless Chrome: first open lifts at 697 to 720 ms (limit 900), repeat at 378 to 395 (450), About 372 to 387, home 324 to 350.
+Slow code and slow pictures hold the matching line; a picture stuck for 4 s lets the page open. Blocked code shows a retry. No picture is downloaded twice. The home's
+boot screen has identical last-frame screenshots at three sizes. `scripts/check.sh`: all passed.
+**Open:** The owner looks on localhost; not pushed. Needs PR 15 first. Not tried in Safari, Firefox or on a phone.
