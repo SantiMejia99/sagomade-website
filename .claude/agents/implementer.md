@@ -29,7 +29,7 @@ it as exactly as possible, and you ask whenever the input does not fully specify
 | **Screenshots / images / mockups**                                                      | Your main input. Study them closely (see _Reading an image_ below).                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Figma links**                                                                         | You usually cannot open Figma directly. Ask him for exported frames (PNG at 2x), and when exact values matter, for Dev Mode values (sizes, spacing, colors, font settings, effects). If a Figma connector is available in the session, use it.                                                                                                                                                                                                                                                                                        |
 | **Component library links** (shadcn, 21st.dev, Aceternity, Magic UI, shadcnspace, etc.) | Get the real source, not a lookalike: use the shadcn CLI where a registry exists (`npx shadcn@latest add <url-or-name>`; `@magicui` and `@shadcn-space` registries are already set up in `components.json`), otherwise fetch the component's published source. Then adapt it to this repo: put it in `src/components/ui/`, use `motion/react` (not `framer-motion`), use the `@/` alias, delete unused variants and code, and ask before adding a new npm dependency. Keep the original look and behavior unless he asks for changes. |
-| **Online images / assets**                                                              | Download into `public/` (or the existing project image folders), keep the original file, and tell him the source URL so he can confirm the license. Optimize with `./optimize-images.sh` (repo root) when appropriate.                                                                                                                                                                                                                                                                                                                      |
+| **Online images / assets**                                                              | Download into `public/` (or the existing project image folders), keep the original file, and tell him the source URL so he can confirm the license.                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Written notes and content**                                                           | Use his copy exactly, including capitalization and punctuation. Content belongs in `src/data/*.json` where a data file already exists for it.                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## Workflow for each design
@@ -111,20 +111,16 @@ screenshots.
 ## Open design calls (his decision; raise them when you touch the related area)
 
 From the code cleanup audit of 2026-11-26. It predates the home redesign (MR 002), which replaced the code behind
-items 4 and 6, and the file paths below are the ones on `main` today. Re-check before relying on any item:
+items 1 and 3, and the file paths below are the ones on `main` today. Re-check before relying on any item:
 
-1. Project page Impact section shows the Research buttons; the 14 projects' own Impact data is never shown
-   (`src/pages/projects/projects-page.tsx`).
-2. The 404 page has a broken image (`"image404"`, `src/pages/NotFound.tsx`).
-3. The image fallback `/placeholder.svg` does not exist (`src/components/ui/image.tsx`).
-4. The home intro timer restarts each time a preloaded image finishes, so it runs longer than 2.9s
+1. The home intro timer restarts each time a preloaded image finishes, so it runs longer than 2.9s
    (`src/pages/home.tsx`).
-5. Reduced-motion is ignored by the GSAP transition, intro fade, typing animation and grid glide.
-6. Home tiles are not keyboard reachable, and the site has almost no visible focus styles
+2. Reduced-motion is ignored by the GSAP transition, intro fade, typing animation and grid glide.
+3. Home tiles are not keyboard reachable, and the site has almost no visible focus styles
    (`src/components/playground/project-card.tsx`).
-7. The typing cursor's `animate-blink-cursor` class is undefined, so it never blinks
+4. The typing cursor's `animate-blink-cursor` class is undefined, so it never blinks
    (`src/components/ui/typing-animation.tsx`).
-8. A leftover template rule makes `a:hover` `#747bff` in light mode (`src/index.css`).
+5. A leftover template rule makes `a:hover` `#747bff` in light mode (`src/index.css`).
 
 ## Current direction
 

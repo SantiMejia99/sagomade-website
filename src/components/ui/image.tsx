@@ -22,7 +22,6 @@ function responsiveProps(src: string | undefined) {
 
 interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   aspectRatio?: '1/1' | '4/3' | '16/9' | '3/2' | 'natural';
-  fallback?: string;
   className?: string;
   containerClassName?: string;
 }
@@ -31,7 +30,6 @@ export function Image({
   src,
   alt,
   aspectRatio = '1/1',
-  fallback = '/placeholder.svg',
   className,
   containerClassName,
   ...props
@@ -78,12 +76,13 @@ export function Image({
       {/* Image */}
       <img
         ref={imgRef}
-        {...(hasError ? {} : responsiveProps(src))}
-        src={hasError ? fallback : src}
+        {...responsiveProps(src)}
+        src={src}
         alt={alt}
         className={cn(
           'w-full h-full object-cover transition-opacity duration-300',
-          isLoading ? 'opacity-0' : 'opacity-100',
+          // A failed image stays invisible, so the browser's broken-image icon never shows.
+          isLoading || hasError ? 'opacity-0' : 'opacity-100',
           className
         )}
         loading='lazy'
