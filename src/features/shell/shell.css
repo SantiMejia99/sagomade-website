@@ -117,16 +117,8 @@
 }
 
 .shell-dock {
-  gap: 4px;
+  gap: 8px; /* the same as the space around the dock */
   transform-origin: 100% 0;
-}
-
-.shell-divider {
-  flex: none;
-  width: 1px;
-  height: 16px;
-  margin: 0 4px;
-  background: rgb(244 239 233 / 0.18);
 }
 
 /* The page on screen: the square the case studies use between their facts, under its button. */
@@ -203,11 +195,7 @@
     padding: 0 10px;
   }
 
-  .shell-divider {
-    margin: 0 2px;
-  }
-
   .shell-dock {
-    gap: 0;
+    gap: 4px;
   }
 }

@@ -190,3 +190,10 @@ dock, search with typing, project to project and home work. `scripts/check.sh`: 
 **Decisions:** Closing search puts the page back where it was, because the iPhone keyboard scrolls it. Other notes are in the brief.
 **Open:** Not pushed; the owner looks on localhost first. Lighthouse mobile on project 1 is 83, was 84. Not checked in desktop Safari, Firefox or on a real phone.
 PR 12 (`main-site/project-sidebar`) still conflicts with `main`. `public/sago-logo-96.webp` and its `vercel.json` rule are unused now.
+
+## 2026-12-29 · builder (Claude Code) · MR 018: line removed, pushed, PR open
+**Asked:** Owner, after seeing it on localhost: "get rid of the vertical line between about and the magnifying glass, then push step 2".
+**Did:** Removed the line. About and search now sit 8 px apart, 4 px on phones, the same as the space around them; measured at 320, 375, 820, 1068 and 1440 px.
+Mouse, keyboard, touch, reduced motion, loading screen and pop-up checks rerun on the new build, all pass. `scripts/check.sh`: `all passed (no tests exist)`.
+`main` unchanged since the branch was cut. Branch pushed and PR opened.
+**Open:** Merge waits for the owner. The rest of the previous entry's open points still stand. The windows prototype still draws the line; step 4 must leave it out.

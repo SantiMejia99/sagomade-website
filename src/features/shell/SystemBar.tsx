@@ -164,7 +164,6 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
         >
           About
         </Link>
-        <span className='shell-divider' aria-hidden />
         <button
           type='button'
           className='shell-btn'

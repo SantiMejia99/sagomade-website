@@ -1,6 +1,6 @@
 # MR 018: New logo, dock and search
 
-**Status:** built, waiting for the owner on localhost; not pushed · **Branch:** `main-site/logo-dock-search` · **PR title:** Replace the navigation with the corner logo, dock and search
+**Status:** PR open, waiting for the owner to merge · **Branch:** `main-site/logo-dock-search` · **PR title:** Replace the navigation with the corner logo, dock and search
 **Written by:** builder session, for the owner · **Built by:** builder session (Claude Code)
 
 ## Goal
@@ -46,7 +46,7 @@ every project. Pages still open the way they do today.
 ## Acceptance criteria (each one checkable)
 - [x] At 375, 820, 1068 and 1440 px, the home, projects 1, 2 and 13, About, Contact and an unknown address are reachable by mouse, by keyboard alone and by
       touch, and no title is covered by the logo or dock at the top of the page.
-- [x] Gaps left, right, above and beside the divider are 8 px in use, within 0.5 px. The dock and logo never overlap at 320 px.
+- [x] Gaps left, right, above and between About and search are 8 px in use, within 0.5 px. The dock and logo never overlap at 320 px.
 - [x] One tap on About or search works at rest on a touch screen; touch areas are at least 44 px high.
 - [x] Search: opens with the button and Cmd/Ctrl + K, finds all 14 projects by title, arrows and Enter work, Escape closes it and focus returns to where it was.
 - [x] Project to project from halfway down starts at the top, with the right images and the rail on section 1. Back returns to the earlier position.
@@ -72,7 +72,8 @@ scripts/check.sh
 - Nothing real in code, tests, commits, the PR or this file.
 
 ## Review notes (filled by /end)
-- Show the owner on localhost before pushing.
+- Shown to the owner on localhost 2026-12-29. Their one change: **no vertical line between About and search**. The buttons now sit 8 px apart (4 px on phones),
+  the same as the space around them.
 - **Two pages were wider than a phone** before this step: About (412 px on a 320 or 375 px phone) and project 2 (633 px). Phones lay a page like that out
   wider than the screen, so the dock would not sit in the corner. The About links wrap below 480 px; the type tester's controls wrap below 680 px, and its
   lower rows stack below 352 px. Nothing moves above those widths. This was planned for step 3.
