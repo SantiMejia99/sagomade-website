@@ -103,8 +103,75 @@ function computeCellWindow(offset: Offset, width: number, height: number): CellW
   return { startRow, startCol, rows: endRow - startRow + 1, cols: endCol - startCol + 1 };
 }
 
+// Largest squared distance from the centre that the barrel curves (cards that can be on screen stay below r = 1.2).
+const CRT_MAX_R2 = 1.8;
+
 function sameCellWindow(a: CellWindow, b: CellWindow) {
   return a.startRow === b.startRow && a.startCol === b.startCol && a.rows === b.rows && a.cols === b.cols;
+}
+
+type Cell = { row: number; col: number; projIdx: number };
+
+const cellAt = (row: number, col: number): Cell => ({
+  row,
+  col,
+  projIdx: getProjectIndex(row, col, projectsArray.length),
+});
+
+// Extra parked cards per project, so that a new cell nearly always finds a card already showing its project. Two take
+// clip reloads from about 54% of new cells to about 5% (simulated over long pans); each one costs a mounted card.
+const SPARES_PER_PROJECT = 2;
+
+// The spares, at cells of their projects a few rows above the window: off screen, so they fetch nothing until used.
+function spareCells(win: CellWindow): Cell[] {
+  const spares: Cell[] = [];
+  projectsArray.forEach((_, projIdx) => {
+    for (let i = 0; i < SPARES_PER_PROJECT; i++) {
+      const row = win.startRow - 3 - i;
+      for (let col = win.startCol; col < win.startCol + 100; col++) {
+        const cell = cellAt(row, col);
+        if (cell.projIdx !== projIdx) continue;
+        spares.push(cell);
+        break;
+      }
+    }
+  });
+  return spares;
+}
+
+// Gives every cell in the window a mounted card (a slot, its index in the returned array), reusing the cards of cells
+// that have left. Creating and removing <video> elements freezes Safari for 100 ms or more, so while panning no card
+// is ever unmounted: one that is not needed stays parked, paused, at its old cell off screen. A new cell prefers a
+// card that already shows its project, so the clip does not reload.
+function assignSlots(slots: Cell[], win: CellWindow): Cell[] {
+  const missing = new Map<string, Cell>();
+  for (let row = win.startRow; row < win.startRow + win.rows; row++) {
+    for (let col = win.startCol; col < win.startCol + win.cols; col++) {
+      missing.set(`${row}:${col}`, cellAt(row, col));
+    }
+  }
+  if (slots.length === 0) return [...missing.values(), ...spareCells(win)];
+  const next = slots.slice();
+  const free = new Set<number>();
+  slots.forEach((cell, slot) => {
+    if (!missing.delete(`${cell.row}:${cell.col}`)) free.add(slot);
+  });
+  const rest: Cell[] = [];
+  for (const cell of missing.values()) {
+    const match = [...free].find(slot => slots[slot].projIdx === cell.projIdx);
+    if (match === undefined) rest.push(cell);
+    else {
+      next[match] = cell;
+      free.delete(match);
+    }
+  }
+  const spare = [...free];
+  for (const cell of rest) {
+    const slot = spare.pop();
+    if (slot === undefined) next.push(cell);
+    else next[slot] = cell;
+  }
+  return next;
 }
 
 function toTransform(offset: Offset) {
@@ -162,7 +229,8 @@ export default function InfinitePlaygroundGrid() {
       // Undistorted on-screen centre, relative to the viewport centre.
       const px = cx + ox - w / 2;
       const py = cy + oy - h / 2;
-      const r2 = (px * px + py * py) / (halfDiagonal * halfDiagonal);
+      // Capped past the corners (r = 1), where the curve would otherwise fold far-off parked cards back on screen.
+      const r2 = Math.min((px * px + py * py) / (halfDiagonal * halfDiagonal), CRT_MAX_R2);
       const pull = 1 - k * r2; // centre moves to p * pull
       const scale = pull * (1 - k2 * r2);
       // 2D on purpose: translate3d would force a compositor layer per wrapper; the drift layers inside suffice.
@@ -539,42 +607,34 @@ export default function InfinitePlaygroundGrid() {
     [navigate]
   );
 
-  // Memoized cards - rebuilt only when the visible cell window changes
+  // Memoized cards - rebuilt only when the visible cell window changes. Keyed by slot, not by cell: see assignSlots.
+  const slotsRef = useRef<Cell[]>([]);
   const cards = useMemo(() => {
     // Don't render cards if page is not visible (saves memory and CPU)
     if (!isPageVisible) return [];
 
-    const cardElements: React.ReactNode[] = [];
     const { startRow, startCol, rows, cols } = cellWindow;
-
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        // Use seeded random to get a consistent random project for each grid position
-        const gridRow = startRow + row;
-        const gridCol = startCol + col;
-        const projIdx = getProjectIndex(gridRow, gridCol, projectsArray.length);
-        const project = projectsArray[projIdx];
-
-        cardElements.push(
-          <ProjectCard
-            key={`${gridRow}-${gridCol}`}
-            projectId={project.id}
-            cellRow={gridRow}
-            cellCol={gridCol}
-            header={project.header}
-            type={project.type}
-            baseX={gridCol * CELL}
-            baseY={gridRow * CELL}
-            media={getProjectMedia(project.id)}
-            isPageVisible={isPageVisible}
-            hasMoved={hasMoved}
-            onNavigate={handleNavigate}
-          />
-        );
-      }
-    }
-
-    return cardElements;
+    slotsRef.current = assignSlots(slotsRef.current, cellWindow);
+    return slotsRef.current.map(({ row, col, projIdx }, slot) => {
+      const project = projectsArray[projIdx];
+      return (
+        <ProjectCard
+          key={slot}
+          projectId={project.id}
+          cellRow={row}
+          cellCol={col}
+          parked={row < startRow || row >= startRow + rows || col < startCol || col >= startCol + cols}
+          header={project.header}
+          type={project.type}
+          baseX={col * CELL}
+          baseY={row * CELL}
+          media={getProjectMedia(project.id)}
+          isPageVisible={isPageVisible}
+          hasMoved={hasMoved}
+          onNavigate={handleNavigate}
+        />
+      );
+    });
   }, [cellWindow, isPageVisible, handleNavigate]);
 
   // New cards mounted (or the window shifted): re-cache their CRT wrappers and curve them before paint.
