@@ -151,3 +151,21 @@ Keeping `docs/` out of the scan would be a one-line change in `src/index.css`, n
 `check.sh: all passed`. PR 11 was mergeable with a green Vercel check. Updated the brief's status and pushed this entry to the PR branch.
 **Open:** Merge waits for the owner's word. Phone width still not compared. Project 7's Problem and Process images, the shared text of
 projects 13 and 14, and `/contact` still wait on the owner.
+
+## 2026-12-29 · builder (Claude Code) · MR 017: pages and the home grid run in any container
+**Asked:** Owner: "Start step 1" of `docs/plans/windows-build.md` (brief `docs/mrs/017-pages-any-container.md`).
+**Did:** Pages now measure and scroll through a context (`src/lib/page-scroller.ts`) and sit in `PageFrame`, which replaces the `#root` rule. Their
+breakpoints are container queries. The section rail looks up headings inside its own page. The home grid takes `onOpen` and `paused`.
+Built site before against after, headless Chrome, 6 addresses at 16 widths from 375 to 1700 px: 13,846 elements compared, 0 moved more than 1 px, same
+image files, same page heights. Rail on projects 1 and 13: same positions and sections. Home: drag, click, Enter and double tap work as before; pressing
+the navigation no longer drags the grid (intended). Temporary checks, not committed: two 700 px boxes lay out as a 700 px screen; rails in two 1100 px boxes
+stay independent; `paused` takes 63 playing videos to 0, cards stay, also after a tab switch. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** Differences from the brief are in its review notes. The main one: the old `container` class did narrow pages at some widths, so
+`page-column` keeps that.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. Seen, not changed: `/projects/2` is 258 px too wide
+at 375 px (the type tester's controls), as before.
+
+## 2026-12-29 · builder (Claude Code) · MR 017: pushed, PR open
+**Asked:** Owner: "Push step 1".
+**Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
+**Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
