@@ -1,247 +1,155 @@
 import { hash01 } from '@/components/playground/void-config';
 import { DRAFT_CATEGORIES, galaxyProjects } from './categories';
+import { GALAXY } from './config';
 
 /**
- * Where everything sits. Nothing is placed by hand: categories push each other apart on a plane, projects do the same
- * inside their category, and the dust folds around them like the surface of a brain. More projects or categories make
- * a bigger map. The same data always gives the same map. A project is 1 unit tall.
+ * The infinite grid. One block holds every project plus one cell per category; the block repeats in all directions,
+ * shifted sideways on each repeat so columns never line up into an obvious pattern. Nothing is placed by hand: each
+ * category's projects are moved around until they sit next to their category. More projects or categories make a bigger
+ * block. The same data always gives the same grid. A project is 1 unit tall.
  */
 export const CLIP_ASPECT = 480 / 376;
+export const CELL_W = CLIP_ASPECT + GALAXY.gap.x;
+export const CELL_H = 1 + GALAXY.gap.y;
 
-export type Vec3 = { x: number; y: number; z: number };
-export type ProjectNode = Vec3 & { index: number };
-export type CategoryNode = Vec3 & { rx: number; ry: number; projects: number[] };
-export type Layout = {
-  projects: ProjectNode[];
-  categories: CategoryNode[];
-  /** Half size of the whole map. */
-  halfW: number;
-  halfH: number;
-};
+export type Cell = { col: number; row: number };
+export type Content = { kind: 'project'; index: number } | { kind: 'category'; index: number } | { kind: 'empty' };
 
-type Body = { x: number; y: number; rx: number; ry: number };
+const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const PROJECTS = galaxyProjects.length;
+const CATEGORIES = DRAFT_CATEGORIES.length;
 
-/** Pull bodies to the middle and push overlapping ones apart until they settle. */
-function pack(bodies: Body[], stretch: number, gap: number) {
-  bodies.forEach((b, i) => {
-    const r = Math.sqrt(i) * 1.2;
-    b.x = Math.cos(i * GOLDEN + 0.5) * r * stretch;
-    b.y = Math.sin(i * GOLDEN + 0.5) * r;
-  });
-  const steps = 500;
-  for (let s = 0; s < steps; s++) {
-    const pull = 0.02 * (1 - s / steps);
-    for (const b of bodies) {
-      b.x -= (b.x * pull) / stretch;
-      b.y -= b.y * pull * stretch;
-    }
-    for (let i = 0; i < bodies.length; i++)
-      for (let j = i + 1; j < bodies.length; j++) {
-        const a = bodies[i];
-        const b = bodies[j];
-        // Distance measured in units of the two ellipses: below 1 they overlap.
-        const w = a.rx + b.rx + gap;
-        const h = a.ry + b.ry + gap;
-        const dx = b.x - a.x || 0.01;
-        const dy = b.y - a.y;
-        const d = Math.hypot(dx / w, dy / h);
-        if (d >= 1) continue;
-        const push = ((1 - d) * 0.5) / (d || 0.01);
-        a.x -= dx * push * 0.5;
-        a.y -= dy * push * 0.5;
-        b.x += dx * push * 0.5;
-        b.y += dy * push * 0.5;
+/** The block's shape: room for everything with the fewest spare cells, a little wider than tall. */
+function shape() {
+  const need = PROJECTS + CATEGORIES;
+  let best = { cols: need, rows: 1, score: Infinity };
+  for (let rows = 2; rows <= need; rows++) {
+    const cols = Math.max(3, Math.ceil(need / rows));
+    const score = (cols * rows - need) * 0.25 + Math.abs(Math.log((cols * CELL_W) / (rows * CELL_H) / 1.45));
+    if (score < best.score) best = { cols, rows, score };
+  }
+  return best;
+}
+
+export const { cols: COLS, rows: ROWS } = shape();
+export const SHIFT = Math.floor(COLS / 2);
+
+/** Shortest way from one cell of the block to another, across its repeats. */
+function wayTo(from: number, to: number): Cell {
+  let best = { col: 0, row: 0 };
+  let bestD = Infinity;
+  for (let j = -1; j <= 1; j++)
+    for (let i = -2; i <= 2; i++) {
+      const col = (to % COLS) - (from % COLS) + i * COLS + j * SHIFT;
+      const row = Math.floor(to / COLS) - Math.floor(from / COLS) + j * ROWS;
+      const d = Math.hypot(col * CELL_W, row * CELL_H);
+      if (d < bestD) {
+        bestD = d;
+        best = { col, row };
       }
-  }
-  // Centre the result.
-  const minX = Math.min(...bodies.map(b => b.x - b.rx));
-  const maxX = Math.max(...bodies.map(b => b.x + b.rx));
-  const minY = Math.min(...bodies.map(b => b.y - b.ry));
-  const maxY = Math.max(...bodies.map(b => b.y + b.ry));
-  for (const b of bodies) {
-    b.x -= (minX + maxX) / 2;
-    b.y -= (minY + maxY) / 2;
-  }
-  return { halfW: (maxX - minX) / 2, halfH: (maxY - minY) / 2 };
+    }
+  return best;
 }
 
-export function buildLayout(portrait: boolean): Layout {
-  const stretch = portrait ? 0.62 : 1.7;
-  const projects: ProjectNode[] = galaxyProjects.map((_, index) => ({ index, x: 0, y: 0, z: 0 }));
+function arrange(): Content[] {
+  const cells: Content[] = [
+    ...DRAFT_CATEGORIES.flatMap((_, c): Content[] => [
+      { kind: 'category', index: c },
+      ...galaxyProjects.flatMap((p, i): Content[] => (p.category === c ? [{ kind: 'project', index: i }] : [])),
+    ]),
+  ];
+  while (cells.length < COLS * ROWS) cells.push({ kind: 'empty' });
 
-  const clusters = DRAFT_CATEGORIES.map((_, c) => {
-    const members = galaxyProjects.flatMap((p, i) => (p.category === c ? [i] : []));
-    const bodies: Body[] = members.map(() => ({ x: 0, y: 0, rx: 0.62, ry: 0.56 }));
-    const size = bodies.length ? pack(bodies, portrait ? 0.7 : 1.45, 0.1) : { halfW: 0.5, halfH: 0.5 };
-    return { members, bodies, size, body: { x: 0, y: 0, rx: size.halfW + 0.2, ry: size.halfH + 0.32 } as Body };
-  });
-  const { halfW, halfH } = pack(
-    clusters.map(c => c.body),
-    stretch,
-    0.12
+  const distance = cells.map((_, a) =>
+    cells.map((__, b) => {
+      const w = wayTo(a, b);
+      return Math.hypot(w.col * CELL_W, w.row * CELL_H);
+    })
   );
-
-  const categories = clusters.map((cluster, c): CategoryNode => {
-    // Categories float at slightly different heights, and projects at different heights around them: that is the depth
-    // you see when you look around.
-    const z = (hash01(7, c) - 0.5) * 1.1;
-    cluster.members.forEach((index, k) => {
-      const node = projects[index];
-      node.x = cluster.body.x + cluster.bodies[k].x;
-      node.y = cluster.body.y + cluster.bodies[k].y;
-      node.z = z + (cluster.members.length > 1 ? (hash01(3, c, k) - 0.5) * 0.9 : 0);
+  const cost = () => {
+    const hub: number[] = [];
+    cells.forEach((c, i) => {
+      if (c.kind === 'category') hub[c.index] = i;
     });
-    return {
-      x: cluster.body.x,
-      y: cluster.body.y,
-      z,
-      rx: cluster.size.halfW,
-      ry: cluster.size.halfH,
-      projects: cluster.members,
-    };
-  });
-
-  return { projects, categories, halfW, halfH };
-}
-
-/* ── Dust ─────────────────────────────────────────────────────────────────── */
-
-function valueNoise(x: number, y: number, seed: number) {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const sx = fx * fx * (3 - 2 * fx);
-  const sy = fy * fy * (3 - 2 * fy);
-  const n = (a: number, b: number) => hash01(seed, ix + a, iy + b);
-  return (n(0, 0) * (1 - sx) + n(1, 0) * sx) * (1 - sy) + (n(0, 1) * (1 - sx) + n(1, 1) * sx) * sy;
-}
-
-/** x, y, z, size, brightness, phase per particle. */
-export const DUST_STRIDE = 6;
-
-export function buildDust(layout: Layout, count: number): { data: Float32Array; split: number } {
-  const data = new Float32Array(count * DUST_STRIDE);
-  const a = layout.halfW * 1.22;
-  const b = layout.halfH * 1.3;
-  const long = Math.max(a, b);
-  const landscape = a >= b;
-  let seed = 1;
-  const rnd = () => hash01(91, seed++);
-  let n = 0;
-  const put = (x: number, y: number, z: number, size: number, bright: number) => {
-    data.set([x, y, z, size, bright, rnd() * Math.PI * 2], n * DUST_STRIDE);
-    n++;
+    let sum = 0;
+    cells.forEach((c, i) => {
+      if (c.kind === 'project') sum += distance[i][hub[galaxyProjects[c.index].category]] ** 2;
+    });
+    // Categories keep some distance from each other, so their names stay easy to tell apart.
+    for (let a = 0; a < hub.length; a++) for (let b = a + 1; b < hub.length; b++) sum += 3 / distance[hub[a]][hub[b]];
+    return sum;
   };
-
-  // The folds: two halves with a winding gap between them, covered in ridges that follow the zero lines of a noise
-  // field, the way the folds of a brain do.
-  const folds = Math.floor(count * 0.78);
-  while (n < folds) {
-    const u = rnd() * 2 - 1;
-    const v = rnd() * 2 - 1;
-    const r = Math.hypot(u, v);
-    if (r > 1) continue;
-    const x = u * a;
-    const y = v * b;
-    const along = landscape ? x : y;
-    const across = landscape ? y : x;
-    const gap = Math.abs(across - Math.sin(along * 0.7) * 0.22);
-    if (gap < 0.16) continue;
-    const warp = valueNoise(x * 0.5, y * 0.5, 5) * 2.2;
-    const field = valueNoise(x * 0.95 + warp, y * 0.95 - warp, 17);
-    // Three contour lines of the field give parallel, winding folds.
-    const ridge = Math.min(Math.abs(field - 0.3), Math.abs(field - 0.5), Math.abs(field - 0.7));
-    const keep = ridge < 0.022 ? 1 : ridge < 0.05 ? 0.22 : 0.03;
-    if (rnd() > keep * (1 - r ** 8 * 0.6)) continue;
-    const dome = (0.35 - r * r) * long * 0.16;
-    put(x, y, dome + (0.05 - ridge) * 5 - 0.6 + (rnd() - 0.5) * 0.12, 0.6 + rnd() * 0.9, 0.3 + rnd() * 0.55);
+  // Swap cells at random, keeping what helps and, early on, some of what does not.
+  let current = cost();
+  let best = current;
+  let kept = [...cells];
+  const steps = 9000;
+  for (let s = 0; s < steps; s++) {
+    const a = Math.floor(hash01(5, s, 1) * cells.length);
+    const b = Math.floor(hash01(5, s, 2) * cells.length);
+    if (a === b) continue;
+    [cells[a], cells[b]] = [cells[b], cells[a]];
+    const next = cost();
+    const heat = 3 * (1 - s / steps) ** 2 + 0.01;
+    if (next <= current || hash01(5, s, 3) < Math.exp((current - next) / heat)) {
+      current = next;
+      if (next < best) {
+        best = next;
+        kept = [...cells];
+      }
+    } else [cells[a], cells[b]] = [cells[b], cells[a]];
   }
-  // Deep background: sparse, far below, so it slides slowly when you look around.
-  const back = Math.floor(count * 0.96);
-  while (n < back) {
-    const angle = rnd() * Math.PI * 2;
-    const r = Math.sqrt(rnd()) * long * 3.4;
-    put(Math.cos(angle) * r, Math.sin(angle) * r, -2.5 - rnd() * 9, 0.8 + rnd() * 1.3, 0.15 + rnd() * 0.4);
-  }
-  // A few specks above everything, drawn over the projects: they rush past when you travel in.
-  while (n < count) {
-    put((rnd() * 2 - 1) * a * 1.2, (rnd() * 2 - 1) * b * 1.2, 1.1 + rnd() * 5, 0.5 + rnd() * 0.6, 0.25 + rnd() * 0.4);
-  }
-  return { data, split: back };
+  return kept;
 }
 
-/* ── Synapses ─────────────────────────────────────────────────────────────── */
+const block = arrange();
 
-const SEGMENTS = 28;
-
-/** Curved line segments: x, y, z, position along the line (0 to 1), phase, strength. */
-export const LINK_STRIDE = 6;
-
-export function buildLinks(layout: Layout): Float32Array {
-  const out: number[] = [];
-  const link = (from: Vec3, to: Vec3, seed: number, strength: number) => {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const bend = (hash01(41, seed) - 0.5) * 0.7;
-    const cx = (from.x + to.x) / 2 - dy * bend;
-    const cy = (from.y + to.y) / 2 + dx * bend;
-    const cz = (from.z + to.z) / 2 - 0.35;
-    const phase = hash01(43, seed);
-    const point = (t: number) => {
-      const s = 1 - t;
-      out.push(
-        s * s * from.x + 2 * s * t * cx + t * t * to.x,
-        s * s * from.y + 2 * s * t * cy + t * t * to.y,
-        s * s * from.z + 2 * s * t * cz + t * t * to.z,
-        t,
-        phase,
-        strength
-      );
-    };
-    for (let i = 0; i < SEGMENTS; i++) {
-      point(i / SEGMENTS);
-      point((i + 1) / SEGMENTS);
-    }
-  };
-
-  let seed = 1;
-  // Inside a category: each project to the next, closing the loop from three up.
-  for (const c of layout.categories) {
-    const n = c.projects.length;
-    for (let i = 0; i < (n > 2 ? n : n - 1); i++)
-      link(layout.projects[c.projects[i]], layout.projects[c.projects[(i + 1) % n]], seed++, 1);
-  }
-  // Between categories: each to its two nearest, from the closest pair of projects.
-  const done = new Set<string>();
-  layout.categories.forEach((c, i) => {
-    if (!c.projects.length) return;
-    const near = layout.categories
-      .map((o, j) => ({ j, d: Math.hypot(o.x - c.x, o.y - c.y) }))
-      .filter(o => o.j !== i && layout.categories[o.j].projects.length)
-      .sort((p, q) => p.d - q.d)
-      .slice(0, 2);
-    for (const { j } of near) {
-      const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-      if (done.has(key)) continue;
-      done.add(key);
-      let best: [number, number] = [c.projects[0], layout.categories[j].projects[0]];
-      let bestD = Infinity;
-      for (const p of c.projects)
-        for (const q of layout.categories[j].projects) {
-          const d = Math.hypot(
-            layout.projects[p].x - layout.projects[q].x,
-            layout.projects[p].y - layout.projects[q].y
-          );
-          if (d < bestD) {
-            bestD = d;
-            best = [p, q];
-          }
-        }
-      link(layout.projects[best[0]], layout.projects[best[1]], seed++, 0.6);
-    }
-  });
-  return new Float32Array(out);
+export function contentAt({ col, row }: Cell): Content {
+  const repeat = Math.floor(row / ROWS);
+  return block[mod(row, ROWS) * COLS + mod(col - repeat * SHIFT, COLS)];
 }
+
+export const cellX = (col: number) => col * CELL_W;
+export const cellY = (row: number) => -row * CELL_H;
+
+/** The copy of a project or category closest to a point. */
+export function nearestCell(kind: 'project' | 'category', index: number, x: number, y: number): Cell {
+  const at = block.findIndex(c => c.kind === kind && c.index === index);
+  const col = at % COLS;
+  const row = Math.floor(at / COLS);
+  const repeat = Math.round((-y / CELL_H - row) / ROWS);
+  let best: Cell = { col, row };
+  let bestD = Infinity;
+  for (let j = repeat - 1; j <= repeat + 1; j++) {
+    const base = col + j * SHIFT;
+    const i = Math.round((x / CELL_W - base) / COLS);
+    const cell = { col: base + i * COLS, row: row + j * ROWS };
+    const d = Math.hypot(cellX(cell.col) - x, cellY(cell.row) - y);
+    if (d < bestD) {
+      bestD = d;
+      best = cell;
+    }
+  }
+  return best;
+}
+
+/** The project cell closest to a point. */
+export function nearestProjectCell(x: number, y: number): Cell {
+  const c0 = Math.round(x / CELL_W);
+  const r0 = Math.round(-y / CELL_H);
+  let best: Cell = { col: c0, row: r0 };
+  let bestD = Infinity;
+  for (let row = r0 - 2; row <= r0 + 2; row++)
+    for (let col = c0 - 2; col <= c0 + 2; col++) {
+      if (contentAt({ col, row }).kind !== 'project') continue;
+      const d = Math.hypot(cellX(col) - x, cellY(row) - y);
+      if (d < bestD) {
+        bestD = d;
+        best = { col, row };
+      }
+    }
+  return best;
+}
+
+export { block, wayTo };

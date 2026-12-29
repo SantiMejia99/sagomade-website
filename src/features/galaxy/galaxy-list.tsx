@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { DRAFT_CATEGORIES, galaxyProjects, pad2 } from './categories';
 
-/** Every project as ordinary links, sorted by category. Always in the page; the galaxy is a picture of this. */
+/** Every project as ordinary links, sorted by category. Always in the page; the canvas is a picture of this. */
 export default function GalaxyList({ onFocusProject }: { onFocusProject?: (index: number) => void }) {
   return (
     <>

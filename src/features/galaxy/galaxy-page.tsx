@@ -40,7 +40,7 @@ function hasWebGL() {
   return webgl;
 }
 
-/** PROTOTYPE at /lab/galaxy: the home page as a galaxy seen through a fish-eye. Not linked from the site. */
+/** PROTOTYPE at /lab/galaxy: the home page as an infinite grid of projects joined by neurons, seen through a fish-eye. Not linked from the site. */
 export default function GalaxyPage() {
   const reducedMotion = useSyncExternalStore(subscribeMotion, () => motionQuery().matches);
   const [failed, setFailed] = useState(() => !hasWebGL());

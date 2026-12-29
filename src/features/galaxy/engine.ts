@@ -1,19 +1,33 @@
 import * as THREE from 'three';
-import { VOID, hash01 } from '@/components/playground/void-config';
-import { galaxyProjects } from './categories';
+import { VOID } from '@/components/playground/void-config';
+import { DRAFT_CATEGORIES, galaxyProjects } from './categories';
 import { ClipPool } from './clips';
 import { GALAXY } from './config';
-import { buildDust, buildLayout, buildLinks, CLIP_ASPECT, DUST_STRIDE, LINK_STRIDE } from './layout';
+import {
+  CELL_H,
+  CELL_W,
+  cellX,
+  cellY,
+  CLIP_ASPECT,
+  COLS,
+  contentAt,
+  nearestCell,
+  ROWS,
+  SHIFT,
+  type Cell,
+} from './layout';
+import { buildNames, NAME_SIZE } from './names';
+import { buildNeurons, NAME_Y, NEURON_STRIDE } from './neurons';
 import { Rig, type Level, type Projected } from './rig';
-import { clipFragment, clipVertex, dustFragment, dustVertex, linkFragment, linkVertex } from './shaders';
+import { clipFragment, clipVertex, nameFragment, nameVertex, neuronFragment, neuronVertex } from './shaders';
 
 export type View = {
   level: Level;
-  category: number;
-  /** Index of the project the readout is on, or null. */
+  /** Index of the project the readout is on, or null, and which copy of it. */
   active: number | null;
-  /** Index of the category under the pointer (all-categories level only), or null. */
-  hoverCategory: number | null;
+  activeKey: string;
+  /** Index of the category that is firing, or null. */
+  fired: number | null;
   touch: boolean;
 };
 
@@ -24,48 +38,49 @@ type Callbacks = {
   onFail: () => void;
 };
 
-type Card = {
-  mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
-  screen: Projected;
-  open: number;
-  bright: number;
-  scale: number;
-  ready: number;
-  period: number;
-  phase: number;
+/** Many copies of one card, drawn in one go. */
+type Batch = {
+  mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
+  center: THREE.InstancedBufferAttribute;
+  state: THREE.InstancedBufferAttribute;
+  count: number;
 };
 
-/** The last project opened, so coming back from a project page returns you to where you left. */
-let lastPlace: { level: Level; category: number; project: number } | null = null;
+const CAPACITY = 40; // copies of one project (or name) on screen at once
+const BLOCKS = 120;
+
+/** The last project opened, so coming back from its page returns you to where you left. */
+let lastPlace: { level: Level; cell: Cell } | null = null;
 
 const vec3 = () => ({ value: new THREE.Vector3() });
+const keyOf = (cell: Cell) => `${cell.col}:${cell.row}`;
+const same = (a: Cell | null, b: Cell | null) => a === b || (!!a && !!b && a.col === b.col && a.row === b.row);
 
 export class GalaxyEngine {
-  readonly rig: Rig;
+  readonly rig = new Rig();
   readonly canvas: HTMLCanvasElement;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.Camera();
-  private readonly cards: Card[] = [];
   private readonly clips: ClipPool;
+  private readonly cards: Batch[];
+  private readonly names: Batch[];
+  private readonly nameArt: ReturnType<typeof buildNames>;
+  private readonly neurons: { batch: Batch; scale: number; z: number }[] = [];
   private readonly phone: boolean;
-  private portrait: boolean;
-  private map: THREE.Object3D[] = [];
   private pixelRatio = 1;
   private slowFrames = 0;
 
   private readonly shared = {
-    uEye: vec3(),
     uRight: vec3(),
     uUp: vec3(),
     uBack: vec3(),
     uFocal: { value: 1 },
     uAspect: { value: 1 },
     uTime: { value: 0 },
-    uPixel: { value: 1 },
     uHeight: { value: 1 },
-    uDustDim: { value: 1 },
-    uLinkDim: { value: 1 },
+    uFire: { value: new Float32Array(Math.max(1, DRAFT_CATEGORIES.length)) },
+    uOthers: { value: 1 },
   };
 
   private raf = 0;
@@ -73,11 +88,18 @@ export class GalaxyEngine {
   private time = 0;
   private playedAt = 0;
   private readonly wanted = new Set<number>();
+  /** Per project, this frame: distance of its nearest copy from the centre of the screen, and its largest size. */
+  private readonly nearest = new Float32Array(galaxyProjects.length);
+  private readonly largest = new Float32Array(galaxyProjects.length);
+  private readonly light = new Float32Array(galaxyProjects.length).fill(1);
 
-  private view: View = { level: 0, category: 0, active: null, hoverCategory: null, touch: false };
-  private candidate: number | null = null;
-  private candidateCategory: number | null = null;
+  private view: View = { level: 1, active: null, activeKey: '', fired: null, touch: false };
+  /** The project carrying the readout, and cards still closing. */
+  private activeCell: Cell | null = null;
+  private readonly opened = new Map<string, number>();
+  private candidate: Cell | null = null;
   private candidateSince = 0;
+  private outside: number | null = null; // category pointed at from the menu
   private pointer: { x: number; y: number } | null = null;
   private lastTouch = false;
   private pressed: Map<number, { x: number; y: number }> = new Map();
@@ -87,7 +109,6 @@ export class GalaxyEngine {
   private opening = false;
 
   private readonly cleanups: (() => void)[] = [];
-  private labels: (HTMLElement | null)[] = [];
   private readout: HTMLElement | null = null;
   private readoutWidth = 0;
 
@@ -109,135 +130,156 @@ export class GalaxyEngine {
     });
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // clips are shown exactly as encoded
     this.renderer.setClearColor(new THREE.Color().setHex(GALAXY.void, THREE.LinearSRGBColorSpace), 1);
-    this.renderer.sortObjects = true;
     host.prepend(this.canvas);
 
-    this.portrait = window.innerHeight > window.innerWidth;
-    this.rig = new Rig(buildLayout(this.portrait));
+    const anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     this.clips = new ClipPool(
       galaxyProjects.map(p => p.id),
-      Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
+      anisotropy
     );
-    this.buildCards();
-    this.buildMap();
+    this.nameArt = buildNames(anisotropy);
+    this.buildNeurons();
+    this.cards = this.buildCards();
+    this.names = this.buildNames();
     this.resize();
-    if (lastPlace) {
-      this.rig.flyTo(lastPlace.level, { category: lastPlace.category, project: lastPlace.project });
-      this.rig.zoom = Math.max(0, lastPlace.level - 0.35);
-      Object.assign(this.rig.focus, this.rig.focusTarget);
-    } else {
-      this.rig.flyTo(0);
-      Object.assign(this.rig.focus, this.rig.focusTarget);
-      this.rig.zoom = -0.3; // arrive by drifting in a little
-    }
+
+    const { focus, focusTarget } = this.rig;
+    if (lastPlace) this.rig.flyTo(lastPlace.level, lastPlace.cell);
+    // Start on the middle of a block, between two rows.
+    else this.rig.flyTo(1, { col: Math.floor(COLS / 2), row: Math.floor(ROWS / 2) - 0.5 });
+    Object.assign(focus, focusTarget);
+    this.rig.zoom = this.rig.zoomTarget - 0.3; // arrive by drifting in a little
     this.listen();
     this.start();
   }
 
   /* ── Scene ────────────────────────────────────────────────────────────── */
 
+  private batch(source: THREE.BufferGeometry, material: THREE.ShaderMaterial, capacity: number, order: number): Batch {
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = source.index;
+    for (const name of Object.keys(source.attributes)) geometry.setAttribute(name, source.attributes[name]);
+    const attribute = () => {
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
+      a.setUsage(THREE.DynamicDrawUsage);
+      return a;
+    };
+    const center = attribute();
+    const state = attribute();
+    geometry.setAttribute('iCenter', center);
+    geometry.setAttribute('iState', state);
+    geometry.instanceCount = 0;
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = order;
+    this.scene.add(mesh);
+    return { mesh, center, state, count: 0 };
+  }
+
   private buildCards() {
-    const geometry = new THREE.PlaneGeometry(1, 1, 18, 14);
+    const plane = new THREE.PlaneGeometry(1, 1, 16, 12);
     const { uFocal, uAspect, uTime } = this.shared;
-    galaxyProjects.forEach((_, i) => {
+    return galaxyProjects.map((_, i) =>
+      this.batch(
+        plane,
+        new THREE.ShaderMaterial({
+          vertexShader: clipVertex,
+          fragmentShader: clipFragment,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          uniforms: {
+            uFocal,
+            uAspect,
+            uTime,
+            uMap: { value: this.clips.clips[i].texture },
+            uReady: { value: 0 },
+            uFringe: { value: GALAXY.lens.fringe },
+          },
+        }),
+        CAPACITY,
+        10
+      )
+    );
+  }
+
+  private buildNames() {
+    const plane = new THREE.PlaneGeometry(1, 1, 16, 1);
+    const { uFocal, uAspect } = this.shared;
+    return this.nameArt.names.map(({ texture, half }) =>
+      this.batch(
+        plane,
+        new THREE.ShaderMaterial({
+          vertexShader: nameVertex,
+          fragmentShader: nameFragment,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          uniforms: {
+            uFocal,
+            uAspect,
+            uMap: { value: texture },
+            uHalf: half,
+            uSize: { value: new THREE.Vector2(NAME_SIZE.w, NAME_SIZE.h) },
+          },
+        }),
+        CAPACITY,
+        11
+      )
+    );
+  }
+
+  private buildNeurons() {
+    const { data, index } = buildNeurons();
+    const buffer = new THREE.InterleavedBuffer(data, NEURON_STRIDE);
+    const source = new THREE.BufferGeometry();
+    source.setIndex(new THREE.BufferAttribute(index, 1));
+    source.setAttribute('position', new THREE.InterleavedBufferAttribute(buffer, 2, 0));
+    source.setAttribute('aRibbon', new THREE.InterleavedBufferAttribute(buffer, 4, 2));
+    source.setAttribute('aSignal', new THREE.InterleavedBufferAttribute(buffer, 4, 6));
+    source.setAttribute('aStrength', new THREE.InterleavedBufferAttribute(buffer, 2, 10));
+    const s = this.shared;
+    const n = GALAXY.neurons;
+    const layer = (scale: number, z: number, bright: number, soft: number, edge: number, order: number) => {
       const material = new THREE.ShaderMaterial({
-        vertexShader: clipVertex,
-        fragmentShader: clipFragment,
+        vertexShader: neuronVertex(s.uFire.value.length),
+        fragmentShader: neuronFragment,
         transparent: true,
         depthTest: false,
         depthWrite: false,
+        side: THREE.DoubleSide,
         uniforms: {
-          uFocal,
-          uAspect,
-          uTime,
-          uCenter: vec3(),
-          uScale: { value: 1 },
-          uMap: { value: this.clips.clips[i].texture },
-          uOpen: { value: 0 },
-          uBright: { value: 1 },
-          uScrim: { value: 0 },
-          uReady: { value: 0 },
-          uFringe: { value: GALAXY.lens.fringe },
+          uFocal: s.uFocal,
+          uAspect: s.uAspect,
+          uRight: s.uRight,
+          uUp: s.uUp,
+          uBack: s.uBack,
+          uTime: s.uTime,
+          uHeight: s.uHeight,
+          uFire: scale > 1 ? { value: new Float32Array(s.uFire.value.length) } : s.uFire, // the back layer stays calm
+          uOthers: scale > 1 ? { value: 1 } : s.uOthers,
+          uScale: { value: scale },
+          uSway: { value: n.sway },
+          uBright: { value: bright },
+          uSoft: { value: soft },
+          uEdge: { value: edge },
+          uUncut: { value: scale > 1 ? 1 : 0 },
+          uCalm: { value: n.calm },
+          uFired: { value: n.fired },
         },
       });
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.frustumCulled = false;
-      this.scene.add(mesh);
-      const { minPeriod, maxPeriod } = GALAXY.float;
-      this.cards.push({
-        mesh,
-        screen: { x: 0, y: 0, depth: 0, scale: 0 },
-        open: 0,
-        bright: 0,
-        scale: 1,
-        ready: 0,
-        period: minPeriod + (maxPeriod - minPeriod) * hash01(61, i),
-        phase: hash01(62, i) * Math.PI * 2,
-      });
-    });
-  }
-
-  /** Dust and synapses; rebuilt when a phone is turned, because the map is laid out for its shape. */
-  private buildMap() {
-    for (const o of this.map) {
-      this.scene.remove(o);
-      const { geometry, material } = o as THREE.Points<THREE.BufferGeometry, THREE.Material>;
-      geometry.dispose();
-      material.dispose();
-    }
-    const s = this.shared;
-    const base = { uEye: s.uEye, uRight: s.uRight, uUp: s.uUp, uBack: s.uBack, uFocal: s.uFocal, uAspect: s.uAspect, uTime: s.uTime }; // prettier-ignore
-    const flags = { transparent: true, depthTest: false, depthWrite: false } as const;
-    const geometryOf = (data: Float32Array, stride: number, from: number, count: number) => {
-      const buffer = new THREE.InterleavedBuffer(data.subarray(from * stride, (from + count) * stride), stride);
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.InterleavedBufferAttribute(buffer, 3, 0));
-      g.setAttribute('aInfo', new THREE.InterleavedBufferAttribute(buffer, 3, 3));
-      return g;
+      const batch = this.batch(source, material, BLOCKS, order);
+      batch.mesh.geometry.setAttribute('iOffset', batch.center);
+      this.neurons.push({ batch, scale, z });
     };
-
-    const count = this.phone ? GALAXY.dust.phone : GALAXY.dust.desktop;
-    const dust = buildDust(this.rig.layout, count);
-    const dustMaterial = () =>
-      new THREE.ShaderMaterial({
-        ...flags,
-        vertexShader: dustVertex,
-        fragmentShader: dustFragment,
-        uniforms: { ...base, uPixel: s.uPixel, uHeight: s.uHeight, uDim: s.uDustDim },
-      });
-    const below = new THREE.Points(geometryOf(dust.data, DUST_STRIDE, 0, dust.split), dustMaterial());
-    const above = new THREE.Points(geometryOf(dust.data, DUST_STRIDE, dust.split, count - dust.split), dustMaterial());
-    const links = buildLinks(this.rig.layout);
-    const lines = new THREE.LineSegments(
-      geometryOf(links, LINK_STRIDE, 0, links.length / LINK_STRIDE),
-      new THREE.ShaderMaterial({
-        ...flags,
-        vertexShader: linkVertex,
-        fragmentShader: linkFragment,
-        uniforms: { ...base, uDim: s.uLinkDim },
-      })
-    );
-    below.renderOrder = 0;
-    lines.renderOrder = 1;
-    above.renderOrder = 1000;
-    this.map = [below, lines, above];
-    for (const o of this.map) {
-      o.frustumCulled = false;
-      this.scene.add(o);
-    }
+    // Behind everything, large and out of focus: depth without anything to read.
+    if (!this.phone) layer(n.deep.scale, n.deep.z, n.deep.brightness, 2.2, 0, 0);
+    layer(1, 0, n.line, 1, 0.45, 5);
   }
 
   private resize() {
     const width = this.host.clientWidth || window.innerWidth;
     const height = this.host.clientHeight || window.innerHeight;
-    const portrait = height > width;
-    if (portrait !== this.portrait) {
-      this.portrait = portrait;
-      this.rig.layout = buildLayout(portrait);
-      this.buildMap();
-      this.rig.resize(width, height);
-      this.rig.flyTo(this.rig.level, { category: this.rig.category, project: this.rig.project });
-    }
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, this.phone ? GALAXY.dpr.phone : GALAXY.dpr.desktop);
     this.rig.resize(width, height);
     this.applySize();
@@ -247,17 +289,12 @@ export class GalaxyEngine {
     const { width, height, aspect, focal } = this.rig;
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(width, height, false);
-    this.shared.uPixel.value = this.pixelRatio;
     this.shared.uHeight.value = height;
     this.shared.uAspect.value = aspect;
     this.shared.uFocal.value = focal;
   }
 
-  /* ── DOM that follows the scene ───────────────────────────────────────── */
-
-  setLabel(index: number, el: HTMLElement | null) {
-    this.labels[index] = el;
-  }
+  /* ── The readout, which follows its project ───────────────────────────── */
 
   setReadout(el: HTMLElement | null) {
     this.readout = el;
@@ -265,17 +302,19 @@ export class GalaxyEngine {
     if (el) this.placeReadout();
   }
 
+  private readonly center = new THREE.Vector3();
+  private readonly spot: Projected = { x: 0, y: 0, depth: 0, scale: 0 };
+
   private placeReadout() {
-    const { active } = this.view;
-    if (!this.readout || active === null) return;
-    const card = this.cards[active];
+    if (!this.readout || !this.activeCell) return;
     // Follow the picture as the lens draws it: the ends of a line across its lower part, and its bottom edge.
-    const c = card.mesh.material.uniforms.uCenter.value as THREE.Vector3;
-    const half = (card.scale * CLIP_ASPECT) / 2;
-    const low = c.y - card.scale * 0.42;
-    const left = this.rig.viewToScreen(c.x - half, low, -c.z, this.labelPoint).x;
-    const right = this.rig.viewToScreen(c.x + half, low, -c.z, this.labelPoint).x;
-    const bottom = this.rig.viewToScreen(c.x, c.y - card.scale / 2, -c.z, this.labelPoint).y;
+    const c = this.toView(cellX(this.activeCell.col), cellY(this.activeCell.row), 0, this.center);
+    const scale = this.rig.zoom < 1.5 ? GALAXY.hover.lift : 1;
+    const half = (scale * CLIP_ASPECT) / 2;
+    const low = c.y - scale * 0.42;
+    const left = this.rig.viewToScreen(c.x - half, low, -c.z, this.spot).x;
+    const right = this.rig.viewToScreen(c.x + half, low, -c.z, this.spot).x;
+    const bottom = this.rig.viewToScreen(c.x, c.y - scale / 2, -c.z, this.spot).y;
     const w = right - left;
     if (Math.abs(w - this.readoutWidth) > 2) {
       this.readoutWidth = w;
@@ -286,27 +325,17 @@ export class GalaxyEngine {
     this.readout.style.transform = `translate3d(${left.toFixed(1)}px, ${bottom.toFixed(1)}px, 0) translateY(-100%)`;
   }
 
-  private readonly labelPoint: Projected = { x: 0, y: 0, depth: 0, scale: 0 };
-
-  private placeLabels() {
-    const { rig } = this;
-    const z = rig.zoom;
-    rig.layout.categories.forEach((c, i) => {
-      const el = this.labels[i];
-      if (!el) return;
-      const at = rig.toScreen({ x: c.x, y: c.y - c.ry - 0.12, z: c.z }, this.labelPoint);
-      const current = i === rig.category;
-      // At category level the other names stay, faintly, as signposts.
-      let opacity = current ? 1 - Math.min(1, Math.max(0, z * 2.2)) : 1 - 0.45 * Math.min(1, Math.max(0, z));
-      opacity *= 1 - Math.min(1, Math.max(0, (z - 1) * 2));
-      const { hoverCategory } = this.view;
-      if (hoverCategory !== null && hoverCategory !== i) opacity *= 0.45;
-      const hidden = opacity < 0.02 || at.depth < 0.1;
-      el.style.visibility = hidden ? 'hidden' : 'visible';
-      if (hidden) return;
-      el.style.opacity = opacity.toFixed(3);
-      el.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0) translate(-50%, 0)`;
-    });
+  /** A point of the grid, seen from the camera. */
+  private toView(x: number, y: number, z: number, out: THREE.Vector3) {
+    const { eye, right, up, back } = this.rig;
+    const dx = x - eye.x;
+    const dy = y - eye.y;
+    const dz = z - eye.z;
+    return out.set(
+      dx * right.x + dy * right.y + dz * right.z,
+      dx * up.x + dy * up.y + dz * up.z,
+      dx * back.x + dy * back.y + dz * back.z
+    );
   }
 
   /* ── Frame ────────────────────────────────────────────────────────────── */
@@ -331,27 +360,23 @@ export class GalaxyEngine {
     this.time += dt;
     this.adapt(elapsed);
 
-    const { rig, shared, view } = this;
+    const { rig, shared } = this;
     rig.step(now, dt);
-
     shared.uTime.value = this.time;
-    shared.uEye.value.copy(rig.eye);
     shared.uRight.value.copy(rig.right);
     shared.uUp.value.copy(rig.up);
     shared.uBack.value.copy(rig.back);
-    shared.uDustDim.value = 1 - 0.55 * Math.min(1, Math.max(0, rig.zoom - 0.2) / 1.4);
-    shared.uLinkDim.value = 1 - 0.4 * Math.min(1, Math.max(0, rig.zoom - 1));
 
-    this.updateCards(dt);
     this.updateHover(now);
+    this.updateLight(dt);
+    this.placeCells();
+    this.placeNeurons();
     this.updatePlaying(now);
-    this.clips.upload(now, i => this.cards[i].screen.scale);
-    this.placeLabels();
+    this.clips.upload(now, i => this.largest[i]);
     this.placeReadout();
     this.renderer.render(this.scene, this.camera);
 
-    const { level, category } = rig;
-    if (level !== view.level || category !== view.category) this.setView({ level, category });
+    if (rig.level !== this.view.level) this.setView({ level: rig.level });
   };
 
   /** If the machine cannot keep up, draw fewer pixels rather than fewer frames. */
@@ -365,139 +390,200 @@ export class GalaxyEngine {
     }
   }
 
-  private readonly point = { x: 0, y: 0, z: 0 };
+  /** How bright each project and category is, and how far cards have opened. */
+  private updateLight(dt: number) {
+    const slow = 1 - Math.exp(-dt * 7);
+    const { fired } = this.view;
+    const { related, others } = GALAXY.hover;
+    const near = Math.max(0, Math.min(1, (this.rig.zoom - 1.4) / 0.4));
+    galaxyProjects.forEach((p, i) => {
+      let light = fired === null ? 1 : p.category === fired ? (this.activeCell ? related : 1.05) : others;
+      light *= 1 - near * 0.62; // close up, the neighbours step back
+      this.light[i] += (light - this.light[i]) * slow;
+      const { uReady } = this.cards[i].mesh.material.uniforms;
+      if (this.clips.clips[i].ready) uReady.value = Math.min(1, uReady.value + dt * 3.5);
+    });
+    const fire = this.shared.uFire.value;
+    for (let c = 0; c < fire.length; c++) fire[c] += ((c === fired ? 1 : 0) - fire[c]) * slow;
+    const { uOthers } = this.shared;
+    uOthers.value += ((fired === null ? 1 : 0.3) - uOthers.value) * slow;
 
-  private updateCards(dt: number) {
-    const { rig, view, cards } = this;
     const ease = 1 - Math.exp(-dt * GALAXY.hover.open);
-    const slow = 1 - Math.exp(-dt * 6);
-    const z = rig.zoom;
-    for (let i = 0; i < cards.length; i++) {
-      const card = cards[i];
-      const node = rig.layout.projects[i];
-      const t = (this.time / card.period) * Math.PI * 2 + card.phase;
-      const p = this.point;
-      p.x = node.x + Math.sin(t) * GALAXY.float.amp;
-      p.y = node.y + Math.cos(t * 0.83) * GALAXY.float.amp;
-      p.z = node.z;
-      rig.toScreen(p, card.screen);
-
-      const active = view.active === i;
-      const category = galaxyProjects[i].category;
-      let bright = 1;
-      if (view.active !== null) bright = active ? VOID.hover.liftBrightness : GALAXY.hover.others;
-      else if (view.hoverCategory !== null) bright = category === view.hoverCategory ? 1.05 : GALAXY.hover.others;
-      else if (z > 0.5) bright = category === rig.category ? 1 : 1 - 0.5 * Math.min(1, (z - 0.5) * 2);
-      if (z > 1.5 && i !== rig.project) bright = Math.min(bright, 0.3);
-      card.bright += (bright - card.bright) * slow;
-      card.open += ((active ? 1 : 0) - card.open) * ease;
-      const far = 1 + (GALAXY.overviewScale - 1) * Math.min(1, Math.max(0, 1 - z));
-      card.scale += ((active && z < 1.5 ? GALAXY.hover.lift : far) - card.scale) * ease;
-      if (this.clips.clips[i].ready) card.ready = Math.min(1, card.ready + dt * 3.5);
-
-      const u = card.mesh.material.uniforms;
-      const dx = p.x - rig.eye.x;
-      const dy = p.y - rig.eye.y;
-      const dz = p.z - rig.eye.z;
-      u.uCenter.value.set(
-        dx * rig.right.x + dy * rig.right.y + dz * rig.right.z,
-        dx * rig.up.x + dy * rig.up.y + dz * rig.up.z,
-        -card.screen.depth
-      );
-      u.uScale.value = card.scale;
-      u.uOpen.value = card.open;
-      u.uScrim.value = card.open;
-      u.uBright.value = card.bright;
-      u.uReady.value = card.ready;
-      card.mesh.visible = card.screen.depth > 0.15 && this.onScreen(card.screen, 0);
-      // Farther first; the active one on top.
-      card.mesh.renderOrder = active ? 900 : 500 - Math.min(400, card.screen.depth * 10);
+    const key = this.activeCell && keyOf(this.activeCell);
+    if (key && !this.opened.has(key)) this.opened.set(key, 0);
+    for (const [k, v] of this.opened) {
+      const next = v + ((k === key ? 1 : 0) - v) * ease;
+      if (k !== key && next < 0.004) this.opened.delete(k);
+      else this.opened.set(k, next);
     }
   }
 
-  private onScreen(s: Projected, margin: number) {
-    const r = s.scale * 0.8 + margin;
-    return s.x > -r && s.x < this.rig.width + r && s.y > -r && s.y < this.rig.height + r;
+  private readonly corner = { x: 0, y: 0, z: 0 };
+
+  /** How far the view reaches from its centre, on a plane at height z. */
+  private reach(z: number) {
+    const { width, height } = this.rig;
+    let x = 0;
+    let y = 0;
+    for (const [px, py] of [
+      [0, 0],
+      [width, 0],
+      [0, height],
+      [width, height],
+    ]) {
+      // prettier-ignore
+      const hit = this.rig.planeHit(px, py, this.corner, z);
+      x = Math.max(x, Math.abs(hit.x));
+      y = Math.max(y, Math.abs(hit.y));
+    }
+    return { x, y };
+  }
+
+  private put(batch: Batch, x: number, y: number, z: number, a: number, b: number, c: number) {
+    if (batch.count * 3 >= batch.center.array.length) return;
+    batch.center.setXYZ(batch.count, x, y, z);
+    batch.state.setXYZ(batch.count, a, b, c);
+    batch.count++;
+  }
+
+  private flush(batch: Batch) {
+    batch.mesh.geometry.instanceCount = batch.count;
+    batch.mesh.visible = batch.count > 0;
+    batch.center.needsUpdate = true;
+    batch.state.needsUpdate = true;
+  }
+
+  /** Fill the screen with whatever cells the view covers, however far it has travelled. */
+  private placeCells() {
+    const { rig, cards, names } = this;
+    for (const b of cards) b.count = 0;
+    for (const b of names) b.count = 0;
+    this.nearest.fill(Infinity);
+    this.largest.fill(0);
+    const { x: rx, y: ry } = this.reach(0);
+    const { focus, width, height } = rig;
+    const fire = this.shared.uFire.value;
+    const c0 = Math.floor((focus.x - rx) / CELL_W);
+    const c1 = Math.ceil((focus.x + rx) / CELL_W);
+    const r0 = Math.floor((-focus.y - ry) / CELL_H);
+    const r1 = Math.ceil((-focus.y + ry) / CELL_H);
+    // Names stay readable when zoomed out: a little larger than life there.
+    const nameScale = 1 + 0.12 * Math.max(0, Math.min(1, 1 - rig.zoom));
+    const cell = { col: 0, row: 0 };
+    for (let row = r0; row <= r1; row++)
+      for (let col = c0; col <= c1; col++) {
+        cell.col = col;
+        cell.row = row;
+        const content = contentAt(cell);
+        if (content.kind === 'empty') continue;
+        const v = this.toView(cellX(col), cellY(row), 0, this.center);
+        const s = rig.viewToScreen(v.x, v.y, -v.z, this.spot);
+        const r = s.scale * 0.95;
+        if (s.x < -r || s.x > width + r || s.y < -r || s.y > height + r) continue;
+        const i = content.index;
+        if (content.kind === 'category') {
+          const y = cellY(row) + NAME_Y;
+          const n = this.toView(cellX(col), y, 0, this.center);
+          const dim = this.view.fired === null ? 1 : 0.4 + 0.6 * fire[i];
+          this.put(names[i], n.x, n.y, n.z, fire[i], dim * (1 - Math.max(0, rig.zoom - 1) * 0.5), nameScale);
+          continue;
+        }
+        this.nearest[i] = Math.min(this.nearest[i], Math.hypot(s.x - width / 2, s.y - height / 2));
+        this.largest[i] = Math.max(this.largest[i], s.scale);
+        const open = this.opened.get(keyOf(cell)) ?? 0;
+        const light = this.light[i] + (VOID.hover.liftBrightness - this.light[i]) * open;
+        const lift = 1 + (GALAXY.hover.lift - 1) * open * Math.max(0, Math.min(1, 2 - rig.zoom * 1.0));
+        this.put(cards[i], v.x, v.y, v.z, open, light, lift);
+      }
+    for (const b of cards) this.flush(b);
+    for (const b of names) this.flush(b);
+  }
+
+  private placeNeurons() {
+    const { focus, eye } = this.rig;
+    const w = COLS * CELL_W;
+    const h = ROWS * CELL_H;
+    for (const { batch, scale, z } of this.neurons) {
+      batch.count = 0;
+      const { x: rx, y: ry } = this.reach(z);
+      // Branches reach a cell or two outside their block.
+      const px = rx / scale + CELL_W * 2;
+      const py = ry / scale + CELL_H * 2;
+      const fx = focus.x / scale;
+      const fy = focus.y / scale;
+      for (let j = Math.floor((-fy - py) / h) - 1; j <= Math.ceil((-fy + py) / h); j++) {
+        const top = -j * h;
+        if (top + CELL_H < fy - py || top - h > fy + py) continue;
+        const shift = j * SHIFT * CELL_W;
+        for (let i = Math.floor((fx - px - shift) / w) - 1; i <= Math.ceil((fx + px - shift) / w); i++) {
+          const left = shift + i * w;
+          if (left + w < fx - px || left - CELL_W > fx + px) continue;
+          this.put(batch, left * scale - eye.x, top * scale - eye.y, z - eye.z, 0, 0, 0);
+        }
+      }
+      this.flush(batch);
+    }
   }
 
   private updatePlaying(now: number) {
     if (now - this.playedAt < 160) return;
     this.playedAt = now;
     const limit = this.phone ? GALAXY.clips.phone : GALAXY.clips.desktop;
-    const { width, height } = this.rig;
-    const near = this.cards
-      .map((card, i) => ({ i, s: card.screen }))
-      .filter(({ s }) => s.depth > 0.15 && this.onScreen(s, 60))
-      .map(({ i, s }) => ({ i, d: Math.hypot(s.x - width / 2, s.y - height / 2) }))
-      .sort((a, b) => a.d - b.d)
+    const near = [...this.nearest.keys()]
+      .filter(i => this.nearest[i] < Infinity)
+      .sort((a, b) => this.nearest[a] - this.nearest[b])
       .slice(0, limit);
     this.wanted.clear();
-    for (const { i } of near) this.wanted.add(i);
+    for (const i of near) this.wanted.add(i);
     this.clips.play(this.wanted);
   }
 
   /* ── What is under the pointer ────────────────────────────────────────── */
 
-  private cardAt(x: number, y: number): number | null {
-    let best: number | null = null;
-    let bestOrder = -Infinity;
-    this.cards.forEach((card, i) => {
-      if (!card.mesh.visible) return;
-      const s = card.screen;
-      const size = (s.scale * card.scale) / 2;
-      const dx = Math.abs(x - s.x);
-      const dy = Math.abs(y - s.y);
-      const inside = card.open > 0.5 ? dx < size * CLIP_ASPECT && dy < size : Math.hypot(dx, dy) < size;
-      if (inside && card.mesh.renderOrder > bestOrder) {
-        best = i;
-        bestOrder = card.mesh.renderOrder;
-      }
-    });
-    return best;
-  }
-
-  private categoryAt(x: number, y: number): number | null {
-    let best: number | null = null;
-    let bestD = 1;
-    this.rig.layout.categories.forEach((c, i) => {
-      if (!c.projects.length) return;
-      const s = this.rig.toScreen(c, this.labelPoint);
-      const d = Math.hypot((x - s.x) / ((c.rx + 0.35) * s.scale), (y - s.y) / ((c.ry + 0.5) * s.scale));
-      if (d < bestD) {
-        bestD = d;
-        best = i;
-      }
-    });
-    return best;
-  }
-
   private updateHover(now: number) {
-    const { rig, view } = this;
-    const level = rig.level;
-    const still = rig.speed < 0.35 && Math.abs(rig.zoom - rig.zoomTarget) < 0.12;
+    const { rig } = this;
+    const still = rig.speed < 0.3;
+    let active: Cell | null = null;
+    let fired: number | null = this.outside;
 
-    if (level === 2) {
+    if (rig.level === 2) {
       // Close up, the project you are at always carries its information.
-      const there = !this.moved && Math.abs(rig.zoom - 2) < 0.25 ? rig.project : null;
-      if (view.active !== there) this.setView({ active: there, hoverCategory: null });
-      this.setCursor(this.pointer && this.cardAt(this.pointer.x, this.pointer.y) !== null ? 'pointer' : 'grab');
-      return;
+      const { centre } = rig;
+      if (!this.moved && still && Math.abs(rig.zoom - 2) < 0.2 && contentAt(centre).kind === 'project') active = centre;
+      const under = this.pointer && rig.cellAt(this.pointer.x, this.pointer.y);
+      this.setCursor(under && under.onPicture && contentAt(under.cell).kind === 'project' ? 'pointer' : 'grab');
+    } else {
+      const under = this.pointer && !this.pressed.size && still ? rig.cellAt(this.pointer.x, this.pointer.y) : null;
+      const content = under && contentAt(under.cell);
+      const cell = under && content?.kind !== 'empty' && (under.onPicture || content?.kind === 'category') ? under.cell : null; // prettier-ignore
+      if (!same(cell, this.candidate)) {
+        this.candidate = cell;
+        this.candidateSince = now;
+      }
+      this.setCursor(cell ? 'pointer' : 'grab');
+      if (cell && content && content.kind !== 'empty') {
+        const rested = now - this.candidateSince >= GALAXY.hover.restMs;
+        if (!rested) {
+          active = this.activeCell && same(cell, this.activeCell) ? this.activeCell : null;
+          fired ??= this.view.fired;
+        } else if (content.kind === 'category') fired ??= content.index;
+        else {
+          fired ??= galaxyProjects[content.index].category;
+          // Too small to read on when zoomed out: there, pointing only lights up the category.
+          if (rig.unit * CLIP_ASPECT > 215) active = cell;
+        }
+      }
     }
 
-    const free = this.pointer && !this.pressed.size && still;
-    const card = free && level === 1 ? this.cardAt(this.pointer!.x, this.pointer!.y) : null;
-    const category = free && level === 0 ? this.categoryAt(this.pointer!.x, this.pointer!.y) : null;
-    if (card !== this.candidate || category !== this.candidateCategory) {
-      this.candidate = card;
-      this.candidateCategory = category;
-      this.candidateSince = now;
-    }
-    this.setCursor(card !== null || category !== null ? 'pointer' : 'grab');
-    const rested = now - this.candidateSince >= GALAXY.hover.restMs;
-    if (rested || !free) {
-      if (view.active !== card || view.hoverCategory !== category)
-        this.setView({ active: card, hoverCategory: category });
-    }
+    const changed = !same(active, this.activeCell);
+    if (!changed && fired === this.view.fired) return;
+    this.activeCell = active;
+    const content = active && contentAt(active);
+    this.setView({
+      active: content?.kind === 'project' ? content.index : null,
+      activeKey: active ? keyOf(active) : '',
+      fired,
+    });
   }
 
   private cursor = '';
@@ -539,7 +625,7 @@ export class GalaxyEngine {
         this.moved = true;
         const [a, b] = [...this.pressed.values()];
         this.pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
-        this.rig.pinchStart();
+        this.rig.pinchStart((a.x + b.x) / 2, (a.y + b.y) / 2);
       }
     });
 
@@ -555,12 +641,12 @@ export class GalaxyEngine {
       if (this.pressed.size === 2) {
         const [a, b] = [...this.pressed.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        this.rig.pinch(Math.log2(d / (this.pinchDistance || d)) * 1.1, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        this.rig.pinch(Math.log2(d / (this.pinchDistance || d)) * 1.1, (a.x + b.x) / 2, (a.y + b.y) / 2, performance.now()); // prettier-ignore
         this.pinchDistance = d;
         this.on.onTravel();
         return;
       }
-      if (!this.moved && Math.hypot(p.x - this.pressAt.x, p.y - this.pressAt.y) > GALAXY.drag.threshold) {
+      if (!this.moved && Math.hypot(p.x - this.pressAt.x, p.y - this.pressAt.y) > GALAXY.move.threshold) {
         this.moved = true;
         this.on.onTravel();
       }
@@ -576,7 +662,7 @@ export class GalaxyEngine {
         this.moved = false;
         return;
       }
-      if (this.moved || cancelled) this.rig.dragEnd();
+      if (this.moved || cancelled) this.rig.dragEnd(performance.now());
       else this.press(e.clientX, e.clientY);
       this.moved = false;
     };
@@ -595,10 +681,13 @@ export class GalaxyEngine {
         e.preventDefault();
         this.lastTouch = false;
         const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.rig.height : 1;
-        const { wheel, pinch, scrollDownGoesIn } = GALAXY.travel;
-        // Browsers report a trackpad pinch as ctrl + wheel, negative when spreading.
-        const levels = e.ctrlKey ? -e.deltaY * pinch : e.deltaY * unit * wheel * (scrollDownGoesIn ? 1 : -1);
-        if (levels) this.rig.wheel(levels, e.clientX, e.clientY, performance.now());
+        const now = performance.now();
+        // Two fingers scroll the grid in any direction. Browsers report a trackpad pinch as ctrl + wheel, negative when
+        // spreading; holding Ctrl or Cmd does the same with a mouse wheel.
+        if (e.ctrlKey || e.metaKey) {
+          const amount = Math.max(-60, Math.min(60, e.deltaY * unit));
+          this.rig.zoomBy(-amount * GALAXY.move.pinch, e.clientX, e.clientY, now);
+        } else this.rig.scroll(e.deltaX * unit, e.deltaY * unit, now);
         this.on.onTravel();
       },
       { passive: false }
@@ -608,23 +697,25 @@ export class GalaxyEngine {
     let scale = 1;
     add<Gesture>(host, 'gesturestart', e => {
       e.preventDefault();
-      if (this.pressed.size) return;
       scale = 1;
-      this.rig.pinchStart();
     });
     add<Gesture>(host, 'gesturechange', e => {
       e.preventDefault();
       if (this.pressed.size) return;
-      this.rig.pinch(Math.log2(e.scale / scale) * 1.1, e.clientX, e.clientY);
+      this.rig.zoomBy(Math.log2(e.scale / scale) * 1.1, e.clientX, e.clientY, performance.now());
       scale = e.scale;
+      this.on.onTravel();
     });
-    add<Gesture>(host, 'gestureend', e => {
-      e.preventDefault();
-      if (!this.pressed.size) this.rig.pinchEnd();
-    });
+    add(host, 'gestureend', e => e.preventDefault());
 
     add<KeyboardEvent>(window, 'keydown', e => {
       if (e.key === 'Escape') this.out();
+      // Arrow keys step through the grid, unless they belong to something else on the page.
+      const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!step || e.altKey || e.ctrlKey || e.metaKey || document.activeElement?.closest('[data-gx-scroll]')) return;
+      e.preventDefault();
+      this.rig.nudge(step[0], step[1]);
+      this.on.onTravel();
     });
     add(document, 'visibilitychange', () => {
       if (document.hidden) {
@@ -645,82 +736,79 @@ export class GalaxyEngine {
   /** A click or tap that was not a drag. */
   private press(x: number, y: number) {
     const { rig } = this;
-    const card = this.cardAt(x, y);
+    const { cell, onPicture } = rig.cellAt(x, y);
+    const content = contentAt(cell);
     this.on.onTravel();
-    if (rig.level === 0) {
-      const category = card !== null ? galaxyProjects[card].category : this.categoryAt(x, y);
-      if (category !== null) rig.flyTo(1, { category });
-      else rig.dragEnd();
+    if (content.kind === 'category') return rig.flyTo(1, cell);
+    if (content.kind === 'empty' || !onPicture) {
+      rig.dragEnd(performance.now());
       return;
     }
-    if (card === null) {
-      rig.dragEnd();
-      return;
-    }
-    // A finger cannot hover, so its first tap travels to the project (which shows its information) and the second opens.
-    if (rig.level === 2 ? card === rig.project : !this.lastTouch) this.open(card);
-    else rig.flyTo(2, { project: card });
+    // Zoomed out, a click brings that part of the grid to reading distance.
+    if (rig.zoom < 0.6) return rig.flyTo(1, cell);
+    // A finger cannot hover, so its first tap goes to the project (which shows its information) and the second opens it.
+    if (rig.level === 2 ? same(cell, rig.centre) : !this.lastTouch) this.open(cell, content.index);
+    else rig.flyTo(2, cell);
   }
 
-  /** Dive into a project and hand over to its page. */
-  open(index: number) {
+  /** Move in on a project and hand over to its page. */
+  private open(cell: Cell, index: number) {
     if (this.opening) return;
     this.opening = true;
-    this.rig.flyTo(2, { project: index });
-    lastPlace = { level: 2, category: this.rig.category, project: index };
+    lastPlace = { level: this.rig.level, cell };
+    this.rig.flyTo(2, cell);
     this.on.onOpen(galaxyProjects[index].id);
   }
 
   /* ── For the controls around the canvas ───────────────────────────────── */
 
+  /** Light up a category without going there (pointing at its name in the menu). */
+  fire(category: number | null) {
+    this.outside = category;
+  }
+
   toCategory(category: number) {
-    this.rig.flyTo(1, { category });
+    const { focus } = this.rig;
+    this.rig.flyTo(1, nearestCell('category', category, focus.x, focus.y));
   }
 
   toProject(index: number) {
     this.lastTouch = false;
-    this.rig.flyTo(2, { project: index });
-  }
-
-  toAll() {
-    this.rig.flyTo(0);
+    const { focus } = this.rig;
+    this.rig.flyTo(2, nearestCell('project', index, focus.x, focus.y));
   }
 
   in() {
     const { rig } = this;
-    if (rig.level === 0) rig.flyTo(1, { category: rig.nearestCategory(rig.focus) });
-    else if (rig.level === 1) {
-      const c = rig.layout.categories[rig.category];
-      const nearest = [...c.projects].sort((a, b) => {
-        const d = (i: number) =>
-          Math.hypot(rig.layout.projects[i].x - rig.focus.x, rig.layout.projects[i].y - rig.focus.y);
-        return d(a) - d(b);
-      })[0];
-      if (nearest !== undefined) rig.flyTo(2, { project: nearest });
-    }
+    if (rig.level === 0) rig.flyTo(1);
+    else if (rig.level === 1) rig.flyTo(2, rig.nearestProject());
   }
 
   out() {
     const { rig } = this;
-    if (rig.level === 2) rig.flyTo(1, { category: rig.category });
-    else if (rig.level === 1) rig.flyTo(0);
+    if (rig.level > 0) rig.flyTo((rig.level - 1) as Level);
   }
 
   /** Numbers for the measuring script. */
   stats() {
-    return { uploads: this.clips.uploads, pixelRatio: this.pixelRatio, zoom: this.rig.zoom };
+    return {
+      uploads: this.clips.uploads,
+      pixelRatio: this.pixelRatio,
+      zoom: this.rig.zoom,
+      cards: this.cards.reduce((n, b) => n + b.count, 0),
+      names: this.names.reduce((n, b) => n + b.count, 0),
+      blocks: this.neurons.map(n => n.batch.count),
+    };
   }
 
   dispose() {
     this.stop();
     for (const fn of this.cleanups) fn();
     this.clips.dispose();
-    this.cards[0]?.mesh.geometry.dispose();
-    for (const card of this.cards) card.mesh.material.dispose();
-    for (const o of this.map) {
-      const { geometry, material } = o as THREE.Points<THREE.BufferGeometry, THREE.Material>;
-      geometry.dispose();
-      material.dispose();
+    this.nameArt.dispose();
+    for (const { mesh } of [...this.cards, ...this.names, ...this.neurons.map(n => n.batch)]) {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
     }
     this.renderer.dispose();
     this.renderer.forceContextLoss();

@@ -132,3 +132,14 @@ SEO MR: per-page titles and descriptions, link previews, `robots.txt`, sitemap, 
 Frame times repeated on the merged build (same method, 3 runs each, machine load average about 7): home 33.3 ms median, slowest 5% average 34.4 ms; prototype category 8.3 / 9.3 ms, overview 8.3 / 9.3 ms. Medians match the first measurement; the home's slowest 5% was 39.7 ms then.
 **Decisions:** None.
 **Open:** Same as the prototype entry above.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype becomes an infinite grid of neurons (local only)
+**Asked (owner, after trying the prototype):** scroll around with the touchpad; feel like a brain and neurons, not outer space; keep the grid, professional and easy to read; make it infinite; stop cutting the animations to a circle.
+**Did:** Rebuilt `src/features/galaxy/` at `/lab/galaxy`; the current home is untouched. The 14 projects and one cell per draft category form a 5x4 block that repeats forever, each repeat shifted sideways; each project is placed near its category, computed from `categories.ts`.
+Two-finger scroll and mouse wheel pan both ways, pinch or Ctrl/Cmd + scroll zooms around the pointer, drag keeps its momentum, arrow keys step. Starts at reading distance.
+Each category is a neuron (`neurons.ts`) with a branch to each of its projects, routed through the gaps; pointing at a project or category fires it and dims the rest. Stars and dust removed. Category menu along the bottom.
+Clips show their whole 480x376 frame with the background removed in the shader. Measured: the old circle cut artwork in 9 of 14 clips.
+Same scripted 4 s drag, visible window 1440x898 at 2x, 120 Hz, median / slowest 5% average: home 33.3 / 34.3 ms, prototype reading 8.3 / 9.3, zoomed out 8.3 / 9.3 (3 runs each). CPU slowed 4x (2 runs): home 33.3 / 61.4, prototype 8.3 / 9.5 and 8.3 / 9.3.
+Download: 148 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 19 desktop and 8 phone and fallback checks passed, console clean.
+**Decisions:** Scroll pans and never zooms, so touchpad and mouse wheel behave the same. The view only lines itself up with a project when zoomed in on one; elsewhere it stays where it is left.
+**Open:** Owner has not judged this version. The Poss magazine clip runs out of its own video frame at moments: it now fades there, but only a new export fixes it. Not tried with a physical touchpad or phone, or in Safari or Firefox. Categories are still a draft. Clips look soft at project level.
