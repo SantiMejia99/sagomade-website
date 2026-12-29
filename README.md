@@ -83,7 +83,6 @@ src/
   lib/                   utils (cn)
 tools/grid-animations/   Render scripts and sources for the animated grid stills (not part of the site build)
 docs/                    Workflow: LOG.md, handoff, MR briefs, plans, ADRs (see AGENTS.md)
-optimize-images.sh, optimize-gifs.sh, test-optimization.sh   ffmpeg media helpers (repo root)
 ```
 
 The `@/` import alias points to `src/` (configured in `vite.config.ts` and `tsconfig.app.json`).

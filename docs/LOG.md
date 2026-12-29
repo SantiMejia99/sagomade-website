@@ -113,3 +113,21 @@ Wrote `docs/plans/experience-redesign.md` (proposal, not approved).
 **Decisions:** Image copies are committed instead of made at build time, so the build needs no extra tool. The duplicate Adobe Fonts import is fixed on another branch (`main-site/dedupe-adobe-fonts`), not here. How Adobe Fonts loads is unchanged: owner decision (render-blocking, up to about 1.5 s on mobile).
 **Open:** Audit findings for MR 009: the Impact pop-ups show the Research text (`projects-page.tsx`); project 7 shows the wine project's Problem and Process images (owner to supply); projects 13 and 14 share one Research pop-up text; the 404 page image is broken; `/placeholder.svg` is missing; nothing links to `/contact`; "Campaig" typo in project 7's category; dead scripts, images, CSS and data fields; 10 dev-only `npm audit` findings.
 SEO MR: per-page titles and descriptions, link previews, `robots.txt`, sitemap, real 404 status.
+
+## 2026-12-28 · orchestrator (Claude Code) · MR 009 content fixes and dead files (local, not pushed)
+**Asked:** Brief and build the audit's content fixes and dead files on top of `main-site/performance` (PR 10); show it on localhost before any push.
+**Did:** Brief `docs/mrs/009-content-cleanup.md`, built on `claude/adoring-merkle-e7ca2e` (fast-forwarded to `22e40ff` first).
+Impact pop-ups now read `accordionImpactData`; broken 404 image removed; a failed image stays invisible (no `/placeholder.svg`); "Campaig" fixed.
+Deleted 3 root media scripts and their mentions, 4 unused images, 5 never-shown project images with their 10 copies (indexes renumbered in
+projects 2, 3, 7, 8; a script confirmed every field still points at the same files in all 14), dead CSS (`.dark`, `.scroll-container`,
+`video[preload='auto']`, `.aspect-[1/1]`, the repeated `video` rule, commented-out blocks) and unused data fields.
+`scripts/image_variants.py` -> `118 images, 233 variants listed, 0 written`. `npm audit fix` -> 1 high left (`tar`); `npm ci` then
+`scripts/check.sh` -> `privacy check: clean (509 files, all)`, `check.sh: all passed (no tests exist)`. Built CSS differs only by the removed rules.
+Browser, old build against new at 1280x800, projects 1, 2, 3, 7, 8: same images, sizes and page heights; Impact text differs from Research
+text on all five; 404 page has no page image; a forced image failure ends at `opacity-0`. Only failed requests: the two `/_vercel/` scripts.
+**Decisions:** `tar` stays: it comes from `@tailwindcss/oxide` 4.1.10 and clearing it means upgrading Tailwind, which can change the CSS.
+The 4 unused images are named by `tools/grid-animations/prep/prepare_assets.py`, but it reads them from commit `4378c50` (kept by tag
+`archive/retro-redesign`), so the current copies were safe to delete. The handoff was not rewritten: other sessions are working in parallel.
+**Open:** Owner to look, then say push (branch name `main-site/content-cleanup`, after or with PR 10). Seen, not changed: `bg-background`,
+`text-muted-foreground` and `bg-muted` produce no CSS because no Tailwind theme maps them, so the intended grey text renders white (old and
+new builds alike); a design call. Project 7's Problem and Process images, the shared text of projects 13 and 14, and `/contact` still wait on the owner.

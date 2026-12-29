@@ -15,7 +15,6 @@ type ProjectData = Record<
   string,
   {
     title: string;
-    content: string;
     subtitle: string;
     overview?: string; // Optional
     context: string[];
@@ -554,9 +553,9 @@ export default function ProjectPage({ params }: ProjectPageProps) {
                 Impact & Reflection
               </h2>
               {/* Dialog Context Section */}
-              {project.accordionResearchData && (
+              {project.accordionImpactData && (
                 <div className='mb-4 space-y-2'>
-                  {project.accordionResearchData.map((item, index) => (
+                  {project.accordionImpactData.map((item, index) => (
                     <DetailDialog key={index} item={item} />
                   ))}
                 </div>

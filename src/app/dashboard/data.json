@@ -2,113 +2,71 @@
   {
     "id": 1,
     "header": "Using Accessibility to Engage Communities",
-    "type": "2024",
-    "status": "Done",
-    "target": "18",
-    "limit": "5"
+    "type": "2024"
   },
   {
     "id": 2,
     "header": "Architectural Lines a Distinct Typeface",
-    "type": "2025",
-    "status": "Done",
-    "target": "29",
-    "limit": "24"
+    "type": "2025"
   },
   {
     "id": 3,
     "header": "Designing a Wine Experience",
-    "type": "2023",
-    "status": "Done",
-    "target": "10",
-    "limit": "13"
+    "type": "2023"
   },
   {
     "id": 4,
     "header": "Burlington Co. Beer Bottles",
-    "type": "2020",
-    "status": "Done",
-    "target": "27",
-    "limit": "23"
+    "type": "2020"
   },
   {
     "id": 5,
     "header": "Autonomous X Artists",
-    "type": "2021",
-    "status": "Done",
-    "target": "2",
-    "limit": "16"
+    "type": "2021"
   },
   {
     "id": 6,
     "header": "Editorial Exploration of Urban Culture",
-    "type": "2020",
-    "status": "Done",
-    "target": "20",
-    "limit": "8"
+    "type": "2020"
   },
   {
     "id": 7,
     "header": "Run, Ride or Walk",
-    "type": "2022",
-    "status": "Done",
-    "target": "19",
-    "limit": "21"
+    "type": "2022"
   },
   {
     "id": 8,
     "header": "Designing the Green Standards Toolkit",
-    "type": "2023",
-    "status": "Done",
-    "target": "25",
-    "limit": "26"
+    "type": "2023"
   },
   {
     "id": 9,
     "header": "Urban Planning Tote",
-    "type": "2023",
-    "status": "Done",
-    "target": "7",
-    "limit": "23"
+    "type": "2023"
   },
   {
     "id": 10,
     "header": "Paradigm Shift",
-    "type": "2019",
-    "status": "Done",
-    "target": "30",
-    "limit": "28"
+    "type": "2019"
   },
   {
     "id": 11,
     "header": "Catalogues that Reframed a Studio",
-    "type": "2025",
-    "status": "Done",
-    "target": "30",
-    "limit": "28"
+    "type": "2025"
   },
   {
     "id": 12,
     "header": "A Curated Digital Experience",
-    "type": "2025",
-    "status": "Done",
-    "target": "30",
-    "limit": "28"
+    "type": "2025"
   },
   {
     "id": 13,
     "header": "25 Years of Growth",
-    "type": "2025",
-    "status": "Done",
-    "target": "30",
-    "limit": "28"
+    "type": "2025"
   },
   {
     "id": 14,
     "header": "A Smarter Design Ecosystem",
-    "type": "2025",
-    "status": "Done",
-    "target": "30",
-    "limit": "28"
+    "type": "2025"
   }
 ]
