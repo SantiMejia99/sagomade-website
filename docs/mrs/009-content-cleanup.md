@@ -1,6 +1,6 @@
 # MR 009: content fixes and dead files
 
-**Status:** built, waiting for the owner to look · **Branch:** built on `claude/adoring-merkle-e7ca2e`, push as `main-site/content-cleanup`; PR 10 (performance) is merged to `main`, so the PR targets `main` · **PR title:** Fix the Impact pop-ups and the 404 page, remove dead files
+**Status:** PR 11 open, merge waits for the owner · **Branch:** built on `claude/adoring-merkle-e7ca2e`, pushed as `main-site/content-cleanup`; PR 10 (performance) is merged to `main`, so the PR targets `main` · **PR title:** Fix the Impact pop-ups and the 404 page, remove dead files
 **Written by:** orchestrator · **Built by:** orchestrator, in one session, as the owner asked
 
 ## Goal

@@ -143,3 +143,11 @@ The merge in the previous entry had not happened when it was logged: `git merge`
 `git merge -s ours origin/main` (`0d7e4f2`), with no file changes. Also, "built CSS differs only by the removed rules" no longer holds exactly:
 Tailwind scans `docs/`, and the class names written in this log brought the unused 1/1 aspect rule back. It matches no element.
 Keeping `docs/` out of the scan would be a one-line change in `src/index.css`, not made here.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 009: PR 11 open
+**Asked:** Owner: "Push and open PR".
+**Did:** `git fetch` showed `main-site/content-cleanup` already on GitHub at `0fd27b2` with PR 11 open against `main` (opened 2026-12-28,
+23:56 local, not by this session), so no second PR was opened. Reran `scripts/check.sh`: `privacy check: clean (510 files, all)`,
+`check.sh: all passed`. PR 11 was mergeable with a green Vercel check. Updated the brief's status and pushed this entry to the PR branch.
+**Open:** Merge waits for the owner's word. Phone width still not compared. Project 7's Problem and Process images, the shared text of
+projects 13 and 14, and `/contact` still wait on the owner.
