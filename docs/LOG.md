@@ -115,6 +115,7 @@ Download: 146 kB gzip more (572 kB raw), only on this route; the home requests n
 `scripts/check.sh` -> all passed. Browser: 18 scripted checks at 1440 and 390 wide passed, console clean.
 **Decisions:** Plain `three` instead of `@react-three/fiber`: nothing here re-renders through React, so fiber would only add download. Lens in the vertex shader, not a screen filter: no blur, and pointer hits stay exact.
 **Open:** Owner has not judged the look, the categories or the scroll direction. Not tried on a real phone, in Safari or in Firefox. Clips are 480x376, so they look soft at project level.
+
 ## 2026-12-28 · orchestrator (Claude Code) · Site audit, MR 008 performance, redesign proposal
 **Asked:** Audit the site for stale or duplicate content and speed (Lighthouse), recommend a plan. Owner approved the plan and asked for a larger redesign (windows and dock, sidebar, story pages, graphics as components, galaxy home).
 **Did:** Baseline on the live site: home mobile 90, project 1 mobile 86, project 1 desktop 86 (layout shift 0.252), About mobile 87, home desktop 100, SEO 83 everywhere.
@@ -124,3 +125,10 @@ Wrote `docs/plans/experience-redesign.md` (proposal, not approved).
 **Decisions:** Image copies are committed instead of made at build time, so the build needs no extra tool. The duplicate Adobe Fonts import is fixed on another branch (`main-site/dedupe-adobe-fonts`), not here. How Adobe Fonts loads is unchanged: owner decision (render-blocking, up to about 1.5 s on mobile).
 **Open:** Audit findings for MR 009: the Impact pop-ups show the Research text (`projects-page.tsx`); project 7 shows the wine project's Problem and Process images (owner to supply); projects 13 and 14 share one Research pop-up text; the 404 page image is broken; `/placeholder.svg` is missing; nothing links to `/contact`; "Campaig" typo in project 7's category; dead scripts, images, CSS and data fields; 10 dev-only `npm audit` findings.
 SEO MR: per-page titles and descriptions, link previews, `robots.txt`, sitemap, real 404 status.
+
+## 2026-12-28 · Builder (Claude Code) · Galaxy prototype brought up to main (local only)
+**Asked:** Merge main after PR 10, re-check the prototype against the plan, measure again.
+**Did:** `git merge origin/main` (`6000ee3`), no conflicts. The merged plan is identical to the copy the prototype was built from. `scripts/check.sh` -> all passed; the 18 browser checks passed again.
+Frame times repeated on the merged build (same method, 3 runs each, machine load average about 7): home 33.3 ms median, slowest 5% average 34.4 ms; prototype category 8.3 / 9.3 ms, overview 8.3 / 9.3 ms. Medians match the first measurement; the home's slowest 5% was 39.7 ms then.
+**Decisions:** None.
+**Open:** Same as the prototype entry above.
