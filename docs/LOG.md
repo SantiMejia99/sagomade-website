@@ -137,3 +137,9 @@ new builds alike); a design call. Project 7's Problem and Process images, the sh
 **Did:** `git fetch`, then `git merge origin/main` conflicted in `image.tsx` and `imageManifest.json`: the squash hides that the branch already
 holds those changes. Aborted, confirmed `origin/main` and `22e40ff` have the same tree, merged with `-s ours`.
 **Open:** As in the entry above, except the PR now targets `main`. Nothing pushed.
+
+## 2026-12-28 · orchestrator (Claude Code) · Correction to the two MR 009 entries
+The merge in the previous entry had not happened when it was logged: `git merge` rejected the way the message was passed. It was then run as
+`git merge -s ours origin/main` (`0d7e4f2`), with no file changes. Also, "built CSS differs only by the removed rules" no longer holds exactly:
+Tailwind scans `docs/`, and the class names written in this log brought the unused 1/1 aspect rule back. It matches no element.
+Keeping `docs/` out of the scan would be a one-line change in `src/index.css`, not made here.

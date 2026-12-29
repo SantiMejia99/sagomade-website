@@ -61,3 +61,5 @@ scripts/check.sh
 - Checked in a browser at 1280x800, this build against the `main-site/performance` build (projects 1, 2, 3, 7, 8):
   same image files, rendered sizes and page heights. Not checked at phone width.
 - `tar` stays: it comes from `@tailwindcss/oxide` 4.1.10, and clearing it means upgrading Tailwind, outside this MR.
+- Tailwind also scans `docs/`, so class names written here or in the log end up in the built CSS. The unused 1/1 aspect
+  rule is back for that reason; it matches no element.
