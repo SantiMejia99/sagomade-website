@@ -1,5 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
+import manifest from '@/data/imageManifest.json';
+
+// Written by scripts/image_variants.py: the size of each project image and the widths of its smaller copies.
+const IMAGES: Record<string, { w: number; h: number; variants: number[] } | undefined> = manifest;
+
+// The project page's image column: 1184px wide from 1280px up, the viewport minus its side padding below that.
+const SIZES = '(min-width: 1280px) 1184px, calc(100vw - 6rem)';
+
+function responsiveProps(src: string | undefined) {
+  const image = src ? IMAGES[src] : undefined;
+  if (!src || !image) return {};
+  const candidates = image.variants.map(width => `${src.replace(/\.webp$/, `-${width}.webp`)} ${width}w`);
+  return {
+    width: image.w,
+    height: image.h,
+    srcSet: [...candidates, `${src} ${image.w}w`].join(', '),
+    sizes: SIZES,
+  };
+}
 
 interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   aspectRatio?: '1/1' | '4/3' | '16/9' | '3/2' | 'natural';
@@ -59,6 +78,7 @@ export function Image({
       {/* Image */}
       <img
         ref={imgRef}
+        {...(hasError ? {} : responsiveProps(src))}
         src={hasError ? fallback : src}
         alt={alt}
         className={cn(
