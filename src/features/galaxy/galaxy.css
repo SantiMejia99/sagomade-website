@@ -39,14 +39,18 @@
   color: var(--gx-dim);
 }
 
-/* The readout, on the project. The engine sets its size and position from the project's own. */
+/* The readout, floating just under its project. The engine sets its size and position from the project's own. */
 .gx-readout {
   position: absolute;
   top: 0;
   left: 0;
-  padding: var(--gx-pad, 14px);
   font-size: var(--gx-size, 11.5px);
   text-transform: uppercase;
+  /* Readable over whatever drifts behind it, without a box. */
+  text-shadow:
+    0 0 3px #0d0d0d,
+    0 0 8px #0d0d0d,
+    0 0 16px #0d0d0d;
   pointer-events: none;
   will-change: transform;
 }
@@ -76,7 +80,7 @@
   }
 }
 
-/* Controls along the bottom, inside the glass, on a soft fade so they stay readable over the grid. */
+/* Controls in the bottom corners, inside the glass: quiet until needed. */
 .gx-bar {
   position: absolute;
   z-index: 6;
@@ -87,9 +91,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 56px max(28px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom))
+  padding: 0 max(28px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom))
     max(28px, env(safe-area-inset-left));
-  background: linear-gradient(to top, rgb(13 13 13 / 0.92) 30%, rgb(13 13 13 / 0));
+  color: var(--gx-dim);
+  text-shadow:
+    0 0 2px #0d0d0d,
+    0 0 5px #0d0d0d,
+    0 0 10px #0d0d0d,
+    0 0 18px #0d0d0d;
   text-transform: uppercase;
   pointer-events: none;
 }
@@ -102,11 +111,8 @@
 }
 
 .gx-path {
-  min-width: 0;
-  margin-left: -10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  pointer-events: auto;
+  min-height: 40px;
+  white-space: nowrap;
 }
 
 .gx-tools {
@@ -114,16 +120,13 @@
   margin-right: -10px;
 }
 
-.gx-hint {
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  left: 0;
-  width: max-content;
-  margin: 0 auto -34px;
-  padding: 3px 8px;
-  background: rgb(13 13 13 / 0.85);
-  color: var(--gx-dim);
+.gx-path button:first-child {
+  margin-left: -10px;
+}
+
+.gx-here {
+  padding: 0 10px;
+  color: var(--gx-bright);
 }
 
 .gx-bar button {
@@ -134,7 +137,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--gx-bright);
+  color: inherit;
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
@@ -148,7 +151,6 @@
   cursor: default;
 }
 
-.gx-bar button[data-on],
 .gx-bar button[aria-expanded='true'] {
   color: #0d0d0d;
   background: var(--gx-bright);
@@ -184,8 +186,8 @@
   touch-action: pan-y;
 }
 
-/* The list has the same categories, so the menu steps aside; the buttons stay reachable above it. */
-.gx-list:is([data-open], :focus-within) ~ .gx-bar :is(.gx-path, .gx-hint) {
+/* The list covers the corner that says where you are; the buttons stay reachable above it. */
+.gx-list:is([data-open], :focus-within) ~ .gx-bar .gx-path {
   visibility: hidden;
 }
 
@@ -259,10 +261,9 @@
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
 
-  /* More categories than fit: the row scrolls, and fades where it continues. */
-  .gx-path {
-    padding-right: 28px;
-    mask-image: linear-gradient(to left, transparent, #000 36px);
+  /* Pinching and tapping do this on a phone. */
+  .gx-bar .gx-zoom {
+    display: none;
   }
 
   .gx-bar button {

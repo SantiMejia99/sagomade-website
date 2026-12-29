@@ -134,15 +134,16 @@ export function nearestCell(kind: 'project' | 'category', index: number, x: numb
   return best;
 }
 
-/** The project cell closest to a point. */
-export function nearestProjectCell(x: number, y: number): Cell {
+/** The project closest to a point, or with `any`, the closest cell that is not spare. */
+export function nearestProjectCell(x: number, y: number, any = false): Cell {
   const c0 = Math.round(x / CELL_W);
   const r0 = Math.round(-y / CELL_H);
   let best: Cell = { col: c0, row: r0 };
   let bestD = Infinity;
   for (let row = r0 - 2; row <= r0 + 2; row++)
     for (let col = c0 - 2; col <= c0 + 2; col++) {
-      if (contentAt({ col, row }).kind !== 'project') continue;
+      const { kind } = contentAt({ col, row });
+      if (any ? kind === 'empty' : kind !== 'project') continue;
       const d = Math.hypot(cellX(col) - x, cellY(row) - y);
       if (d < bestD) {
         bestD = d;
@@ -152,4 +153,31 @@ export function nearestProjectCell(x: number, y: number): Cell {
   return best;
 }
 
-export { block, wayTo };
+/** Each category's own cells, measured from the cell with its name. */
+const clusters = DRAFT_CATEGORIES.map((_, c) => {
+  const hub = block.findIndex(x => x.kind === 'category' && x.index === c);
+  const ways = new Map<number, Cell>();
+  block.forEach((x, at) => {
+    if (x.kind === 'project' && galaxyProjects[x.index].category === c) ways.set(x.index, wayTo(hub, at));
+  });
+  const cols = [0, ...[...ways.values()].map(w => w.col)];
+  const rows = [0, ...[...ways.values()].map(w => w.row)];
+  const middle = (n: number[]) => (Math.min(...n) + Math.max(...n)) / 2;
+  return { ways, col: middle(cols), row: middle(rows) };
+});
+
+export type Place = { x: number; y: number; category: number };
+
+/** The category a cell belongs to, and the middle of that category's projects. */
+export function categoryPlace(cell: Cell): Place | null {
+  const content = contentAt(cell);
+  if (content.kind === 'empty') return null;
+  const category = content.kind === 'category' ? content.index : galaxyProjects[content.index].category;
+  const cluster = clusters[category];
+  const way = content.kind === 'project' ? cluster.ways.get(content.index)! : { col: 0, row: 0 };
+  return {
+    category,
+    x: cellX(cell.col - way.col + cluster.col),
+    y: cellY(cell.row - way.row + cluster.row),
+  };
+}

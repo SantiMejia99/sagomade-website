@@ -1,59 +1,60 @@
 import * as THREE from 'three';
 import { DRAFT_CATEGORIES, pad2 } from './categories';
+import { CLIP_ASPECT } from './layout';
 
 const W = 1024;
-const H = 112;
-const FONT = 60;
+const H = Math.round(W / CLIP_ASPECT);
+const FONT = 148;
+const LINE = 1.12;
 
-/** Size of a name's card, in project heights. */
-export const NAME_SIZE = { w: 1.44, h: (1.44 * H) / W };
-
-export type NameTexture = { texture: THREE.CanvasTexture; half: { value: number } };
-
-/** Each category's name drawn once in the site's mono font; name in red, count in green, coloured by the shader. */
-export function buildNames(anisotropy: number): { names: NameTexture[]; dispose: () => void } {
+/** Each category's name as large type filling a cell, one word per line, in the site's mono font. */
+export function buildNames(anisotropy: number): { textures: THREE.CanvasTexture[]; dispose: () => void } {
   let disposed = false;
-  const names = DRAFT_CATEGORIES.map((category): NameTexture & { draw: () => void } => {
+  const names = DRAFT_CATEGORIES.map(category => {
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const texture = new THREE.CanvasTexture(canvas);
     texture.anisotropy = anisotropy;
-    const half = { value: 0.5 };
     const draw = () => {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
-      const name = `${category.name.toUpperCase()} `;
-      const count = pad2(category.projects.length);
-      let size = FONT;
-      const measure = () => {
-        ctx.font = `${size}px 'Geist Mono Variable', ui-monospace, monospace`;
-        return ctx.measureText(name + count).width;
-      };
-      let width = measure();
-      if (width > W * 0.94) {
-        size *= (W * 0.94) / width;
-        width = measure();
+      // Short words such as AND share a line with the next one when it fits.
+      const lines: string[] = [];
+      for (const word of category.name.toUpperCase().split(' ')) {
+        const last = lines[lines.length - 1];
+        if (last && last.length <= 3 && last.length + word.length < 9) lines[lines.length - 1] = `${last} ${word}`;
+        else lines.push(word);
       }
+      const font = (size: number) => `${size}px 'Geist Mono Variable', ui-monospace, monospace`;
+      ctx.font = font(FONT);
+      const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+      const size = FONT * Math.min(1, (W * 0.96) / widest);
+      const step = size * LINE;
+      const small = size * 0.42;
+      const top = (H - lines.length * step - small * 1.5) / 2;
+      const left = (W - Math.min(W * 0.96, widest)) / 2;
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#f00';
-      ctx.fillText(name, (W - width) / 2, H / 2 + 3);
+      ctx.font = font(size);
+      lines.forEach((l, i) => ctx.fillText(l, left, top + step * (i + 0.5)));
       ctx.fillStyle = '#0f0';
-      ctx.fillText(count, (W - width) / 2 + ctx.measureText(name).width, H / 2 + 3);
-      half.value = width / W / 2;
+      ctx.font = font(small);
+      const n = category.projects.length;
+      ctx.fillText(`${pad2(n)} ${n === 1 ? 'PROJECT' : 'PROJECTS'}`, left + size * 0.04, top + step * lines.length + small * 0.9); // prettier-ignore
       texture.needsUpdate = true;
     };
     draw();
-    return { texture, half, draw };
+    return { texture, draw };
   });
   // The font may still be on its way: draw again once it is here.
   void document.fonts?.load(`${FONT}px 'Geist Mono Variable'`).then(() => {
     if (!disposed) names.forEach(n => n.draw());
   });
   return {
-    names,
+    textures: names.map(n => n.texture),
     dispose: () => {
       disposed = true;
       names.forEach(n => n.texture.dispose());

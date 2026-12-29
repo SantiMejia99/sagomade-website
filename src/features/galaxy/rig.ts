@@ -1,8 +1,18 @@
 import { GALAXY } from './config';
-import { CELL_H, CELL_W, cellX, cellY, CLIP_ASPECT, contentAt, nearestProjectCell, type Cell } from './layout';
+import {
+  categoryPlace,
+  CELL_H,
+  CELL_W,
+  cellX,
+  cellY,
+  CLIP_ASPECT,
+  contentAt,
+  nearestProjectCell,
+  type Cell,
+} from './layout';
 import { angleToRadius, focalLength, radiusToAngle } from './lens';
 
-/** 0 = zoomed out, 1 = reading distance, 2 = one project. Zoom is continuous between them. */
+/** 0 = everything, 1 = one category, 2 = one project. */
 export type Level = 0 | 1 | 2;
 export type Vec3 = { x: number; y: number; z: number };
 export type Projected = { x: number; y: number; depth: number; scale: number };
@@ -36,8 +46,8 @@ export class Rig {
   readonly back = vec(0, 0, 1);
   readonly eye = vec(0, 0, 10);
 
-  zoom = 1;
-  zoomTarget = 1;
+  zoom = 0;
+  zoomTarget = 0;
   readonly focus = vec();
   readonly focusTarget = vec();
   /** Screen heights per second, for "is it still enough to hover". */
@@ -46,7 +56,7 @@ export class Rig {
   private zoomV = 0;
   private readonly focusV = vec();
   private distances: [number, number, number] = [10, 4, 2];
-  private distance = 10;
+  distance = 10;
   /**
    * follow: the grid tracks a scroll. anchor: a point of the grid is held under the pointer (dragging, pinching).
    * glide: momentum after a drag. fly: a spring to somewhere.
@@ -54,16 +64,23 @@ export class Rig {
   private mode: 'follow' | 'anchor' | 'glide' | 'fly' = 'fly';
   private held = false; // fingers or button still down
   private lastInput = -1e9;
-  private zoomingIn = false;
-  private restLevel: Level = 1;
+  /** The category zoomed into, until the view is moved somewhere else. */
+  private chosen: number | null = null;
+
+  // Zoom gesture: the level it started on, so one gesture moves one level, and where it is heading.
+  private base = 0;
+  private heading: { goal: number; x: number; y: number } | null = null;
+  private lastZoom = -1e9;
+  private lastDelta = 0;
+  private arrived = false;
 
   private readonly grab = vec();
   private pointerX = 0;
   private pointerY = 0;
   private samples: { t: number; x: number; y: number }[] = [];
 
-  private leanX = 0;
-  private leanY = 0;
+  leanX = 0;
+  leanY = 0;
   private leanTX = 0;
   private leanTY = 0;
 
@@ -131,21 +148,12 @@ export class Rig {
     return out;
   }
 
-  /** The cell under a screen point, and whether the point is on its picture. */
-  cellAt(px: number, py: number): { cell: Cell; onPicture: boolean } {
-    const hit = this.planeHit(px, py, this.scratch);
-    const x = this.focus.x + hit.x;
-    const y = this.focus.y + hit.y;
-    const cell = { col: Math.round(x / CELL_W), row: Math.round(-y / CELL_H) };
-    const onPicture = Math.abs(x - cellX(cell.col)) < CLIP_ASPECT / 2 && Math.abs(y - cellY(cell.row)) < 0.5;
-    return { cell, onPicture };
-  }
-
   /* ── Moving around ────────────────────────────────────────────────────── */
 
   /** Two-finger scroll or mouse wheel: the grid moves with the fingers, in any direction. */
   scroll(dx: number, dy: number, now: number) {
     if (this.held) return;
+    this.chosen = null;
     if (this.mode !== 'follow') {
       this.focusTarget.x = this.focus.x;
       this.focusTarget.y = this.focus.y;
@@ -171,11 +179,10 @@ export class Rig {
     this.hold(px, py);
     this.held = true;
     this.samples.length = 0;
-    this.zoomTarget = this.zoom;
-    this.zoomV = 0;
   }
 
   dragMove(px: number, py: number) {
+    this.chosen = null;
     this.pointerX = px;
     this.pointerY = py;
   }
@@ -207,25 +214,69 @@ export class Rig {
     this.mode = 'glide';
   }
 
-  /* ── Zoom ─────────────────────────────────────────────────────────────── */
+  /* ── Zoom: everything, a category, a project ──────────────────────────── */
 
-  /** Zoom by a number of levels, keeping the point under the pointer where it is. */
+  /** Pinch or mouse wheel: one gesture travels at most one level, however hard it is. */
   zoomBy(levels: number, px: number, py: number, now: number) {
-    if (this.mode !== 'anchor' || Math.hypot(px - this.pointerX, py - this.pointerY) > 1) this.hold(px, py);
-    this.zoomTarget = clamp(this.zoomTarget + levels, 0, 2);
-    if (levels) this.zoomingIn = levels > 0;
-    this.lastInput = now;
+    if (this.held) return;
+    const quiet = now - this.lastZoom > 110;
+    // Inertia fades; a clearly stronger push is a new gesture.
+    const pushed = this.arrived && Math.abs(levels) > Math.abs(this.lastDelta) * 1.6 + 0.01;
+    this.lastZoom = this.lastInput = now;
+    this.lastDelta = levels;
+    if (quiet || pushed) {
+      this.base = Math.round(this.zoomTarget);
+      this.arrived = false;
+      this.heading = null;
+    }
+    if (this.arrived || !levels) return;
+
+    const from = this.zoomTarget;
+    const goal = clamp(levels > 0 ? Math.floor(from + 1e-6) + 1 : Math.ceil(from - 1e-6) - 1, 0, 2);
+    if (goal === from) return;
+    if (this.heading?.goal !== goal) {
+      const hit = this.planeHit(px, py, this.scratch);
+      this.heading = { goal, ...this.placeFor(goal, this.focus.x + hit.x, this.focus.y + hit.y, levels > 0) };
+      if (this.mode !== 'fly') {
+        this.focusTarget.x = this.focus.x;
+        this.focusTarget.y = this.focus.y;
+        this.mode = 'fly';
+      }
+    }
+    // Carry the view toward whatever was under the pointer, so zoom and place arrive together.
+    const next = levels > 0 ? Math.min(goal, from + levels) : Math.max(goal, from + levels);
+    const share = (next - from) / (goal - from);
+    this.focusTarget.x += (this.heading.x - this.focusTarget.x) * share;
+    this.focusTarget.y += (this.heading.y - this.focusTarget.y) * share;
+    this.zoomTarget = next;
+    if (next === clamp(this.base + Math.sign(levels), 0, 2)) this.arrived = true;
+  }
+
+  /** Where to be at a level: the category or project closest to a point; coming out, the one we were in. */
+  private placeFor(goal: number, x: number, y: number, inward = true) {
+    const { focus } = this;
+    if (goal === 0) return { x: focus.x, y: focus.y };
+    if (goal === 2) {
+      const cell = nearestProjectCell(x, y);
+      this.chosen = categoryPlace(cell)?.category ?? null;
+      return { x: cellX(cell.col), y: cellY(cell.row) - GALAXY.size.raise };
+    }
+    const place = categoryPlace(nearestProjectCell(inward ? x : focus.x, inward ? y : focus.y, true));
+    if (!place) return { x: focus.x, y: focus.y };
+    this.chosen = place.category;
+    return { x: place.x, y: place.y };
   }
 
   pinchStart(px: number, py: number) {
     this.held = true;
+    this.base = Math.round(this.zoomTarget);
     this.hold(px, py);
   }
 
   /** Two fingers on a touchscreen: zoom and move together. */
   pinch(levels: number, px: number, py: number, now: number) {
-    this.zoomTarget = clamp(this.zoomTarget + levels, 0, 2);
-    if (Math.abs(levels) > 0.002) this.zoomingIn = levels > 0;
+    // One level per gesture, like the trackpad.
+    this.zoomTarget = clamp(this.zoomTarget + levels, Math.max(0, this.base - 1), Math.min(2, this.base + 1));
     this.pointerX = px;
     this.pointerY = py;
     this.lastInput = now;
@@ -235,55 +286,63 @@ export class Rig {
     this.held = false;
   }
 
-  /** Once input goes quiet: nothing, at reading distance or further out. Close up, line up with one project. */
+  /** Once input goes quiet, come to rest on a level. */
   private settle() {
     const z = this.zoomTarget;
-    if (z <= 1) {
-      this.restLevel = Math.round(z) as Level;
+    if (Number.isInteger(z)) {
+      // Moving around close up ends on a project, never between two.
+      const to = this.mode === 'anchor' ? this.grab : this.focusTarget;
+      if (z === 2 && this.mode !== 'fly') this.go(2, this.placeFor(2, to.x, to.y));
+      else if (z !== 2 && this.mode === 'anchor') this.go(z as Level, this.placeFor(z, this.grab.x, this.grab.y));
       return;
     }
-    const enter = this.restLevel === 2 ? z > 1.9 || this.zoomingIn : z > 1.12 && this.zoomingIn;
-    if (enter) {
-      if (z === 2 && this.restLevel === 2 && this.mode === 'fly') return;
-      const at = this.mode === 'anchor' ? this.grab : this.focusTarget;
-      this.flyTo(2, nearestProjectCell(at.x, at.y));
-    } else {
-      this.zoomTarget = 1;
-      this.restLevel = 1;
-    }
+    const moved = z - this.base;
+    const goal = Math.abs(moved) > M.commit ? (moved > 0 ? Math.ceil(z) : Math.floor(z)) : Math.round(z);
+    const at = this.mode === 'anchor' ? this.grab : null;
+    const { heading } = this;
+    this.go(
+      goal as Level,
+      heading?.goal === goal ? heading : this.placeFor(goal, at?.x ?? this.focus.x, at?.y ?? this.focus.y, moved > 0)
+    );
   }
 
-  flyTo(level: Level, cell?: Cell) {
-    if (cell) {
-      this.focusTarget.x = cellX(cell.col);
-      this.focusTarget.y = cellY(cell.row);
-    } else {
-      this.focusTarget.x = this.focus.x;
-      this.focusTarget.y = this.focus.y;
-    }
+  private go(level: Level, at: { x: number; y: number }) {
+    this.focusTarget.x = at.x;
+    this.focusTarget.y = at.y;
     this.zoomTarget = level;
-    this.restLevel = level;
-    this.zoomingIn = level === 2;
+    this.base = level;
+    this.heading = null;
     this.held = false;
     this.mode = 'fly';
   }
 
-  /** The project closest to the centre of the view. */
-  nearestProject(): Cell {
-    return nearestProjectCell(this.focus.x, this.focus.y);
+  /** Fly to a level: around a cell, or around where the view is now. */
+  flyTo(level: Level, cell?: Cell) {
+    const { focus } = this;
+    this.go(level, this.placeFor(level, cell ? cellX(cell.col) : focus.x, cell ? cellY(cell.row) : focus.y));
+  }
+
+  /** The category the view is in. */
+  get category(): number | null {
+    if (this.chosen !== null) return this.chosen;
+    return categoryPlace(nearestProjectCell(this.focus.x, this.focus.y, true))?.category ?? null;
   }
 
   /** Move by whole cells (arrow keys). */
   nudge(cols: number, rows: number) {
     const from = this.mode === 'fly' ? this.focusTarget : this.focus;
     const cell = { col: Math.round(from.x / CELL_W) + cols, row: Math.round(-from.y / CELL_H) + rows };
-    // One project at a time close up: step over the category cells.
-    if (this.level === 2)
+    // One project at a time close up: step over the cells with names.
+    if (this.level === 2) {
       for (let i = 0; i < 4 && contentAt(cell).kind !== 'project'; i++) {
         cell.col += cols;
         cell.row += rows;
       }
-    this.flyTo(this.level, cell);
+      this.flyTo(2, cell);
+      return;
+    }
+    this.chosen = null;
+    this.go(this.level, { x: cellX(cell.col), y: cellY(cell.row) });
   }
 
   get level(): Level {
@@ -321,7 +380,7 @@ export class Rig {
     const leanK = 1 - Math.exp(-dt * 4);
     this.leanX += (this.leanTX - this.leanX) * leanK;
     this.leanY += (this.leanTY - this.leanY) * leanK;
-    const lean = GALAXY.lean * (1 - 0.5 * clamp(z - 1, 0, 1));
+    const lean = GALAXY.lean;
     const pitch = this.leanY * lean;
     const yaw = this.leanX * lean;
     const sp = Math.sin(pitch);

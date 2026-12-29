@@ -143,3 +143,13 @@ Same scripted 4 s drag, visible window 1440x898 at 2x, 120 Hz, median / slowest 
 Download: 148 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 19 desktop and 8 phone and fallback checks passed, console clean.
 **Decisions:** Scroll pans and never zooms, so touchpad and mouse wheel behave the same. The view only lines itself up with a project when zoomed in on one; elsewhere it stays where it is left.
 **Open:** Owner has not judged this version. The Poss magazine clip runs out of its own video frame at moments: it now fades there, but only a new export fixes it. Not tried with a physical touchpad or phone, or in Safari or Firefox. Categories are still a draft. Clips look soft at project level.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype: neurons out, zoom back, projects float (local only)
+**Asked (owner):** remove the neuron visual but keep the UI; bring back the galaxy's zoom in and out; reach categories by zooming, not through a menu, or make the menu less intrusive; no container around a zoomed-in project, it should float in an endless void.
+**Did:** Removed the neurons (`neurons.ts`) and the category menu. Zoom has three stops again: everything, one category, one project. One gesture moves one stop, toward whatever is under the pointer. Trackpad pinch and mouse wheel zoom; two-finger scroll and drag still move around the endless grid.
+Each category's name is now large type in a cell of its own; inside a category the others dim and stand back. The bottom left corner only says where you are ("All / Packaging") and each step is a way back out.
+A zoomed-in project has no frame: it bobs and turns slightly toward the pointer, its text sits under it, and the other projects drift back into the dark, smaller with distance. Removed the grey oval baked into the Paradigm Shift clip in the shader (`clips.key` in `config.ts`).
+Same scripted 4 s drag, visible window 1440x898 at 2x, 120 Hz, 3 runs, median / slowest 5% average: home 33.3 / 34.3 ms; prototype 8.3 / 9.3 ms at all three stops. Not repeated with a slowed CPU.
+Download: 144 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 32 desktop, phone and fallback checks passed, console clean.
+**Decisions:** Mouse wheels zoom and trackpads scroll, told apart by how each reports its steps; when unsure it scrolls. It opens zoomed out, since zooming is now how categories are found.
+**Open:** Owner has not judged this version. Wheel and trackpad were simulated: not tried with real ones, on a real phone, or in Safari or Firefox. Categories are still a draft. Poss magazine still needs a new export; clips look soft at project level.
