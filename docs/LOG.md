@@ -178,3 +178,15 @@ at 375 px (the type tester's controls), as before.
 **Asked:** Owner: "Push step 1".
 **Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
 **Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
+
+## 2026-12-29 · builder (Claude Code) · MR 018: new logo, dock and search
+**Asked:** Owner: "Approve and build" (brief `docs/mrs/018-logo-dock-search.md`, step 2 of `docs/plans/windows-build.md`).
+**Did:** `src/features/shell/` holds the logo, dock and search from the prototype; `Layout.tsx` wraps every page in it and `NavigationMenu.tsx` is gone.
+Opened pages start at their top, Back returns to the earlier place. The loading screen tells the dock when it ends (`src/lib/intro.ts`).
+About and project 2 were wider than a phone screen, which pushed the dock off the corner; their rows now wrap on narrow screens.
+Built site before against after, headless Chrome: 7,999 elements in 60 page and width combinations, nothing moved more than 1 px except those two pages on
+narrow screens. Mouse, keyboard, touch (320 and 375 px), reduced motion, loading screen and pop-up checks pass, console clean. iPhone simulator, Safari:
+dock, search with typing, project to project and home work. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** Closing search puts the page back where it was, because the iPhone keyboard scrolls it. Other notes are in the brief.
+**Open:** Not pushed; the owner looks on localhost first. Lighthouse mobile on project 1 is 83, was 84. Not checked in desktop Safari, Firefox or on a real phone.
+PR 12 (`main-site/project-sidebar`) still conflicts with `main`. `public/sago-logo-96.webp` and its `vercel.json` rule are unused now.

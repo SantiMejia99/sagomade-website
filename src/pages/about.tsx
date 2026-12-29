@@ -69,7 +69,7 @@ export default function About() {
                 <h3 className='text-sm uppercase tracking-wider text-muted-foreground/60 mb-4 @min-[48rem]:mb-6 font-normal'>
                   Find me online
                 </h3>
-                <div className='space-x-6 @min-[48rem]:flex-col @min-[48rem]:space-y-2'>
+                <div className='space-x-6 @max-[30rem]:flex @max-[30rem]:flex-wrap @max-[30rem]:gap-y-2 @min-[48rem]:flex-col @min-[48rem]:space-y-2'>
                   {socialLinks.map(link => (
                     <a
                       key={link.label}
