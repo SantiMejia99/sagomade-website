@@ -266,3 +266,8 @@ at 375 px (the type tester's controls), as before.
 Checks: `scripts/check.sh` -> all passed. Chrome: 16 of 16 new checks (links, logo, going back, direct addresses, 404, reduced motion) and 40 of 41 earlier ones; the other tested the old home's boot with reduced motion, which the new home skips, and still holds at `/lab/old-home`. Safari's engine: 60 fps, p95 18 ms while moving. iPhone simulator: home loads and shows its projects.
 **Decisions:** The old home stays until the owner says to remove it. It is not linked, but would be public once this is live.
 **Open:** Not pushed, no PR. Not tried on a real phone. Visitors with reduced motion now get a plain list and no boot. Poss magazine needs a new export. Before going live: keep or remove `/lab/old-home`.
+
+## 2026-12-29 · Builder (Claude Code) · New home: pull request opened
+**Asked (owner):** "Open the PR", after being told it would not be merged and that the code becomes public.
+**Did:** Pushed the branch as `main-site/galaxy-home` and opened PR 15 against `main`. Its Vercel checks passed. Not merged.
+**Open:** Owner tries the preview on a real phone, decides whether `/lab/old-home` stays, and exports Poss magazine again. Merge only when the owner says so.
