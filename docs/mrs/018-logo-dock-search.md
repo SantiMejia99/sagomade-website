@@ -74,6 +74,8 @@ scripts/check.sh
 ## Review notes (filled by /end)
 - Shown to the owner on localhost 2026-12-29. Their one change: **no vertical line between About and search**. The buttons now sit 8 px apart (4 px on phones),
   the same as the space around them.
+- Second change, same day: **the logo rests smaller**, 10.7 px high instead of 16, so it looks as tall as the magnifying glass. Its full size and the
+  height of its corner stay the same.
 - **Two pages were wider than a phone** before this step: About (412 px on a 320 or 375 px phone) and project 2 (633 px). Phones lay a page like that out
   wider than the screen, so the dock would not sit in the corner. The About links wrap below 480 px; the type tester's controls wrap below 680 px, and its
   lower rows stack below 352 px. Nothing moves above those widths. This was planned for step 3.

@@ -109,6 +109,11 @@
   transform-origin: 0 0;
 }
 
+/* Shrinks toward the button's left side, so the space beside it stays. */
+.shell-mark {
+  transform-origin: 0 50%;
+}
+
 /* The logo has its own hover instead of the stripes. */
 .shell-logo .shell-btn:hover {
   --shell-stripe: 0px;

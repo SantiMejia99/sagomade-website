@@ -212,3 +212,12 @@ sidebar changes back on it. The rail now sits at one distance from the edge, so 
 of `main`: same tick gap (14 px), label cover (133 px at 1280, 53 at 1440, 5 at 1536, 0 from 1728) and card sizes as the approved version; page
 layout and tick names on project 7 identical to `main`; click, arrow keys, Enter, Home and End work.
 **Open:** Not checked in Safari or Firefox, nor inside a container smaller than the screen. PR 15 (new home) is open and separate.
+
+## 2026-12-29 · builder (Claude Code) · MR 018: main merged in, smaller resting logo
+**Asked:** Owner: "Merge step 2", then: "the logo when unhovered looks a bit large in comparison to the items on the right side, they need to be consistent".
+**Did:** PR 12 had merged first, so PR 16 conflicted, in this log only; `main` merged into the branch, both sides' entries kept. The resting logo is now
+10.7 px high (was 16), as tall as the drawn magnifying glass, with 14 px on both sides. Full size unchanged.
+**Checked:** Behaviour checks on the combined build pass, also the new section rail on project 1 at 1024 and 1440 px next to the dock and search.
+`scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** 12 px (the icon's box) still looked bigger than the icon, because the logo is solid. On screens that are not high density its stripes blur at rest.
+**Open:** The merge of PR 16 waits until the owner has seen the new size on localhost; these commits are not pushed yet.

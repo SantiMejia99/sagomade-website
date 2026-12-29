@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import Logo from './Logo';
 import { pagePath, STRIP } from './bar-path';
-import { BAR, PHONE_MAX } from './layout';
+import { BAR, MARK, PHONE_MAX } from './layout';
 
 /** How long the logo's hover takes to run through all four letters. */
 const LOGO_MS = 500;
@@ -65,7 +65,10 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
   }, [logoRef, dockRef]);
 
   // One value from resting (0) to in use (1) drives size, position and the drawing, so they cannot drift apart.
-  const { edge, restEdge } = width <= PHONE_MAX ? BAR.phone : BAR.desktop;
+  const phone = width <= PHONE_MAX;
+  const { edge, restEdge } = phone ? BAR.phone : BAR.desktop;
+  const mark = phone ? MARK.phone : MARK.desktop;
+  const markRest = MARK.rest / (mark.height * BAR.restScale);
   const use = useMotionValue(1);
   const still = reduced || !placed;
   useEffect(() => {
@@ -75,12 +78,13 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
   }, [awake, still, use]);
 
   const scale = useTransform(use, u => BAR.restScale + (1 - BAR.restScale) * u);
+  const markScale = useTransform(use, u => markRest + (1 - markRest) * u);
   const y = useTransform(use, u => BAR.restY + (BAR.y - BAR.restY) * u);
   const side = useTransform(use, u => restEdge + (edge - restEdge) * u);
   const dockX = useTransform(side, s => -s);
   const page = useTransform(() => {
     const size = scale.get();
-    const logoTo = 2 * side.get() + widths.logo * size;
+    const logoTo = 2 * side.get() + (widths.logo - mark.width * (1 - markScale.get())) * size;
     const dockFrom = width - 2 * side.get() - widths.dock * size;
     return pagePath(width, logoTo, dockFrom, 2 * y.get() + BAR.height * size, 10 + 6 * use.get());
   });
@@ -144,7 +148,9 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
           onFocus={e => e.currentTarget.matches(':focus-visible') && logoStart()}
           onBlur={logoStop}
         >
-          <Logo on={logoOn} />
+          <motion.span className='shell-mark' style={{ scale: markScale }}>
+            <Logo on={logoOn} />
+          </motion.span>
         </Link>
       </motion.div>
 

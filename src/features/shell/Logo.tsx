@@ -4,7 +4,7 @@ const ROW = 3;
 const ROWS = Array.from({ length: 8 }, (_, i) => i);
 
 // The logo redrawn for small sizes on a 94 x 24 grid. Same shapes as sago-logo.png, with 8 stripes per letter instead of
-// 21, so each stripe lands on whole pixels at 24 px and at the bar's resting 16 px.
+// 21, so each stripe lands on whole pixels at 24 px.
 const LETTERS = [
   {
     name: 's',
