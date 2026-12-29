@@ -1,6 +1,6 @@
 # MR 010: tighter project sidebar
 
-**Status:** built, waiting for the owner to look · **Branch:** `main-site/project-sidebar` · **PR title:** Tighten the project sidebar and keep it off the text
+**Status:** approved by the owner 2026-12-29, PR 12, merging once Vercel passes · **Branch:** `main-site/project-sidebar` · **PR title:** Tighten the project sidebar and keep it off the text
 **Written by:** orchestrator · **Built by:** `implementer` agent
 
 ## Goal

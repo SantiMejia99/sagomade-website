@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react';
+import { usePageScroller } from '@/lib/page-scroller';
 import { cn } from '@/lib/utils';
 
 export interface Chapter {
@@ -16,7 +17,7 @@ export interface Chapter {
 export interface ChapterScrubberProps {
   /** Chapters rendered top-to-bottom, one uniform tick each. */
   chapters: Chapter[];
-  /** Which side the preview card opens toward. Auto-flips near a viewport edge. Default `"right"`. */
+  /** Which side the preview card opens toward. Auto-flips near an edge of the page. Default `"right"`. */
   side?: 'left' | 'right';
   /** Length a tick reaches at the crest of the magnification, in pixels. Default `56`. */
   peakLength?: number;
@@ -134,6 +135,7 @@ export function ChapterScrubber({
   className,
 }: ChapterScrubberProps) {
   const prefersReducedMotion = useReducedMotion();
+  const scroller = usePageScroller();
   const containerRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
   const cardRef = React.useRef<HTMLDivElement>(null);
@@ -180,19 +182,21 @@ export function ChapterScrubber({
     if (cardRef.current) setCardHeight(cardRef.current.offsetHeight);
   }, [activeIndex, compact]);
 
-  // Flip toward the roomier side if the card would spill past the viewport.
+  // Flip toward the roomier side if the card would spill past the page.
   React.useEffect(() => {
     if (!engaged) return;
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const vw = el.ownerDocument.defaultView?.innerWidth ?? 0;
+    const page = scroller?.getBoundingClientRect();
+    const roomLeft = rect.left - (page?.left ?? 0);
+    const roomRight = (page?.right ?? window.innerWidth) - rect.right;
     const need = CARD_WIDTH + GAP + 8;
     let useRight = side === 'right';
-    if (useRight && vw - rect.right < need && rect.left >= need) useRight = false;
-    if (!useRight && rect.left < need && vw - rect.right >= need) useRight = true;
+    if (useRight && roomRight < need && roomLeft >= need) useRight = false;
+    if (!useRight && roomLeft < need && roomRight >= need) useRight = true;
     setFlipped(useRight !== (side === 'right'));
-  }, [engaged, activeIndex, side]);
+  }, [engaged, activeIndex, side, scroller]);
 
   const resolvedSide = side === 'right' ? (flipped ? 'left' : 'right') : flipped ? 'right' : 'left';
 

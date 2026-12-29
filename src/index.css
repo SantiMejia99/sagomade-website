@@ -66,6 +66,28 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Tailwind's `container`, but its steps follow the page (PageFrame) instead of the screen. */
+@utility page-column {
+  width: 100%;
+  margin-inline: auto;
+
+  @container (width >= 40rem) {
+    max-width: 40rem;
+  }
+
+  @container (width >= 48rem) {
+    max-width: 48rem;
+  }
+
+  @container (width >= 64rem) {
+    max-width: 64rem;
+  }
+
+  @container (width >= 80rem) {
+    max-width: 80rem;
+  }
+}
+
 /* Performance optimizations for smooth scrolling */
 * {
   box-sizing: border-box;

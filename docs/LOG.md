@@ -114,6 +114,15 @@ Wrote `docs/plans/experience-redesign.md` (proposal, not approved).
 **Open:** Audit findings for MR 009: the Impact pop-ups show the Research text (`projects-page.tsx`); project 7 shows the wine project's Problem and Process images (owner to supply); projects 13 and 14 share one Research pop-up text; the 404 page image is broken; `/placeholder.svg` is missing; nothing links to `/contact`; "Campaig" typo in project 7's category; dead scripts, images, CSS and data fields; 10 dev-only `npm audit` findings.
 SEO MR: per-page titles and descriptions, link previews, `robots.txt`, sitemap, real 404 status.
 
+## 2026-12-29 · side session (Claude Code) · Home grid: smooth panning in Safari
+**Asked:** Confirm in Safari that home clips stay on their poster, and fix it if so. The owner then reported that the clips move but panning is "extremely slow and laggy", and that is what was fixed.
+**Did:** Safari 27.2, production build: the poster bug did not reproduce (63 of 63 clips playing in 5 loads, about 0.5 to 1.3 s after the sources attach). The earlier WKWebView result was not reproduced or explained (compiling a test window needs the Xcode license accepted).
+Lag measured with a script injected by a local proxy: 60 fps standing still, 8 to 20 fps panning, freezes up to 285 ms. App code took 4 to 11 ms at worst; removing the masks, pausing all clips or blocking posters did not help. With no cards mounting, 46 fps and one freeze, when 9 leftover cards were removed.
+Branch `main-site/safari-grid-lag`, commit `1d9abef`: grid cards are reused instead of unmounted (`assignSlots` in `infinite-playground-grid.tsx`), preferring a card that already shows the same project, with two parked spares per project; `project-card.tsx` resets its clip when it changes project. The barrel curve is capped past the corners so parked cards cannot fold back on screen; parked cards are `inert`.
+Reuse without spares, same pan in Safari: 29 to 33 fps, time frozen per 1.5 s pan 1.3 to 1.6 s down to 0.6 to 0.9 s. With spares (final version): not measured in Safari, the window was covered; the owner tried it there and said it is smooth.
+Chrome: start-up timing as before, no card added or removed while panning, all on-screen clips play after long pans, unused spares have no source, hover readout works. `scripts/check.sh` passed.
+**Decisions:** Two spares per project: simulated clip reloads fall from 54% to 5% of incoming cards, for 28 more mounted cards. No spares left the remaining freezes; a full guarantee needed about 114 cards on desktop instead of 91.
+**Open:** Not pushed, no PR: waits for the owner. After panning, Tab order follows card reuse, not screen position. Not tested on a real phone.
 ## 2026-12-28 · orchestrator (Claude Code) · MR 009 content fixes and dead files (local, not pushed)
 **Asked:** Brief and build the audit's content fixes and dead files on top of `main-site/performance` (PR 10); show it on localhost before any push.
 **Did:** Brief `docs/mrs/009-content-cleanup.md`, built on `claude/adoring-merkle-e7ca2e` (fast-forwarded to `22e40ff` first).
@@ -158,3 +167,30 @@ projects 13 and 14, and `/contact` still wait on the owner.
 **Checked:** `scripts/check.sh` -> all passed. In Chrome at 10 widths, 820 to 2560 px: ticks end at least 14 px before the text (they ran up to 32 px into it), the card covers no text. Click, arrow keys, Home and End work; tick names and page layout match `main` on project 7 at 1440 px.
 **Decisions:** Text margins are 48 px at 1024 and 1280 px, so the title label still covers part of one line while hovering (at most 133 px, was 312).
 **Open:** Owner to look on localhost; not pushed. The windows build (`main-site/pages-any-container`) edits the same two files, so whichever merges second takes `main` in first.
+
+## 2026-12-29 · builder (Claude Code) · MR 017: pages and the home grid run in any container
+**Asked:** Owner: "Start step 1" of `docs/plans/windows-build.md` (brief `docs/mrs/017-pages-any-container.md`).
+**Did:** Pages now measure and scroll through a context (`src/lib/page-scroller.ts`) and sit in `PageFrame`, which replaces the `#root` rule. Their
+breakpoints are container queries. The section rail looks up headings inside its own page. The home grid takes `onOpen` and `paused`.
+Built site before against after, headless Chrome, 6 addresses at 16 widths from 375 to 1700 px: 13,846 elements compared, 0 moved more than 1 px, same
+image files, same page heights. Rail on projects 1 and 13: same positions and sections. Home: drag, click, Enter and double tap work as before; pressing
+the navigation no longer drags the grid (intended). Temporary checks, not committed: two 700 px boxes lay out as a 700 px screen; rails in two 1100 px boxes
+stay independent; `paused` takes 63 playing videos to 0, cards stay, also after a tab switch. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** Differences from the brief are in its review notes. The main one: the old `container` class did narrow pages at some widths, so
+`page-column` keeps that.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. Seen, not changed: `/projects/2` is 258 px too wide
+at 375 px (the type tester's controls), as before.
+
+## 2026-12-29 · builder (Claude Code) · MR 017: pushed, PR open
+**Asked:** Owner: "Push step 1".
+**Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
+**Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 010: main merged in, PR 12 merging
+**Asked:** Owner: "Merge the sidebar once Vercel's check passes".
+**Did:** Vercel was green, but PR 13 and PR 14 had merged first and `projects-page.tsx` conflicted. Took `main`'s version of the page and put the
+sidebar changes back on it. The rail now sits at one distance from the edge, so its second width step (1280 px) went.
+**Checked:** `scripts/check.sh` -> `privacy check: clean (517 files, all)`, `check.sh: all passed`. In Chrome at 10 widths, 820 to 2560 px, against a build
+of `main`: same tick gap (14 px), label cover (133 px at 1280, 53 at 1440, 5 at 1536, 0 from 1728) and card sizes as the approved version; page
+layout and tick names on project 7 identical to `main`; click, arrow keys, Enter, Home and End work.
+**Open:** Not checked in Safari or Firefox, nor inside a container smaller than the screen. PR 15 (new home) is open and separate.
