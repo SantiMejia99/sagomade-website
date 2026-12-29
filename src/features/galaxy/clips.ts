@@ -85,14 +85,16 @@ export class ClipPool {
     const media = getProjectMedia(this.ids[index]);
     if (!media) return;
     item.attached = true;
-    const add = (src: string, type: string) => {
-      const source = document.createElement('source');
-      source.src = src;
-      source.type = type;
-      item.video.append(source);
-    };
-    add(media.webm, 'video/webm; codecs="vp9"');
-    add(media.mp4, 'video/mp4; codecs="avc1.64001E"');
+    // Set directly rather than with <source> tags: in WebKit, clips given as tags sat on their poster for many seconds.
+    const { video } = item;
+    const webm = video.canPlayType('video/webm; codecs="vp9"') !== '';
+    if (webm)
+      video.onerror = () => {
+        video.onerror = null;
+        video.src = media.mp4;
+        if (item.playing) video.play().catch(() => {});
+      };
+    video.src = webm ? media.webm : media.mp4;
     if ('requestVideoFrameCallback' in item.video) {
       const onFrame = () => {
         item.fresh = true;
@@ -143,8 +145,8 @@ export class ClipPool {
     for (const { video, texture, poster, frameHandle } of this.items) {
       poster.onload = null;
       if (frameHandle) video.cancelVideoFrameCallback(frameHandle);
+      video.onerror = null;
       video.pause();
-      video.replaceChildren();
       video.removeAttribute('src');
       video.load(); // releases the decoder
       texture.dispose();

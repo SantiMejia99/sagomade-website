@@ -162,3 +162,13 @@ Hover works across the grid: the project grows, turns toward the pointer and typ
 Download: about 142 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 32 desktop, phone and fallback checks passed, console clean.
 **Decisions:** No view further out than the opening one, since the owner found that too far.
 **Open:** Frame times not measured again on this version (the last one ran at 8.3 ms median). Owner has not judged it. Not tried with a real trackpad, mouse or phone, or in Safari or Firefox. Poss magazine needs a new export.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype: speed measured, clips fixed in Safari's engine (local only)
+**Asked (owner):** keep going; the open points were speed on the new version and trying it outside Chrome.
+**Did:** Speed, visible Chrome window 1440x862@2x, 120 Hz screen, 4 s drag, 3 runs each, median / average of the worst 5%: current home 33.3 / 34.2 ms; prototype grid 8.3 / 9.3 ms; prototype project 8.3 / 9.3 ms.
+Ran the page in a small WebKit window (WKWebView, the engine Safari uses) at 1440x900 and 390x844. Scroll, hover, pinch and going to a project work, 60 fps, console clean.
+Found there: clips stayed on their poster for 10 s or more. Files given as `<source>` tags with `preload='none'` did not start; the same files set through `src` started in about 30 ms.
+`clips.ts` now picks webm or mp4 once and sets `src`, with mp4 as the backup. All clips move within a second. `scripts/check.sh` -> all passed; the 32 Chrome checks pass again.
+**Decisions:** Current home left alone, as asked for this prototype.
+**Open:** The current home uses the same tags (`project-card.tsx`): 0 of 63 videos had started after 8 s in the same WebKit window. Not confirmed in Safari itself. In the test, `load()` or `preload='metadata'` also fixed it.
+Not tried: Safari itself, Firefox, a real trackpad, mouse or phone. Owner has not judged this version. Poss magazine needs a new export.
