@@ -46,25 +46,28 @@ const ProjectCard = React.memo(
     projectId,
     cellRow,
     cellCol,
+    parked,
     header,
     type,
     baseX,
     baseY,
     media,
-    isPageVisible,
+    isPlaying,
     hasMoved,
     onNavigate,
   }: {
     projectId: number;
     cellRow: number;
     cellCol: number;
+    // Kept mounted off screen for reuse (assignSlots): out of the tab order and hidden from assistive technology.
+    parked: boolean;
     header: string;
     type: string; // the project's year
     baseX: number;
     baseY: number;
     // Same object per project id (see getProjectMedia), so it does not break memoization.
     media: GridMedia | undefined;
-    isPageVisible: boolean;
+    isPlaying: boolean;
     // Read at event time, so the click-vs-drag check sees the live value rather than one captured at render.
     hasMoved: RefObject<boolean>;
     onNavigate: (projectId: number) => void;
@@ -84,21 +87,31 @@ const ProjectCard = React.memo(
     // the readout fades out after deactivation, then clears.
     const [readout, setReadout] = useState<{ side: 'left' | 'right' | 'below'; touch: boolean } | null>(null);
 
-    // Latches true the first time the card comes near the viewport: video sources are attached only from then on.
-    const [activated, setActivated] = useState(false);
-    if (inView && !activated) setActivated(true);
+    // Latches the first time the card comes near the viewport: video sources are attached only from then on. The grid
+    // reuses cards for other cells (assignSlots), so the latch belongs to the project, and a new project starts over.
+    const [activatedFor, setActivatedFor] = useState<number | null>(null);
+    const activated = activatedFor === projectId;
+    if (inView && !activated) setActivatedFor(projectId);
 
-    // Play while near the viewport and the tab is visible; pause otherwise.
+    // Reused for another project: drop the old clip, so the new poster shows until the new first frame.
+    const loadedProject = useRef(projectId);
+    useLayoutEffect(() => {
+      if (loadedProject.current === projectId) return;
+      loadedProject.current = projectId;
+      videoRef.current?.load();
+    }, [projectId]);
+
+    // Play while near the viewport and the grid is not paused; pause otherwise.
     useEffect(() => {
       const video = videoRef.current;
       if (!video || !activated) return;
-      if (inView && isPageVisible) {
+      if (inView && isPlaying) {
         // Rejections (autoplay policy, or a pause() that interrupts the pending play) are expected and harmless.
         video.play().catch(() => {});
       } else {
         video.pause();
       }
-    }, [activated, inView, isPageVisible]);
+    }, [activated, inView, isPlaying, projectId]);
 
     // After deactivation, keep the readout mounted for its fade-out, then remove it.
     useEffect(() => {
@@ -126,8 +139,14 @@ const ProjectCard = React.memo(
       }
     }, [isActive]);
 
-    // Leaving the grid (unmounted while panning) ends any hover or rest on this cell.
-    useEffect(() => () => pointerLeaveCard(key), [key]);
+    // Leaving this cell (unmounted, or reused for another cell while panning) ends any hover, rest or focus on it.
+    useEffect(() => {
+      const card = cardRef.current;
+      return () => {
+        pointerLeaveCard(key);
+        if (card && card === document.activeElement) card.blur();
+      };
+    }, [key]);
 
     // Mouse and pen: entering the drawn disc starts "passing over" and the dwell (active-card.ts decides when it rests).
     const handlePointerOver = useCallback(
@@ -202,6 +221,7 @@ const ProjectCard = React.memo(
         data-active={isActive ? '' : undefined}
         data-hover={isHovered ? '' : undefined}
         data-cell={key}
+        inert={parked}
         role='link'
         tabIndex={0}
         aria-label={`${header}, ${type}`}
@@ -250,11 +270,11 @@ const ProjectCard = React.memo(
                     aria-hidden='true'
                   >
                     {activated && (
-                      <>
+                      <React.Fragment key={projectId}>
                         {/* Codecs match the encodes: VP9 profile 0, and H.264 High@L3.0 (avc1.64001E). */}
                         <source src={media.webm} type='video/webm; codecs="vp9"' />
                         <source src={media.mp4} type='video/mp4; codecs="avc1.64001E"' />
-                      </>
+                      </React.Fragment>
                     )}
                   </video>
                 ) : null}

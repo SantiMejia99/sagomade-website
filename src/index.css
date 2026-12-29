@@ -2,8 +2,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* @custom-variant dark (&:is(.dark *)); */
-
 /* Import Espacio Ideal font */
 @font-face {
   font-family: 'Espacio Ideal';
@@ -68,6 +66,28 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Tailwind's `container`, but its steps follow the page (PageFrame) instead of the screen. */
+@utility page-column {
+  width: 100%;
+  margin-inline: auto;
+
+  @container (width >= 40rem) {
+    max-width: 40rem;
+  }
+
+  @container (width >= 48rem) {
+    max-width: 48rem;
+  }
+
+  @container (width >= 64rem) {
+    max-width: 64rem;
+  }
+
+  @container (width >= 80rem) {
+    max-width: 80rem;
+  }
+}
+
 /* Performance optimizations for smooth scrolling */
 * {
   box-sizing: border-box;
@@ -89,20 +109,9 @@ img[loading='lazy'] {
   aspect-ratio: 4/3;
 }
 
-.aspect-\[1\/1\] {
-  aspect-ratio: 1/1;
-}
-
 /* Optimize for smooth scrolling */
 html {
   scroll-behavior: smooth;
-}
-
-/* Hardware acceleration for smooth scrolling */
-.scroll-container {
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-  transform: translateZ(0);
 }
 
 /* Optimize video rendering for smooth playback */
@@ -113,20 +122,6 @@ video {
   perspective: 1000px;
   -webkit-backface-visibility: hidden;
   -webkit-perspective: 1000px;
-}
-
-/* Ensure videos play smoothly without buffering */
-video[preload='auto'] {
-  object-fit: cover;
-  object-position: center;
-}
-
-/* Prevent video buffering during scroll */
-video {
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
 }
 
 /* Reduce motion for users who prefer it */
@@ -160,64 +155,7 @@ body {
   }
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
 ::selection {
   background-color: #ffffff;
   color: #0d0d0d;
 }
-
-/* @theme inline {
-  --animate-blink-cursor: blink-cursor 1.2s step-end infinite;
-  @keyframes blink-cursor {
-    0%,
-    49% {
-      opacity: 1;
-    }
-    50%,
-    100% {
-      opacity: 0;
-    }
-  }
-} */
-
-/* @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-} */

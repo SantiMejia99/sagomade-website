@@ -103,15 +103,89 @@ function computeCellWindow(offset: Offset, width: number, height: number): CellW
   return { startRow, startCol, rows: endRow - startRow + 1, cols: endCol - startCol + 1 };
 }
 
+// Largest squared distance from the centre that the barrel curves (cards that can be on screen stay below r = 1.2).
+const CRT_MAX_R2 = 1.8;
+
 function sameCellWindow(a: CellWindow, b: CellWindow) {
   return a.startRow === b.startRow && a.startCol === b.startCol && a.rows === b.rows && a.cols === b.cols;
+}
+
+type Cell = { row: number; col: number; projIdx: number };
+
+const cellAt = (row: number, col: number): Cell => ({
+  row,
+  col,
+  projIdx: getProjectIndex(row, col, projectsArray.length),
+});
+
+// Extra parked cards per project, so that a new cell nearly always finds a card already showing its project. Two take
+// clip reloads from about 54% of new cells to about 5% (simulated over long pans); each one costs a mounted card.
+const SPARES_PER_PROJECT = 2;
+
+// The spares, at cells of their projects a few rows above the window: off screen, so they fetch nothing until used.
+function spareCells(win: CellWindow): Cell[] {
+  const spares: Cell[] = [];
+  projectsArray.forEach((_, projIdx) => {
+    for (let i = 0; i < SPARES_PER_PROJECT; i++) {
+      const row = win.startRow - 3 - i;
+      for (let col = win.startCol; col < win.startCol + 100; col++) {
+        const cell = cellAt(row, col);
+        if (cell.projIdx !== projIdx) continue;
+        spares.push(cell);
+        break;
+      }
+    }
+  });
+  return spares;
+}
+
+// Gives every cell in the window a mounted card (a slot, its index in the returned array), reusing the cards of cells
+// that have left. Creating and removing <video> elements freezes Safari for 100 ms or more, so while panning no card
+// is ever unmounted: one that is not needed stays parked, paused, at its old cell off screen. A new cell prefers a
+// card that already shows its project, so the clip does not reload.
+function assignSlots(slots: Cell[], win: CellWindow): Cell[] {
+  const missing = new Map<string, Cell>();
+  for (let row = win.startRow; row < win.startRow + win.rows; row++) {
+    for (let col = win.startCol; col < win.startCol + win.cols; col++) {
+      missing.set(`${row}:${col}`, cellAt(row, col));
+    }
+  }
+  if (slots.length === 0) return [...missing.values(), ...spareCells(win)];
+  const next = slots.slice();
+  const free = new Set<number>();
+  slots.forEach((cell, slot) => {
+    if (!missing.delete(`${cell.row}:${cell.col}`)) free.add(slot);
+  });
+  const rest: Cell[] = [];
+  for (const cell of missing.values()) {
+    const match = [...free].find(slot => slots[slot].projIdx === cell.projIdx);
+    if (match === undefined) rest.push(cell);
+    else {
+      next[match] = cell;
+      free.delete(match);
+    }
+  }
+  const spare = [...free];
+  for (const cell of rest) {
+    const slot = spare.pop();
+    if (slot === undefined) next.push(cell);
+    else next[slot] = cell;
+  }
+  return next;
 }
 
 function toTransform(offset: Offset) {
   return `translate3d(${offset.x}px, ${offset.y}px, 0)`;
 }
 
-export default function InfinitePlaygroundGrid() {
+type GridProps = {
+  /** Opens a project. Without it, the grid navigates to the project's page through the page transition. */
+  onOpen?: (projectId: number) => void;
+  /** Stops the videos and all movement, for when something covers the grid. The cards stay where they are. */
+  paused?: boolean;
+};
+
+export default function InfinitePlaygroundGrid({ onOpen, paused = false }: GridProps) {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -138,7 +212,9 @@ export default function InfinitePlaygroundGrid() {
   const rafIdRef = useRef<number | null>(null);
   const animatingRef = useRef(false);
   const windowSizeRef = useRef({ width: window.innerWidth, height: window.innerHeight });
-  const isVisibleRef = useRef(!document.hidden);
+  // Whether the grid may move and react: the tab is visible and nothing has paused it.
+  const isLiveRef = useRef(!document.hidden && !paused);
+  const pausedRef = useRef(paused);
   const isDraggingRef = useRef(false);
   const hasMoved = useRef(false);
 
@@ -162,7 +238,8 @@ export default function InfinitePlaygroundGrid() {
       // Undistorted on-screen centre, relative to the viewport centre.
       const px = cx + ox - w / 2;
       const py = cy + oy - h / 2;
-      const r2 = (px * px + py * py) / (halfDiagonal * halfDiagonal);
+      // Capped past the corners (r = 1), where the curve would otherwise fold far-off parked cards back on screen.
+      const r2 = Math.min((px * px + py * py) / (halfDiagonal * halfDiagonal), CRT_MAX_R2);
       const pull = 1 - k * r2; // centre moves to p * pull
       const scale = pull * (1 - k2 * r2);
       // 2D on purpose: translate3d would force a compositor layer per wrapper; the drift layers inside suffice.
@@ -226,34 +303,37 @@ export default function InfinitePlaygroundGrid() {
     applyTransform();
   }, [applyTransform]);
 
+  // Drop whatever is in progress: hover, drag and glide. The grid lands where the glide was heading.
+  const halt = useCallback(() => {
+    resetCardState();
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+      animatingRef.current = false;
+    }
+    setDragging(false);
+    setMotionFlag('data-dragging', false);
+    setMotionFlag('data-moving', false);
+    dragStart.current = null;
+    document.body.style.userSelect = '';
+    offsetRef.current = targetOffsetRef.current;
+    applyTransform();
+    syncCellWindow();
+  }, [applyTransform, syncCellWindow, setDragging, setMotionFlag]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    isLiveRef.current = !document.hidden && !paused;
+    if (paused) halt();
+  }, [paused, halt]);
+
   // Comprehensive page visibility handling - stops everything when tab is hidden
   useEffect(() => {
     const handleVisibilityChange = () => {
       const visible = !document.hidden;
-      isVisibleRef.current = visible;
+      isLiveRef.current = visible && !pausedRef.current;
       setIsPageVisible(visible);
-
-      if (!visible) {
-        resetCardState();
-        // Cancel animation frame
-        if (rafIdRef.current !== null) {
-          cancelAnimationFrame(rafIdRef.current);
-          rafIdRef.current = null;
-          animatingRef.current = false;
-        }
-
-        // Reset dragging state
-        setDragging(false);
-        setMotionFlag('data-dragging', false);
-        setMotionFlag('data-moving', false);
-        dragStart.current = null;
-        document.body.style.userSelect = '';
-
-        // Snap to target position immediately (no animation)
-        offsetRef.current = targetOffsetRef.current;
-        applyTransform();
-        syncCellWindow();
-      }
+      if (!visible) halt();
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -261,7 +341,7 @@ export default function InfinitePlaygroundGrid() {
     // Also listen for focus/blur as backup
     const handleBlur = () => {
       if (!document.hidden) return; // Only if also hidden
-      isVisibleRef.current = false;
+      isLiveRef.current = false;
       setIsPageVisible(false);
 
       if (rafIdRef.current !== null) {
@@ -273,7 +353,7 @@ export default function InfinitePlaygroundGrid() {
 
     const handleFocus = () => {
       if (document.hidden) return; // Only if not hidden
-      isVisibleRef.current = true;
+      isLiveRef.current = !pausedRef.current;
       setIsPageVisible(true);
     };
 
@@ -285,7 +365,7 @@ export default function InfinitePlaygroundGrid() {
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('focus', handleFocus);
     };
-  }, [applyTransform, syncCellWindow, setDragging, setMotionFlag]);
+  }, [halt]);
 
   // Debounced resize - only when visible
   useEffect(() => {
@@ -310,8 +390,8 @@ export default function InfinitePlaygroundGrid() {
   }, [isPageVisible, syncCellWindow, applyCrt]);
 
   const ensureAnimLoop = useCallback(() => {
-    // Don't start animation if page is not visible
-    if (animatingRef.current || !isVisibleRef.current) return;
+    // Don't start animation if the page is not visible or the grid is paused
+    if (animatingRef.current || !isLiveRef.current) return;
     animatingRef.current = true;
 
     // Move the grid and, only when a row or column crosses an edge, mount the new cells in the same frame.
@@ -322,8 +402,8 @@ export default function InfinitePlaygroundGrid() {
     };
 
     const step = () => {
-      // Stop immediately if page becomes hidden
-      if (!isVisibleRef.current) {
+      // Stop immediately if the page becomes hidden or the grid is paused
+      if (!isLiveRef.current) {
         animatingRef.current = false;
         rafIdRef.current = null;
         setMotionFlag('data-moving', false);
@@ -360,7 +440,7 @@ export default function InfinitePlaygroundGrid() {
   // Pointer events - disabled when page not visible
   useEffect(() => {
     const handlePointerDown = (e: PointerEvent) => {
-      if (!isVisibleRef.current || e.button !== 0) return;
+      if (!isLiveRef.current || e.button !== 0) return;
       setDragging(true);
       hasMoved.current = false;
       dragStart.current = { x: e.clientX, y: e.clientY };
@@ -371,7 +451,7 @@ export default function InfinitePlaygroundGrid() {
 
     const handlePointerMove = (e: PointerEvent) => {
       lastPointer.current = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
-      if (!isVisibleRef.current || !dragStart.current) return;
+      if (!isLiveRef.current || !dragStart.current) return;
       e.preventDefault();
 
       const dx = e.clientX - dragStart.current.x;
@@ -412,12 +492,14 @@ export default function InfinitePlaygroundGrid() {
       }, 50);
     };
 
-    window.addEventListener('pointerdown', handlePointerDown);
+    // A drag starts on the grid itself, but may leave it.
+    const grid = containerRef.current;
+    grid?.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
 
     return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
+      grid?.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
       document.body.style.userSelect = '';
@@ -427,7 +509,7 @@ export default function InfinitePlaygroundGrid() {
   // Wheel - disabled when page not visible
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (!isVisibleRef.current) return;
+      if (!isLiveRef.current) return;
       e.preventDefault();
 
       setMotionFlag('data-moving', true);
@@ -455,7 +537,7 @@ export default function InfinitePlaygroundGrid() {
     let isTouching = false;
 
     const handleTouchStart = (e: TouchEvent) => {
-      if (!isVisibleRef.current || e.touches.length !== 1) return;
+      if (!isLiveRef.current || e.touches.length !== 1) return;
       isTouching = true;
       touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       touchStartOffset = { ...offsetRef.current };
@@ -463,7 +545,7 @@ export default function InfinitePlaygroundGrid() {
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (!isVisibleRef.current || !isTouching || e.touches.length !== 1) return;
+      if (!isLiveRef.current || !isTouching || e.touches.length !== 1) return;
       e.preventDefault();
 
       const touch = e.touches[0];
@@ -534,48 +616,41 @@ export default function InfinitePlaygroundGrid() {
   // One stable navigate callback shared by every card, so React.memo on ProjectCard holds.
   const handleNavigate = useCallback(
     (projectId: number) => {
-      transitionRef.current?.navigate(() => navigate(`/projects/${projectId}`), colorMap[projectId] ?? '#0d0d0d');
+      if (onOpen) onOpen(projectId);
+      else transitionRef.current?.navigate(() => navigate(`/projects/${projectId}`), colorMap[projectId] ?? '#0d0d0d');
     },
-    [navigate]
+    [navigate, onOpen]
   );
 
-  // Memoized cards - rebuilt only when the visible cell window changes
+  // Memoized cards - rebuilt only when the visible cell window changes. Keyed by slot, not by cell: see assignSlots.
+  const slotsRef = useRef<Cell[]>([]);
   const cards = useMemo(() => {
     // Don't render cards if page is not visible (saves memory and CPU)
     if (!isPageVisible) return [];
 
-    const cardElements: React.ReactNode[] = [];
     const { startRow, startCol, rows, cols } = cellWindow;
-
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        // Use seeded random to get a consistent random project for each grid position
-        const gridRow = startRow + row;
-        const gridCol = startCol + col;
-        const projIdx = getProjectIndex(gridRow, gridCol, projectsArray.length);
-        const project = projectsArray[projIdx];
-
-        cardElements.push(
-          <ProjectCard
-            key={`${gridRow}-${gridCol}`}
-            projectId={project.id}
-            cellRow={gridRow}
-            cellCol={gridCol}
-            header={project.header}
-            type={project.type}
-            baseX={gridCol * CELL}
-            baseY={gridRow * CELL}
-            media={getProjectMedia(project.id)}
-            isPageVisible={isPageVisible}
-            hasMoved={hasMoved}
-            onNavigate={handleNavigate}
-          />
-        );
-      }
-    }
-
-    return cardElements;
-  }, [cellWindow, isPageVisible, handleNavigate]);
+    slotsRef.current = assignSlots(slotsRef.current, cellWindow);
+    return slotsRef.current.map(({ row, col, projIdx }, slot) => {
+      const project = projectsArray[projIdx];
+      return (
+        <ProjectCard
+          key={slot}
+          projectId={project.id}
+          cellRow={row}
+          cellCol={col}
+          parked={row < startRow || row >= startRow + rows || col < startCol || col >= startCol + cols}
+          header={project.header}
+          type={project.type}
+          baseX={col * CELL}
+          baseY={row * CELL}
+          media={getProjectMedia(project.id)}
+          isPlaying={!paused}
+          hasMoved={hasMoved}
+          onNavigate={handleNavigate}
+        />
+      );
+    });
+  }, [cellWindow, isPageVisible, paused, handleNavigate]);
 
   // New cards mounted (or the window shifted): re-cache their CRT wrappers and curve them before paint.
   useLayoutEffect(() => {
@@ -591,6 +666,7 @@ export default function InfinitePlaygroundGrid() {
   return (
     <div
       ref={containerRef}
+      data-paused={paused || undefined}
       className='pg-grid fixed inset-0 w-screen h-screen overflow-hidden select-none z-0'
       style={{
         // Explicit, so the void matches the videos' baked background exactly.
@@ -607,8 +683,8 @@ export default function InfinitePlaygroundGrid() {
         ref={innerRef}
         style={{
           // transform is written directly by the animation loop, not through React.
-          // Only use willChange when page is visible
-          willChange: isPageVisible ? 'transform' : 'auto',
+          // Only use willChange while the grid can move
+          willChange: isPageVisible && !paused ? 'transform' : 'auto',
         }}
       >
         {cards}

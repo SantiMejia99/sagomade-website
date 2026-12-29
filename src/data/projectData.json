@@ -1,7 +1,6 @@
 {
   "1": {
     "title": "Designing Accessible Public Consultation Notices that Engage Communities",
-    "content": "Consultation Notice project for Weston Consulting",
     "subtitle": "Weston Consulting",
     "overview": "As part of Weston Consulting’s Community Consultation initiatives, this project focused on redesigning the Public Consultation Notice, a document distributed to residents within designated city areas to inform them about upcoming developments. The goal was to create a modern, approachable, and fully AODA-compliant design that communicates clearly to all residents, regardless of ability. \n\nBy refining hierarchy, layout, and typographic structure, the new system balances accessibility with visual clarity, ensuring complex planning information feels transparent and easy to navigate. Printed on recyclable stock and mailed directly to households, the redesigned notice set a new benchmark for clarity, inclusivity, materiality, and civic communication, turning a procedural document into a meaningful tool for community engagement.",
     "context": [
@@ -81,7 +80,6 @@
   },
   "2": {
     "title": "Translating Architectural Lines into a Distinct Typographic Voice",
-    "content": "Typeface for Espacio Ideal.",
     "subtitle": "Espacio Ideal",
     "overview": "The Espacio Ideal Typeface builds on the studio’s architectural language, translating spatial thinking into typographic form. My focus was on capturing the rhythm, proportion, and balance found in their architectural sketches, turning hand-drawn gestures into a structured, functional design system. Using Illustrator and FontForge, I developed a framework that merges expressive line work with architectural precision, resulting in a typeface that feels both crafted and intentional. \n\nThroughout development, I studied how contrast, geometry, and negative space could echo the studio’s design principles: measured, deliberate, and enduring. What began as a personal exploration evolved into a working typeface now used as the foundation of Espacio Ideal’s rebrand. It anchors their new logo and visual identity across print and environmental applications, carrying forward the same clarity, rhythm, and material honesty that define their architectural work.",
     "context": [
@@ -147,18 +145,16 @@
       "/projects/espacio-ideal-typeface/espacio-typeface-5.webp",
       "/projects/espacio-ideal-typeface/espacio-typeface-6.webp",
       "/projects/espacio-ideal-typeface/espacio-typeface-7.webp",
-      "/projects/espacio-ideal-typeface/espacio-typeface-8.webp",
       "/projects/espacio-ideal-typeface/espacio-typeface-9.webp"
     ],
     "heroImage": 1,
     "problemImage": 5,
-    "researchImage": [8],
+    "researchImage": [7],
     "processImage": 4,
     "solutionImage": [2, 0, 3, 6]
   },
   "3": {
     "title": "Designing a Wine Experience that Blends Taste and Story",
-    "content": "Wine Bottles Project for Weston Consulting.",
     "subtitle": "Weston Consulting",
     "overview": "This project set out to create a gift that felt intentional and beautifully. By blending Renaissance artwork with Weston’s colour palette, the design transformed each bottle into a quiet, display‑worthy object. The objective was to design a collectible wine and packaging that embodied Weston Consulting’s values: warmth, sophistication, and gratitude, combining art direction, material craftsmanship, and narrative-driven design. \n\nThe collection blended elegance, through adapted Renaissance artworks with Weston’s modern colour palette. This positioned the wine collection as a thoughtful representation of Weston’s commitment to meaningful client and employee relationships. The project aimed to create a refined, collectible wine gift that expressed gratitude through craftsmanship.",
     "context": [
@@ -220,7 +216,6 @@
     "images": [
       "/projects/wine-bottles/wine-bottle-1.webp",
       "/projects/wine-bottles/wine-bottle-2.webp",
-      "/projects/wine-bottles/wine-bottle-3.webp",
       "/projects/wine-bottles/wine-bottle-4.webp",
       "/projects/wine-bottles/wine-bottle-5.webp",
       "/projects/wine-bottles/wine-bottle-6.webp",
@@ -229,13 +224,12 @@
       "/projects/wine-bottles/wine-bottle-9.webp"
     ],
     "heroImage": 1,
-    "problemImage": 7,
-    "processImage": 8,
-    "solutionImage": [0, 4, 3, 5, 6]
+    "problemImage": 6,
+    "processImage": 7,
+    "solutionImage": [0, 3, 2, 4, 5]
   },
   "4": {
     "title": "Wild Lines of Stratford: A Wildlife-Inspired Beer Label Series",
-    "content": "Burlington Co. Beer Labels",
     "subtitle": "Burlington Co.",
     "overview": "Wild Lines of Stratford, a series of beer can labels created for a local brewery, translates local wildlife into a packaging system defined by geometric, angular illustration rendered in stark white-on-black contrast, infused with a personal illustrative style inspired by Alberto Giacometti. Three animals central to Stratford's environment: fox, swan, and racoons, are rendered through a single line, crystalline linework that echoes Giacometti's abstraction. \n\nUsing Procreate to create these geometric drawings and Adobe Illustrator and InDesign for composition refinement, I created labels, and a small custom iconic that reinforces brand identity. The dark finish contrasting on the aluminum cans serve as a bold backdrop, allowing the white illustrations to command attention on shelf while communicating the intensity of the brewery's darker seasonal beer.",
     "context": [
@@ -312,7 +306,6 @@
   },
   "5": {
     "title": "Autonomous X Artists: Transforming Workspaces Through Illustrated Design",
-    "content": "Autonomous.ai standing desk project",
     "subtitle": "Autonomous.ai (Project A²)",
     "overview": "Autonomous.ai specializes in ergonomic office solutions, building standing desks and smart furniture designed to support healthier, more productive work environments. The Autonomous X Artists collaboration sought to bring creative expression into this utilitarian space, transforming their SmartDesk line into limited-edition art pieces through Project A². \n\nFor this project I developed an illustration that combined clean lines, vibrant colour palettes, and playful composition. My design was created as a fun addition to the desk surface. Ultimately demonstrating that workspace tools could serve as vehicles for personal expression. The project reinforced my belief that design can elevate everyday objects into meaningful experiences. By contributing to the Project A² collection, I participated in a broader conversation about the role of creativity in professional environments and the potential for art to make workspaces more personal, engaging, and inspiring.",
     "context": [
@@ -387,7 +380,6 @@
   },
   "6": {
     "title": "POSS Magazine: A Minimalist Editorial Exploration of Urban Culture",
-    "content": "POSS Magazine project.",
     "subtitle": "YGTUT, Humble Magazine",
     "overview": "POSS Magazine operates as a curated editorial object where typography, imagery, and cultural narrative converge into a disciplined visual system. Rooted in my experience growing up in Colombia, the magazine draws from the rhythms, tensions, and aesthetics of urban life, translating them into a minimal, gallery-like print language. The goal was not only to showcase imagery, but to build a refined editorial framework capable of elevating everyday cultural expression into a contemplative visual experience. \n\nThe magazine functions as a series of controlled visual moments, balanced compositions, quiet grids, and measured contrasts, all working together to create an intentional narrative rhythm. Each spread serves as an independent visual object with its own tone and theme, yet all are unified through a shared aesthetic logic and layout. This systematic approach transformed the publication into more than a promotional artifact; POSS became a portable, minimal art piece that reflects both personal cultural perspective and contemporary urban movement.",
     "context": [
@@ -461,7 +453,6 @@
   },
   "7": {
     "title": "Weston Consulting X Waterfirst: Run, Ride or Walk",
-    "content": "The Run, Ride or Walk project for Weston Consulting.",
     "subtitle": "Weston Consulting",
     "overview": "This project centred on creating a shirt design for Weston Consulting’s participation in a 5km fundraising run in support of Water First, an organization dedicated to improving access to safe, clean water in Indigenous communities across Canada. The design needed to be direct, uplifting, and easy to understand, ensuring the message of the event: movement with purpose, was instantly recognizable. \n\nTo achieve this, I used the form of a shoe sole as the core motif, symbolizing running, riding, and walking in one unified gesture. Paired with a friendly, energetic colour palette and clean custom typography, the final design showcased a visual identity that felt fun, approachable, and suitable for both company participants and campaign visibility. As part of the fundraiser merchandise, the shirt helped create cohesion at the event and social media while highlighting the mission behind the effort.",
     "context": [
@@ -518,11 +509,10 @@
     "duration": "2 months",
     "team": "Graphic Designer, Office Coordination Team, Waterfirst",
     "year": "2022",
-    "category": "Campaig & Apparel Design",
+    "category": "Campaign & Apparel Design",
     "liveUrl": "https://drive.google.com/file/d/1tW86KZ8NNzjFCEwM_KmDk92ou4kqWE_P/view?usp=drive_link",
     "images": [
       "/projects/running-shirt/running-shirt-1.webp",
-      "/projects/running-shirt/running-shirt-2.webp",
       "/projects/running-shirt/running-shirt-3.webp",
       "/projects/running-shirt/running-shirt-4.webp",
       "/projects/running-shirt/running-shirt-5.webp",
@@ -530,14 +520,13 @@
       "/projects/running-shirt/running-shirt-7.webp",
       "/projects/running-shirt/running-shirt-8.webp"
     ],
-    "heroImage": 4,
-    "problemImage": 6,
-    "processImage": 7,
-    "solutionImage": [3, 5, 0, 2]
+    "heroImage": 3,
+    "problemImage": 5,
+    "processImage": 6,
+    "solutionImage": [2, 4, 0, 1]
   },
   "8": {
     "title": "Designing a Green Standards Toolkit for Sustainable & Accessible Urban Practice",
-    "content": "Green Standards Toolkit for Weston Consulting.",
     "subtitle": "Weston Consulting",
     "overview": "The Green Standards Toolkit is a guide created to promote sustainable urban development through clear, engaging design. Developed in collaboration with a senior urban designer and an architect, the toolkit communicates complex ideas through layered diagrams, strategic layouts, and accessible formatting, all aligned with AODA standards to ensure broad usability. \n\nAs part of Weston Consulting’s initiative to unify its sustainable design practice, the Green Standards Toolkit was developed to guide internal teams of architects and urban designers toward a shared visual and technical language. This manual consolidates sustainable design standards, principles, and technical drawing conventions into a single, accessible framework, making it easier for teams to maintain visual consistency, clarity, and compliance across all projects.",
     "context": [
@@ -601,24 +590,21 @@
       "/projects/green-toolkit/green-toolkit-1.webp",
       "/projects/green-toolkit/green-toolkit-2.webp",
       "/projects/green-toolkit/green-toolkit-3.webp",
-      "/projects/green-toolkit/green-toolkit-4.webp",
       "/projects/green-toolkit/green-toolkit-5.webp",
       "/projects/green-toolkit/green-toolkit-6.webp",
       "/projects/green-toolkit/green-toolkit-7.webp",
-      "/projects/green-toolkit/green-toolkit-8.webp",
       "/projects/green-toolkit/green-toolkit-9.webp",
       "/projects/green-toolkit/green-toolkit-10.webp",
       "/projects/green-toolkit/green-toolkit-11.webp"
     ],
     "heroImage": 0,
-    "processImage": 4,
-    "problemImage": 5,
-    "researchImage": [10],
-    "solutionImage": [1, 6, 8, 9, 2]
+    "processImage": 3,
+    "problemImage": 4,
+    "researchImage": [8],
+    "solutionImage": [1, 5, 6, 7, 2]
   },
   "9": {
     "title": "Weston Consulting: Urban Mapping Tote",
-    "content": "This is the Tote Bag project.",
     "subtitle": "Weston Consulting",
     "overview": "After leadership selected an existing illustration from my body of work, the focus of this project shifted from creating artwork to executing a high‑quality, print‑ready product under a very tight deadline. The real challenge became ensuring it translated cleanly onto fabric while managing the production workflow behind a holiday gift rollout. \n\nThis meant coordinating directly with external vendors, reviewing test prints, confirming line clarity, and refining the artwork only where necessary to meet print constraints. The project became an exercise in production strategy: understanding how a digital illustration behaves when screen‑printed, how material choice affects detail retention, and how to guarantee consistency across the full run of bags.",
     "context": [
@@ -687,7 +673,6 @@
   },
   "10": {
     "title": "Paradigm Shift: A cinematic Sci-Fi World From Scratch",
-    "content": "This is the Paradigm Shift project.",
     "subtitle": "Fanshawe College Film Expo",
     "overview": "“Paradigm Shift” was a poster piece I developed back in college for a student film screening featuring an imaginary sci-fi narrative. The film concept follows four college students who stumble upon a time machine hidden in the trunk of an abandoned car, a discovery that triggers a series of unpredictable jumps across fractured timelines and alternate realities. Though the film itself did not exist, the prompt provided rich world-building potential: the themes of disorientation, discovery, and parallel universes became the foundation for the poster’s cinematic direction. \n\nDesigning for an imaginary film presented a creative challenge. Without production stills or character photography, every narrative cue had to be built visually through atmosphere, texture, and scale.",
     "context": [
@@ -755,7 +740,6 @@
   },
   "11": {
     "title": "A Catalogue Series that Reframed a Studio’s Identity",
-    "content": "Catalogue System for Espacio Ideal",
     "subtitle": "Espacio Ideal",
     "overview": "The Catalogue Series translates Espacio Ideal’s architectural principles into a tactile editorial system. My focus centred on transforming spatial logic: proportion, rhythm, and material contrast, into a cohesive print language that felt intentional, and aligned with the studio’s ethos.\n\n Using Adobe InDesign, Illustrator & Photoshop, I developed a system defined by quiet and sharp typography, measured spacing, and a disciplined balance between sketches, photography, and material texture. Each catalogue functioned as an independent object with its own narrative purpose, yet all were unified through a shared logic that echoed Espacio Ideal’s architectural clarity. What began as a systematic exploration of form and sequence ultimately became the foundation for Espacio Ideal’s broader communication style. The Catalogue Series established the visual rhythm and editorial tone that later guided the studio’s digital transformation, providing a material-first blueprint for how their craft is communicated across mediums.",
     "context": [
@@ -838,7 +822,6 @@
   },
   "12": {
     "title": "Rebranding a Legacy Studio into a Curated Digital Experience",
-    "content": "Website for Espacio Ideal",
     "subtitle": "Espacio Ideal",
     "overview": "The new Espacio Ideal website extends the logic of the Catalogue Series into a fully digital experience, translating the studio’s material-driven identity into an online environment that feels quiet, intentional, and grounded. Where the catalogues established a tactile editorial rhythm, the website carries that system forward, using motion, spacing, and compositional restraint that create continuity and consistency. The work remains anchored to their roots. \n\nBuilt as both a portfolio and an operational tool, the site introduces pathways for appointment scheduling, project inquiries, and client communication. Subtle animations were created to complement, not overshadow, the architectural work, introducing movement and interactivity while preserving the minimalist clarity that defines the brand. This shift reduces the need for in-person interactions and allows the studio to remain active and accessible while working abroad. As Espacio Ideal embraces digital transformation, the website becomes a natural evolution of the Catalogue Series, supporting business operations, elevating the client experience, and marking a confident step into a modern, technology-integrated era for the studio.",
     "context": [
@@ -916,7 +899,6 @@
   },
   "13": {
     "title": "The Biglieri Group: 25 Years of Growth",
-    "content": "Website and Invitations for The Biglieri Group",
     "subtitle": "The Biglieri Group",
     "overview": "The 25 Years of Growth campaign celebrated The Biglieri Group’s legacy while introducing the foundation of its modernized brand. The visual system revived the company’s signature square motif, a form that reflects its roots in urban planning, attention to detail, and sharp professional services; a symbol of structure, balance, and the built environment they’ve helped shape.\n\n By blending design with smart automation, including a custom RSVP website, built using Squarespace and Python-based data processing, replacing manual guest tracking with an automated system that reconciled invite lists, categorized responses, and generated clear, real-time reports, achieving then both a memorable brand moment and an efficient operational rollout. The result was a launch that not only resonated with clients, stakeholders and staff but also demonstrated the creative potential of strategic design in driving process improvement.",
     "context": [
@@ -995,7 +977,6 @@
   },
   "14": {
     "title": "The Biglieri Group: Building a Smarter Design Ecosystem for Harmony and Efficiency",
-    "content": "Design Systems and Environment for the Biglieri Group",
     "subtitle": "The Biglieri Group",
     "overview": "When I joined The Biglieri Group, the firm was experiencing rapid growth but lacked visual and procedural cohesion across its branding and graphic materials. Hundreds of planning reports, figures, maps, and standalone graphics were being produced annually, each with inconsistencies in layout, typography, labeling, and accessibility. Reports were visually dense, graphics were often rebuilt from scratch, and planners relied on manual formatting that slowed delivery and increased the risk of errors. \n\nRather than treating this as a surface-level visual refresh, I approached the work as a branding and systems problem. I led a comprehensive rebrand that unified visual identity, graphic standards, typography, and production workflows into a single, coherent framework. Working closely with leadership, planners, and office coordinators, a scalable design ecosystem was built, that strengthened brand clarity, improved the legibility of technical graphics, and dramatically reduced production friction across all deliverables.",
     "context": [

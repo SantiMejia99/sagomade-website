@@ -32,6 +32,11 @@
   animation: void-drift-y var(--drift-y-dur) ease-in-out var(--drift-y-delay) infinite alternate;
 }
 
+/* Something covers the grid (its `paused` prop): the cards hold still where they are. */
+.pg-grid[data-paused] * {
+  animation-play-state: paused;
+}
+
 @keyframes void-drift-x {
   from {
     transform: translate3d(calc(var(--drift-x-amp) * -1), 0, 0);
