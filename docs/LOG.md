@@ -164,3 +164,8 @@ stay independent; `paused` takes 63 playing videos to 0, cards stay, also after 
 `page-column` keeps that.
 **Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. Seen, not changed: `/projects/2` is 258 px too wide
 at 375 px (the type tester's controls), as before.
+
+## 2026-12-29 · builder (Claude Code) · MR 017: pushed, PR open
+**Asked:** Owner: "Push step 1".
+**Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
+**Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
