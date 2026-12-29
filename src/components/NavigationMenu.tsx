@@ -38,7 +38,7 @@ export default function SagoNavigation() {
           style={CLEAR_BUTTON}
         >
           <div className='h-auto w-24 flex text-background group-hover:scale-105 transition-transform duration-200'>
-            <img src='/sago-logo.png' alt='Sago Design Logo' className='h-8 w-auto' />
+            <img src='/sago-logo-96.webp' alt='Sago Design Logo' width={264} height={96} className='h-8 w-auto' />
           </div>
         </button>
       </div>
