@@ -259,3 +259,10 @@ at 375 px (the type tester's controls), as before.
 **Asked:** Owner: "Push step 1".
 **Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
 **Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
+
+## 2026-12-29 · Builder (Claude Code) · The galaxy prototype becomes the home (local only)
+**Asked (owner):** Safari is "smooth now"; then "Make it the home", on localhost first.
+**Did:** Merged `origin/main` (PRs 11, 13, 14) into the branch, no conflicts. `/` now shows `src/features/galaxy/galaxy-page.tsx`. `/lab/galaxy` redirects to `/`. The previous home moved to `src/pages/old-home.tsx` at `/lab/old-home`. Pressing the logo while already home zooms back out to all projects, without the page curtain. The menu is flat on the home, as it was in the prototype; its tilt belonged to the old home's curved glass. `window.__galaxy` (for the measuring scripts) exists on localhost only. README updated.
+Checks: `scripts/check.sh` -> all passed. Chrome: 16 of 16 new checks (links, logo, going back, direct addresses, 404, reduced motion) and 40 of 41 earlier ones; the other tested the old home's boot with reduced motion, which the new home skips, and still holds at `/lab/old-home`. Safari's engine: 60 fps, p95 18 ms while moving. iPhone simulator: home loads and shows its projects.
+**Decisions:** The old home stays until the owner says to remove it. It is not linked, but would be public once this is live.
+**Open:** Not pushed, no PR. Not tried on a real phone. Visitors with reduced motion now get a plain list and no boot. Poss magazine needs a new export. Before going live: keep or remove `/lab/old-home`.

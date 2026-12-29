@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { transitionRef } from '@/components/transitionRef';
 import { GalaxyEngine, type View } from './engine';
 import GalaxyList from './galaxy-list';
@@ -12,6 +12,7 @@ const coarse = () => window.matchMedia('(pointer: coarse)').matches;
 /** The canvas and the few controls around it. React renders only when the view changes, never per frame. */
 export default function GalaxyStage({ onFail, lit }: { onFail: () => void; lit: boolean }) {
   const navigate = useNavigate();
+  const visit = useLocation().key;
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GalaxyEngine | null>(null);
   const [view, setView] = useState(START);
@@ -37,9 +38,9 @@ export default function GalaxyStage({ onFail, lit }: { onFail: () => void; lit: 
       return;
     }
     engineRef.current = engine;
-    // Lets the frame-time script move the camera; remove when this stops being a prototype.
+    // Lets the frame-time script move the camera, on localhost only.
     const w = window as unknown as { __galaxy?: GalaxyEngine };
-    w.__galaxy = engine;
+    if (window.location.hostname === 'localhost') w.__galaxy = engine;
     return () => {
       engineRef.current = null;
       delete w.__galaxy;
@@ -51,6 +52,14 @@ export default function GalaxyStage({ onFail, lit }: { onFail: () => void; lit: 
   useEffect(() => {
     if (lit) engineRef.current?.wake();
   }, [lit]);
+
+  // The logo, pressed while already home: back out to all projects.
+  const arrived = useRef(visit);
+  useEffect(() => {
+    if (visit === arrived.current) return;
+    arrived.current = visit;
+    engineRef.current?.out();
+  }, [visit]);
 
   const attachReadout = useCallback((el: HTMLElement | null) => engineRef.current?.setReadout(el), []);
 

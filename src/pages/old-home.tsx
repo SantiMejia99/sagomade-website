@@ -2,7 +2,8 @@ import BootScreen from '@/components/boot-screen';
 import { useBoot } from '@/components/use-boot';
 import InfinitePlaygroundGrid from '@/components/playground/infinite-playground-grid';
 
-export default function Home() {
+/** The home before December 2026, kept at /lab/old-home to compare with the new one. */
+export default function OldHome() {
   const { booting, open, done } = useBoot();
 
   return (

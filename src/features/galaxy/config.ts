@@ -1,4 +1,4 @@
-// Tunables for the home prototype. Look and feel are the owner's call; change them here.
+// Tunables for the home. Look and feel are the owner's call; change them here.
 
 export const GALAXY = {
   void: 0x0d0d0d, // equal to the background baked into every clip

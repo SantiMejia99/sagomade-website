@@ -34,8 +34,8 @@ function hasWebGL() {
   return webgl;
 }
 
-/** PROTOTYPE at /lab/galaxy: the home page as an infinite grid of projects floating in a void: zoom in on one and the rest drift away. Not linked from the site. */
-export default function GalaxyPage() {
+/** The home page: an infinite grid of projects floating in a void. Zoom in on one and the rest drift away. */
+export default function Home() {
   const reducedMotion = useSyncExternalStore(subscribeMotion, () => motionQuery().matches);
   const [failed, setFailed] = useState(() => !hasWebGL());
   const { booting, lit, open, done } = useBoot();
