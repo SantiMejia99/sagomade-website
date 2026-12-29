@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 // import { ArrowLeft } from 'lucide-react';
 // import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -127,6 +127,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   const [, setIsLoading] = useState(true);
   const [isCodeExpanded, setIsCodeExpanded] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const detailsRef = useRef<HTMLElement>(null);
   const { id } = params;
   const project = id ? typedProjectData[id] : undefined;
   const chapters = useMemo(() => (project ? buildProjectChapters(project) : []), [project]);
@@ -201,12 +202,15 @@ export default function ProjectPage({ params }: ProjectPageProps) {
     <div className='bg-background'>
       {/* Fixed to the viewport so the rail stays put while the case study scrolls.
           The card opens inward; the ticks themselves stay in the left gutter. */}
-      <aside className='fixed top-1/2 left-4 z-40 hidden -translate-y-1/2 lg:block xl:left-6'>
+      <aside className='fixed top-1/2 left-3 z-40 hidden -translate-y-1/2 lg:block'>
         <ChapterScrubber
           chapters={chapters}
           currentIndex={currentIndex}
           side='right'
-          rowHeight={18}
+          rowHeight={14}
+          restLength={10}
+          peakLength={22}
+          contentRef={detailsRef}
           label='Project sections'
           onSelect={scrollToChapter}
         />
@@ -256,7 +260,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         </section>
 
         {/* Project Details - 2 COLUMNS */}
-        <section className='mb-1 text-left'>
+        <section ref={detailsRef} className='mb-1 text-left'>
           <div className='grid md:grid-cols-2 gap-12'>
             {/* Left Column: Project Metadata */}
             <div className='space-y-8'>

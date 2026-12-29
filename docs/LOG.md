@@ -151,3 +151,10 @@ Keeping `docs/` out of the scan would be a one-line change in `src/index.css`, n
 `check.sh: all passed`. PR 11 was mergeable with a green Vercel check. Updated the brief's status and pushed this entry to the PR branch.
 **Open:** Merge waits for the owner's word. Phone width still not compared. Project 7's Problem and Process images, the shared text of
 projects 13 and 14, and `/contact` still wait on the owner.
+
+## 2026-12-29 · Claude Code (orchestrator, implementer agent) · MR 010: tighter project sidebar
+**Asked:** Tighten the project sidebar and preview it on localhost, then stop.
+**Did:** Brief `docs/mrs/010-project-sidebar.md`; the `implementer` agent built it on `main-site/project-sidebar`. Ticks are shorter (10 to 22 px, were 14 to 56), rows tighter (14 px, were 18) and the rail sits 12 px from the edge. On hover a one-line title shows; the full card returns only where it fits beside the text (`contentRef` in `chapter-scrubber.tsx` measures the room).
+**Checked:** `scripts/check.sh` -> all passed. In Chrome at 10 widths, 820 to 2560 px: ticks end at least 14 px before the text (they ran up to 32 px into it), the card covers no text. Click, arrow keys, Home and End work; tick names and page layout match `main` on project 7 at 1440 px.
+**Decisions:** Text margins are 48 px at 1024 and 1280 px, so the title label still covers part of one line while hovering (at most 133 px, was 312).
+**Open:** Owner to look on localhost; not pushed. The windows build (`main-site/pages-any-container`) edits the same two files, so whichever merges second takes `main` in first.

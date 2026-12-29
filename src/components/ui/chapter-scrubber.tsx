@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 export interface Chapter {
   /** Stable, unique identifier for the chapter. */
   id: string;
-  /** Bold heading shown at the top of the preview card. */
+  /** Bold heading shown at the top of the preview card, and alone in the compact label. */
   title: string;
   /** Supporting copy shown under the title (clamped to three lines). */
   description?: React.ReactNode;
@@ -28,6 +28,11 @@ export interface ChapterScrubberProps {
   radius?: number;
   /** Marks one chapter as the persistent "current" position (e.g. where an agent is now). */
   currentIndex?: number;
+  /**
+   * Content the full preview card must not cover. When the card doesn't fit between the rail
+   * and this element, a compact label with only the title shows instead. Default: always the full card.
+   */
+  contentRef?: React.RefObject<HTMLElement | null>;
   /** Fires when the active (hovered/focused) chapter changes. */
   onActiveChange?: (chapter: Chapter | null, index: number) => void;
   /** Fires when a chapter is chosen via click, Enter or Space. */
@@ -38,7 +43,9 @@ export interface ChapterScrubberProps {
 }
 
 const CARD_WIDTH = 260;
-const GAP = 20;
+const GAP = 12;
+// Clear space kept between the full card and the content beside it.
+const CONTENT_MARGIN = 16;
 // Tight, near-critically-damped spring: tracks the cursor with almost no lag
 // and never overshoots — the wave feels attached to the pointer.
 const POINTER_SPRING = { stiffness: 700, damping: 52, mass: 0.5 };
@@ -109,7 +116,8 @@ const Tick = React.memo(function Tick({
 
 /**
  * A vertical chapter rail. One tick per chapter; the ticks nearest the pointer
- * lengthen in a raised-cosine wave, and a preview card follows the crest.
+ * lengthen in a raised-cosine wave, and a preview card (or a compact title label,
+ * when `contentRef` leaves no room for the card) follows the crest.
  */
 export function ChapterScrubber({
   chapters,
@@ -119,6 +127,7 @@ export function ChapterScrubber({
   rowHeight = 10,
   radius = 4,
   currentIndex,
+  contentRef,
   onActiveChange,
   onSelect,
   label = 'Chapters',
@@ -146,6 +155,7 @@ export function ChapterScrubber({
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [engaged, setEngaged] = React.useState(false);
   const [flipped, setFlipped] = React.useState(false);
+  const [compact, setCompact] = React.useState(false);
   const [cardHeight, setCardHeight] = React.useState(0);
   const hoveringRef = React.useRef(false);
   const focusedRef = React.useRef<number | null>(null);
@@ -164,10 +174,11 @@ export function ChapterScrubber({
     onActiveChange?.(engaged ? chapters[activeIndex] : null, engaged ? activeIndex : -1);
   }, [engaged, activeIndex, chapters, onActiveChange]);
 
-  // Measure the card so its vertical travel can be clamped to the rail.
-  React.useEffect(() => {
+  // Measure the card so its vertical travel can be clamped to the rail. A layout
+  // effect, so a switch between compact and full never paints at the old height.
+  React.useLayoutEffect(() => {
     if (cardRef.current) setCardHeight(cardRef.current.offsetHeight);
-  }, [activeIndex]);
+  }, [activeIndex, compact]);
 
   // Flip toward the roomier side if the card would spill past the viewport.
   React.useEffect(() => {
@@ -197,11 +208,22 @@ export function ChapterScrubber({
   const cardScale = useTransform(strength, [0, 1], [0.97, 1]);
   const cardX = useTransform(strength, [0, 1], [resolvedSide === 'right' ? -6 : 6, 0]);
 
+  // Runs in the event that engages the rail, so the right version is there from the first frame.
+  const measureRoom = () => {
+    const rail = containerRef.current?.getBoundingClientRect();
+    const content = contentRef?.current?.getBoundingClientRect();
+    const room = rail && content ? Math.max(content.left - rail.right, rail.left - content.right) : Infinity;
+    setCompact(room < CARD_WIDTH + GAP + CONTENT_MARGIN);
+  };
+
   const engageAt = (pointerRow: number, activeAt: number) => {
     rawPointer.set(pointerRow);
     rawStrength.set(1);
     commitActive(clamp(activeAt, 0, last));
-    if (!engaged) setEngaged(true);
+    if (!engaged) {
+      measureRoom();
+      setEngaged(true);
+    }
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -266,6 +288,8 @@ export function ChapterScrubber({
         aria-orientation='vertical'
         aria-activedescendant={engaged ? optionId(activeIndex) : undefined}
         className='flex w-full flex-col'
+        // A clicked tick keeps focus, and so the rail engaged; measure again on every new hover.
+        onPointerEnter={measureRoom}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onKeyDown={handleKeyDown}
@@ -293,7 +317,9 @@ export function ChapterScrubber({
               onClick={() => onSelect?.(chapter, index)}
               style={{ height: rowHeight }}
               className={cn(
-                'flex w-full items-center rounded-sm outline-none',
+                'relative flex w-full items-center rounded-sm outline-none',
+                // Widens the pointer area by 12px on both sides without moving the tick.
+                'before:absolute before:inset-y-0 before:-inset-x-3',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4efe9]',
                 resolvedSide === 'left' ? 'justify-end' : 'justify-start'
               )}
@@ -324,18 +350,24 @@ export function ChapterScrubber({
             ...(resolvedSide === 'right' ? { left: peakLength + GAP } : { right: peakLength + GAP }),
           }}
           className={cn(
-            'pointer-events-none absolute z-10 w-[260px] rounded-2xl border border-white/10 bg-[#161616]/95 px-4 py-3.5 text-[#f4efe9] backdrop-blur-md',
+            'pointer-events-none absolute z-10 border border-white/10 bg-[#161616]/95 text-[#f4efe9] backdrop-blur-md',
+            compact ? 'rounded-lg px-2.5 py-1' : 'w-[260px] rounded-2xl px-4 py-3.5',
             'shadow-[0_2px_6px_-2px_rgba(0,0,0,0.45),0_16px_36px_-12px_rgba(0,0,0,0.65)]',
             resolvedSide === 'right' ? 'origin-left' : 'origin-right'
           )}
         >
-          {chapters[activeIndex].meta ? (
+          {!compact && chapters[activeIndex].meta ? (
             <div className='mb-1 text-xs font-medium tabular-nums text-[#f4efe9]/50'>{chapters[activeIndex].meta}</div>
           ) : null}
-          <div className='truncate text-sm font-semibold leading-snug tracking-[-0.01em]'>
+          <div
+            className={cn(
+              'font-semibold',
+              compact ? 'text-xs whitespace-nowrap' : 'truncate text-sm leading-snug tracking-[-0.01em]'
+            )}
+          >
             {chapters[activeIndex].title}
           </div>
-          {chapters[activeIndex].description ? (
+          {!compact && chapters[activeIndex].description ? (
             <p className='mt-1 line-clamp-3 text-sm leading-relaxed text-[#f4efe9]/65'>
               {chapters[activeIndex].description}
             </p>
