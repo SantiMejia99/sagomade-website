@@ -29,7 +29,7 @@ export const GALAXY = {
 
   move: {
     scroll: 1.1, // two-finger scroll and mouse wheel, px of travel per px scrolled (same as the current home)
-    follow: 24, // how tightly the grid follows a scroll (higher = tighter)
+    follow: 38, // how tightly the grid follows a scroll (higher = tighter, lower = smoother)
     pinch: 0.016, // zoom per trackpad pinch unit
     wheel: 0.22, // zoom per notch of a mouse wheel
     commit: 0.12, // how much of a zoom counts as meaning it; less springs back
@@ -70,8 +70,15 @@ export const GALAXY = {
     desktop: 14,
     phone: 5,
     uploadsPerFrame: 4,
-    largePx: 170,
-    smallIntervalMs: 62,
+    // Browsers where one copy takes longer than costlyMs (Safari) get fewer: how many per frame, and how often a clip
+    // in the middle or at the edge of the screen gets a new picture.
+    costlyMs: 0.2,
+    costly: {
+      still: { perFrame: 3, middleMs: 30, edgeMs: 80 },
+      moving: { perFrame: 2, middleMs: 45, edgeMs: 130 },
+      stallMs: 5, // a copy this slow
+      restMs: 60, // is followed by a pause this long
+    },
     // By project id: clips with a lighter background baked in, and how much lighter (0 to 1). Paradigm Shift has a grey oval.
     key: { 10: 0.09 } as Record<number, number>,
   },

@@ -97,9 +97,8 @@ export class GalaxyEngine {
   private time = 0;
   private playedAt = 0;
   private readonly wanted = new Set<number>();
-  /** Per project, this frame: distance of its nearest copy from the centre of the screen, and its largest size. */
+  /** Per project, this frame: distance of its nearest copy from the centre of the screen. */
   private readonly nearest = new Float32Array(galaxyProjects.length);
-  private readonly largest = new Float32Array(galaxyProjects.length);
 
   private view: View = { level: 0, active: null, activeKey: '', touch: false };
   /** The project carrying the readout, the one pointed at, and how far each has come forward. */
@@ -292,7 +291,7 @@ export class GalaxyEngine {
     const elapsed = now - this.last;
     this.last = now;
     // After a stall, carry on from where things were instead of jumping.
-    const dt = Math.min(Math.max(elapsed, 0), 50) / 1000;
+    const dt = Math.min(Math.max(this.even(elapsed), 0), 50) / 1000;
     this.time += dt;
     this.adapt(elapsed);
 
@@ -304,12 +303,22 @@ export class GalaxyEngine {
     this.placeCells();
     this.updateHover(now);
     this.updatePlaying(now);
-    this.clips.upload(now, i => this.largest[i]);
+    const corner = Math.hypot(rig.width, rig.height) / 2;
+    this.clips.upload(now, rig.speed > 0.15, this.renderer, i => this.nearest[i] / corner);
     this.placeReadout();
     this.renderer.render(this.scene, this.camera);
 
     if (rig.level !== this.view.level) this.setView({ level: rig.level });
   };
+
+  private period = 1000 / 60;
+
+  /** Frames are shown at a steady beat, but Safari rounds their times to 1 ms. Move by the beat, not the rounding. */
+  private even(elapsed: number) {
+    if (elapsed > 4 && elapsed < 24) this.period += (elapsed - this.period) * 0.05;
+    const beats = Math.max(1, Math.round(elapsed / this.period));
+    return Math.abs(elapsed - beats * this.period) < 3 ? beats * this.period : elapsed;
+  }
 
   /** If the machine cannot keep up, draw fewer pixels rather than fewer frames. */
   private adapt(elapsed: number) {
@@ -404,7 +413,6 @@ export class GalaxyEngine {
     const { near, grow, spread, scatter, fade } = GALAXY.space;
     for (const b of cards) b.count = 0;
     this.nearest.fill(Infinity);
-    this.largest.fill(0);
     const { focus, width, height, distance, zoom } = rig;
     const loose = smooth((zoom - 0.1) / 0.85);
     const fx = focus.x;
@@ -443,7 +451,6 @@ export class GalaxyEngine {
     items.forEach((it, order) => {
       const { index: i } = it;
       this.nearest[i] = Math.min(this.nearest[i], Math.hypot(it.sx - width / 2, it.sy - height / 2));
-      this.largest[i] = Math.max(this.largest[i], it.scale);
       const open = this.opened.get(keyOf(it)) ?? 0;
       const away = 1 / (1 + it.push / fade);
       const dim = this.others * away;
@@ -702,6 +709,7 @@ export class GalaxyEngine {
   stats() {
     return {
       uploads: this.clips.uploads,
+      cost: this.clips.cost,
       pixelRatio: this.pixelRatio,
       zoom: this.rig.zoom,
       cards: this.cards.reduce((n, b) => n + b.count, 0),

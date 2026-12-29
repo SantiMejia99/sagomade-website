@@ -24,6 +24,7 @@ type Internal = Clip & {
   attached: boolean;
   fresh: boolean; // a decoded frame is waiting to be uploaded
   uploadedAt: number;
+  overdue: number;
   frameHandle: number;
 };
 
@@ -31,7 +32,10 @@ type Internal = Clip & {
 export class ClipPool {
   readonly clips: Clip[];
   private readonly items: Internal[];
-  private readonly order: number[];
+  private readonly due: Internal[] = [];
+  /** Average time one copy takes in this browser, ms. */
+  cost = 0;
+  private restUntil = 0;
   private disposed = false;
   uploads = 0;
 
@@ -63,6 +67,7 @@ export class ClipPool {
         attached: false,
         fresh: false,
         uploadedAt: 0,
+        overdue: 0,
         frameHandle: 0,
       };
       poster.onload = () => {
@@ -76,7 +81,6 @@ export class ClipPool {
     });
     this.clips = this.items;
     this.ids = projectIds;
-    this.order = projectIds.map((_, i) => i);
   }
 
   private readonly ids: number[];
@@ -118,25 +122,51 @@ export class ClipPool {
     });
   }
 
-  /** Mark the clips whose picture should be refreshed this frame: the most overdue first, within a fixed budget. */
-  upload(now: number, sizeOf: (index: number) => number) {
-    const { uploadsPerFrame, largePx, smallIntervalMs } = GALAXY.clips;
-    this.order.sort((a, b) => this.items[a].uploadedAt - this.items[b].uploadedAt);
-    let left: number = uploadsPerFrame;
-    for (const i of this.order) {
-      if (!left) return;
-      const item = this.items[i];
-      if (!item.playing || item.video.readyState < 2) continue;
+  /**
+   * Give clips their next picture, the most overdue first. Copying one to the GPU is nearly free in Chrome but takes
+   * Safari about a millisecond of waiting, now and then many, so the pool times itself: where copies are expensive it
+   * does fewer, most of them near the middle of the screen, and fewest while the grid is moving.
+   * centrality: 0 in the middle of the screen, 1 at its corners, more when off screen.
+   */
+  upload(now: number, moving: boolean, renderer: THREE.WebGLRenderer, centrality: (index: number) => number) {
+    const { uploadsPerFrame, costlyMs, costly } = GALAXY.clips;
+    const slow = this.cost > costlyMs;
+    const pace = moving ? costly.moving : costly.still;
+    const max = slow ? pace.perFrame : uploadsPerFrame;
+    // After one that stalled, leave the next few frames to the movement.
+    if (slow && now < this.restUntil) return;
+
+    const due = this.due;
+    due.length = 0;
+    this.items.forEach((item, i) => {
+      if (!item.playing || item.video.readyState < 2) return;
       const age = now - item.uploadedAt;
       if (!('requestVideoFrameCallback' in item.video) && age > 33) item.fresh = true;
-      if (!item.fresh || (sizeOf(i) < largePx && age < smallIntervalMs)) continue;
-      if (item.texture.image !== item.video) item.texture.image = item.video;
-      item.texture.needsUpdate = true;
+      const far = centrality(i);
+      if (!item.fresh || far > 1.3) return;
+      const every = slow ? pace.middleMs + (pace.edgeMs - pace.middleMs) * Math.min(1, far) : 0;
+      if (age < every) return;
+      item.overdue = age / (every || 33);
+      due.push(item);
+    });
+    due.sort((a, b) => b.overdue - a.overdue);
+
+    for (const item of due.slice(0, max)) {
+      const { texture, video } = item;
+      if (texture.image !== video) texture.image = video;
+      texture.needsUpdate = true;
+      const start = performance.now();
+      renderer.initTexture(texture);
+      const took = performance.now() - start;
+      this.cost += (Math.min(took, 4) - this.cost) * 0.05;
       item.fresh = false;
       item.ready = true;
       item.uploadedAt = now;
       this.uploads++;
-      left--;
+      if (took > costly.stallMs) {
+        this.restUntil = now + costly.restMs;
+        return;
+      }
     }
   }
 

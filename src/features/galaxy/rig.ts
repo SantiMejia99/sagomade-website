@@ -369,8 +369,12 @@ export class Rig {
     } else if (this.mode === 'fly') {
       [focus.x, focusV.x] = spring(focus.x, focusV.x, focusTarget.x, M.rate, dt);
       [focus.y, focusV.y] = spring(focus.y, focusV.y, focusTarget.y, M.rate, dt);
+    } else if (this.mode === 'follow') {
+      // A spring, not a plain ease: it carries its speed, so scroll events arriving unevenly do not show as judder.
+      [focus.x, focusV.x] = spring(focus.x, focusV.x, focusTarget.x, M.follow, dt);
+      [focus.y, focusV.y] = spring(focus.y, focusV.y, focusTarget.y, M.follow, dt);
     } else {
-      const rate = this.mode === 'follow' ? M.follow : 1 / M.glide;
+      const rate = 1 / M.glide;
       const k = 1 - Math.exp(-dt * rate);
       focus.x += (focusTarget.x - focus.x) * k;
       focus.y += (focusTarget.y - focus.y) * k;

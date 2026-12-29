@@ -184,3 +184,14 @@ Checks: `scripts/check.sh` -> all passed. Chrome: 41 behaviour checks; 40 passed
 Speed, visible Chrome window, 2 runs each, median / average of the worst 5%: home 33.3 / 42.4 ms, prototype grid 8.3 / 9.3, project 8.3 / 9.3.
 **Decisions:** Words, timing and layout of the boot text are a first proposal; all in `BOOT` at the top of `boot-screen.tsx`.
 **Open:** Owner has not judged it. Not tried on a real phone, trackpad or mouse, or in Firefox. Poss magazine needs a new export.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype: smoother in Safari (local only)
+**Asked (owner):** still somewhat choppy in Safari. Likes the new look and feel, and the boot.
+**Did:** Measured in a WebKit window (Safari's engine, 1440x900@2x) while the grid moves. Three causes found:
+1. Copying clip pictures to the GPU: about 230 a second, near 1 ms each and sometimes far more when the machine is busy. With copies off, movement was perfectly smooth. `clips.ts` now times its own copies: where they are expensive it does about half as many while moving, middle of the screen first, and pauses after a stall. Chrome (0.1 ms a copy) keeps every update.
+2. Scrolling followed the fingers unevenly: speed changed 19% from frame to frame in a steady scroll, now 6%. `rig.ts` follows with a spring that carries its speed; `engine.ts` evens out Safari's rounded frame times.
+3. The agent had left the prototype running in the iPhone simulator and the app's browser, which competed for the video decoder. Closed.
+Final build, WebKit, idle machine: 60 fps, median 17 ms, slowest frame 19 ms, still and moving. The old build also held 60 fps then; on a busy machine it had 6 to 29% late frames, against 0 to 2% for the first, stricter version of this change. The final settings were not measured on a busy machine.
+Chrome: 120 fps, median 8.3 ms, before the last fix below. `scripts/check.sh` -> all passed; 41 Chrome checks passed.
+**Decisions:** Combining all clips into one picture was tried and is much slower in WebKit (24 to 31 ms a frame). Refreshing a clip's mipmaps less often makes it vanish in WebKit (two of three frames); do not try that again.
+**Open:** Not measured in Safari itself: its test tab stayed covered. WebKit drew at 60 fps on this 120 Hz screen, so Chrome will still look smoother. Real trackpad, phone and Firefox not tried. Poss magazine needs a new export.
