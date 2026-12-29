@@ -111,7 +111,14 @@ function toTransform(offset: Offset) {
   return `translate3d(${offset.x}px, ${offset.y}px, 0)`;
 }
 
-export default function InfinitePlaygroundGrid() {
+type GridProps = {
+  /** Opens a project. Without it, the grid navigates to the project's page through the page transition. */
+  onOpen?: (projectId: number) => void;
+  /** Stops the videos and all movement, for when something covers the grid. The cards stay where they are. */
+  paused?: boolean;
+};
+
+export default function InfinitePlaygroundGrid({ onOpen, paused = false }: GridProps) {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -138,7 +145,9 @@ export default function InfinitePlaygroundGrid() {
   const rafIdRef = useRef<number | null>(null);
   const animatingRef = useRef(false);
   const windowSizeRef = useRef({ width: window.innerWidth, height: window.innerHeight });
-  const isVisibleRef = useRef(!document.hidden);
+  // Whether the grid may move and react: the tab is visible and nothing has paused it.
+  const isLiveRef = useRef(!document.hidden && !paused);
+  const pausedRef = useRef(paused);
   const isDraggingRef = useRef(false);
   const hasMoved = useRef(false);
 
@@ -226,34 +235,37 @@ export default function InfinitePlaygroundGrid() {
     applyTransform();
   }, [applyTransform]);
 
+  // Drop whatever is in progress: hover, drag and glide. The grid lands where the glide was heading.
+  const halt = useCallback(() => {
+    resetCardState();
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+      animatingRef.current = false;
+    }
+    setDragging(false);
+    setMotionFlag('data-dragging', false);
+    setMotionFlag('data-moving', false);
+    dragStart.current = null;
+    document.body.style.userSelect = '';
+    offsetRef.current = targetOffsetRef.current;
+    applyTransform();
+    syncCellWindow();
+  }, [applyTransform, syncCellWindow, setDragging, setMotionFlag]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    isLiveRef.current = !document.hidden && !paused;
+    if (paused) halt();
+  }, [paused, halt]);
+
   // Comprehensive page visibility handling - stops everything when tab is hidden
   useEffect(() => {
     const handleVisibilityChange = () => {
       const visible = !document.hidden;
-      isVisibleRef.current = visible;
+      isLiveRef.current = visible && !pausedRef.current;
       setIsPageVisible(visible);
-
-      if (!visible) {
-        resetCardState();
-        // Cancel animation frame
-        if (rafIdRef.current !== null) {
-          cancelAnimationFrame(rafIdRef.current);
-          rafIdRef.current = null;
-          animatingRef.current = false;
-        }
-
-        // Reset dragging state
-        setDragging(false);
-        setMotionFlag('data-dragging', false);
-        setMotionFlag('data-moving', false);
-        dragStart.current = null;
-        document.body.style.userSelect = '';
-
-        // Snap to target position immediately (no animation)
-        offsetRef.current = targetOffsetRef.current;
-        applyTransform();
-        syncCellWindow();
-      }
+      if (!visible) halt();
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -261,7 +273,7 @@ export default function InfinitePlaygroundGrid() {
     // Also listen for focus/blur as backup
     const handleBlur = () => {
       if (!document.hidden) return; // Only if also hidden
-      isVisibleRef.current = false;
+      isLiveRef.current = false;
       setIsPageVisible(false);
 
       if (rafIdRef.current !== null) {
@@ -273,7 +285,7 @@ export default function InfinitePlaygroundGrid() {
 
     const handleFocus = () => {
       if (document.hidden) return; // Only if not hidden
-      isVisibleRef.current = true;
+      isLiveRef.current = !pausedRef.current;
       setIsPageVisible(true);
     };
 
@@ -285,7 +297,7 @@ export default function InfinitePlaygroundGrid() {
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('focus', handleFocus);
     };
-  }, [applyTransform, syncCellWindow, setDragging, setMotionFlag]);
+  }, [halt]);
 
   // Debounced resize - only when visible
   useEffect(() => {
@@ -310,8 +322,8 @@ export default function InfinitePlaygroundGrid() {
   }, [isPageVisible, syncCellWindow, applyCrt]);
 
   const ensureAnimLoop = useCallback(() => {
-    // Don't start animation if page is not visible
-    if (animatingRef.current || !isVisibleRef.current) return;
+    // Don't start animation if the page is not visible or the grid is paused
+    if (animatingRef.current || !isLiveRef.current) return;
     animatingRef.current = true;
 
     // Move the grid and, only when a row or column crosses an edge, mount the new cells in the same frame.
@@ -322,8 +334,8 @@ export default function InfinitePlaygroundGrid() {
     };
 
     const step = () => {
-      // Stop immediately if page becomes hidden
-      if (!isVisibleRef.current) {
+      // Stop immediately if the page becomes hidden or the grid is paused
+      if (!isLiveRef.current) {
         animatingRef.current = false;
         rafIdRef.current = null;
         setMotionFlag('data-moving', false);
@@ -360,7 +372,7 @@ export default function InfinitePlaygroundGrid() {
   // Pointer events - disabled when page not visible
   useEffect(() => {
     const handlePointerDown = (e: PointerEvent) => {
-      if (!isVisibleRef.current || e.button !== 0) return;
+      if (!isLiveRef.current || e.button !== 0) return;
       setDragging(true);
       hasMoved.current = false;
       dragStart.current = { x: e.clientX, y: e.clientY };
@@ -371,7 +383,7 @@ export default function InfinitePlaygroundGrid() {
 
     const handlePointerMove = (e: PointerEvent) => {
       lastPointer.current = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
-      if (!isVisibleRef.current || !dragStart.current) return;
+      if (!isLiveRef.current || !dragStart.current) return;
       e.preventDefault();
 
       const dx = e.clientX - dragStart.current.x;
@@ -412,12 +424,14 @@ export default function InfinitePlaygroundGrid() {
       }, 50);
     };
 
-    window.addEventListener('pointerdown', handlePointerDown);
+    // A drag starts on the grid itself, but may leave it.
+    const grid = containerRef.current;
+    grid?.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
 
     return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
+      grid?.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
       document.body.style.userSelect = '';
@@ -427,7 +441,7 @@ export default function InfinitePlaygroundGrid() {
   // Wheel - disabled when page not visible
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (!isVisibleRef.current) return;
+      if (!isLiveRef.current) return;
       e.preventDefault();
 
       setMotionFlag('data-moving', true);
@@ -455,7 +469,7 @@ export default function InfinitePlaygroundGrid() {
     let isTouching = false;
 
     const handleTouchStart = (e: TouchEvent) => {
-      if (!isVisibleRef.current || e.touches.length !== 1) return;
+      if (!isLiveRef.current || e.touches.length !== 1) return;
       isTouching = true;
       touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       touchStartOffset = { ...offsetRef.current };
@@ -463,7 +477,7 @@ export default function InfinitePlaygroundGrid() {
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (!isVisibleRef.current || !isTouching || e.touches.length !== 1) return;
+      if (!isLiveRef.current || !isTouching || e.touches.length !== 1) return;
       e.preventDefault();
 
       const touch = e.touches[0];
@@ -534,9 +548,10 @@ export default function InfinitePlaygroundGrid() {
   // One stable navigate callback shared by every card, so React.memo on ProjectCard holds.
   const handleNavigate = useCallback(
     (projectId: number) => {
-      transitionRef.current?.navigate(() => navigate(`/projects/${projectId}`), colorMap[projectId] ?? '#0d0d0d');
+      if (onOpen) onOpen(projectId);
+      else transitionRef.current?.navigate(() => navigate(`/projects/${projectId}`), colorMap[projectId] ?? '#0d0d0d');
     },
-    [navigate]
+    [navigate, onOpen]
   );
 
   // Memoized cards - rebuilt only when the visible cell window changes
@@ -566,7 +581,7 @@ export default function InfinitePlaygroundGrid() {
             baseX={gridCol * CELL}
             baseY={gridRow * CELL}
             media={getProjectMedia(project.id)}
-            isPageVisible={isPageVisible}
+            isPlaying={!paused}
             hasMoved={hasMoved}
             onNavigate={handleNavigate}
           />
@@ -575,7 +590,7 @@ export default function InfinitePlaygroundGrid() {
     }
 
     return cardElements;
-  }, [cellWindow, isPageVisible, handleNavigate]);
+  }, [cellWindow, isPageVisible, paused, handleNavigate]);
 
   // New cards mounted (or the window shifted): re-cache their CRT wrappers and curve them before paint.
   useLayoutEffect(() => {
@@ -591,6 +606,7 @@ export default function InfinitePlaygroundGrid() {
   return (
     <div
       ref={containerRef}
+      data-paused={paused || undefined}
       className='pg-grid fixed inset-0 w-screen h-screen overflow-hidden select-none z-0'
       style={{
         // Explicit, so the void matches the videos' baked background exactly.
@@ -607,8 +623,8 @@ export default function InfinitePlaygroundGrid() {
         ref={innerRef}
         style={{
           // transform is written directly by the animation loop, not through React.
-          // Only use willChange when page is visible
-          willChange: isPageVisible ? 'transform' : 'auto',
+          // Only use willChange while the grid can move
+          willChange: isPageVisible && !paused ? 'transform' : 'auto',
         }}
       >
         {cards}

@@ -1,25 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import PageFrame from '@/components/PageFrame';
 import { CalendarHeatmap } from '@/components/calendar-heatmap';
 import activitiesData from '@/data/designActivities.json';
+import { usePageWidthStep } from '@/lib/page-scroller';
 
-function useMonths() {
-  const [months, setMonths] = useState(1);
-  useEffect(() => {
-    const update = () => {
-      const w = window.innerWidth;
-      if (w >= 1280) setMonths(4);
-      else if (w >= 900) setMonths(3);
-      else if (w >= 560) setMonths(2);
-      else setMonths(1);
-    };
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
-  return months;
-}
+/** Page widths from which the calendar shows 2, 3 and 4 months. */
+const MONTH_STEPS = [560, 900, 1280];
 
 type Activity = { date: string; weight: number; entry: string };
 
@@ -33,7 +21,7 @@ const weightedDates = activities.map(a => ({
 }));
 
 export default function About() {
-  const numberOfMonths = useMonths();
+  const numberOfMonths = 1 + usePageWidthStep(MONTH_STEPS);
   const [activeEntry, setActiveEntry] = useState<Activity>(latestActivity);
 
   const socialLinks = [
@@ -71,17 +59,17 @@ export default function About() {
   });
 
   return (
-    <div className='bg-background'>
-      <main className='container mx-auto pt-20 md:pt-30 pb-5'>
+    <PageFrame>
+      <main className='page-column pt-20 @min-[48rem]:pt-30 pb-5'>
         {/* Hero Section */}
         <section className='mb-20'>
           <div className='flex flex-row items-start'>
-            <div className='md:flex md:items-end mt-6 md:mt-0'>
+            <div className='@min-[48rem]:flex @min-[48rem]:items-end mt-6 @min-[48rem]:mt-0'>
               <div className='items-start'>
-                <h3 className='text-sm uppercase tracking-wider text-muted-foreground/60 mb-4 md:mb-6 font-normal'>
+                <h3 className='text-sm uppercase tracking-wider text-muted-foreground/60 mb-4 @min-[48rem]:mb-6 font-normal'>
                   Find me online
                 </h3>
-                <div className='space-x-6 md:flex-col md:space-y-2'>
+                <div className='space-x-6 @min-[48rem]:flex-col @min-[48rem]:space-y-2'>
                   {socialLinks.map(link => (
                     <a
                       key={link.label}
@@ -105,7 +93,7 @@ export default function About() {
         </section>
 
         {/* Calendar Heatmap Section */}
-        <section className='mt-5 border border-gray-400/30 px-4 py-4 sm:px-4 sm:py-4 md:px-8 md:py-8 rounded-4xl'>
+        <section className='mt-5 border border-gray-400/30 px-4 py-4 @min-[40rem]:px-4 @min-[40rem]:py-4 @min-[48rem]:px-8 @min-[48rem]:py-8 rounded-4xl'>
           <h3 className='text-base text-muted-foreground/60 mb-2 font-bold'>Design Uptime</h3>
 
           {/* Journal display */}
@@ -125,6 +113,6 @@ export default function About() {
           />
         </section>
       </main>
-    </div>
+    </PageFrame>
   );
 }
