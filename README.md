@@ -93,9 +93,12 @@ The `@/` import alias points to `src/` (configured in `vite.config.ts` and `tsco
 - **Add or edit a case study**: add an entry to `src/data/projectData.json` keyed by its id (image fields are indexes
   into `images`). To show it on the home grid, add it to `src/app/dashboard/data.json` and its loop to
   `public/videos/grid/`.
+- **Add or replace a project image**: run `python3 scripts/image_variants.py` (needs `cwebp`) and commit the 800 px and
+  1600 px copies and `src/data/imageManifest.json` it writes, so phones load the small copy.
 - **Log a design session**: append `{ "date": "YYYY-MM-DD", "weight": <hours>, "entry": "..." }` to
   `src/data/designActivities.json`. The most recent entry is shown by default on the About page.
 
 ## Deployment
 
-Deployed on Vercel from `main`. `vercel.json` rewrites every path to `index.html` so client-side routes work on refresh.
+Deployed on Vercel from `main`. `vercel.json` rewrites every path except `/assets/` to `index.html` so client-side
+routes work on refresh, and sets how long browsers cache static files.
