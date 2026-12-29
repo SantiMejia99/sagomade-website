@@ -131,3 +131,9 @@ The 4 unused images are named by `tools/grid-animations/prep/prepare_assets.py`,
 **Open:** Owner to look, then say push (branch name `main-site/content-cleanup`, after or with PR 10). Seen, not changed: `bg-background`,
 `text-muted-foreground` and `bg-muted` produce no CSS because no Tailwind theme maps them, so the intended grey text renders white (old and
 new builds alike); a design call. Project 7's Problem and Process images, the shared text of projects 13 and 14, and `/contact` still wait on the owner.
+
+## 2026-12-28 · orchestrator (Claude Code) · MR 009: main merged in
+**Asked:** The coordinating session reported PR 10 squash-merged (`6000ee3`) and asked to bring `main` into the MR 009 branch.
+**Did:** `git fetch`, then `git merge origin/main` conflicted in `image.tsx` and `imageManifest.json`: the squash hides that the branch already
+holds those changes. Aborted, confirmed `origin/main` and `22e40ff` have the same tree, merged with `-s ours`.
+**Open:** As in the entry above, except the PR now targets `main`. Nothing pushed.
