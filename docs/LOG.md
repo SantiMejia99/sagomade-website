@@ -194,3 +194,14 @@ sidebar changes back on it. The rail now sits at one distance from the edge, so 
 of `main`: same tick gap (14 px), label cover (133 px at 1280, 53 at 1440, 5 at 1536, 0 from 1728) and card sizes as the approved version; page
 layout and tick names on project 7 identical to `main`; click, arrow keys, Enter, Home and End work.
 **Open:** Not checked in Safari or Firefox, nor inside a container smaller than the screen. PR 15 (new home) is open and separate.
+
+## 2026-12-29 · Claude Code (orchestrator, implementer agent) · MR 021: search and sharing
+**Asked:** Owner: "go ahead with this plan"; this is its SEO and sharing step.
+**Did:** Brief `docs/mrs/021-seo-sharing.md`, built on `main-site/seo-sharing`. `src/lib/page-meta.ts` holds the facts of all 17 addresses; the build
+(`scripts/page_files.ts`) writes an HTML file for each with title, description, canonical and share tags, plus `404.html`, `robots.txt` and
+`sitemap.xml`. `scripts/share_images.py` made 15 share pictures (28 to 198 KB). `vercel.json` lost its catch-all rewrite.
+**Checked:** On a local server that follows `vercel.json`: 17 addresses answer 200 with unique titles; unknown pages, unknown projects and missing media
+answer 404; `/about/` goes to `/about`. All pages open directly and by clicking without console errors. Against a build of `main` at 1440 px, 0 elements moved.
+**Decisions:** Project text is the owner's own, unedited. Titles of projects carry no site name. The `/lab/galaxy` redirect is temporary (307).
+**Open:** Not pushed. The owner approves the wording listed in the brief. Real 404s need the Vercel preview. A new page now needs an entry in
+`page-meta.ts`, or its address answers 404.

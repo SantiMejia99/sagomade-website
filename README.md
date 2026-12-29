@@ -67,6 +67,7 @@ public/
   videos/grid/           Home-grid loops (mp4, webm) and posters
   intro/                 Placeholder images for the retro intro scene
   projects/<slug>/       Case-study images, referenced from projectData.json
+  share/                 1200 x 630 pictures for link previews
 src/
   main.tsx               Entry point
   App.tsx                Router, lazy routes, Vercel Analytics / Speed Insights
@@ -80,7 +81,7 @@ src/
   features/retro/        Retro intro scene (three.js) and CRT styles; not imported by any page yet
   data/                  projectData.json, designActivities.json
   app/dashboard/data.json   Home-grid project list (read by components/playground/grid-data.ts)
-  lib/                   utils (cn)
+  lib/                   utils (cn), page titles and descriptions, page scroller
 tools/grid-animations/   Render scripts and sources for the animated grid stills (not part of the site build)
 docs/                    Workflow: LOG.md, handoff, MR briefs, plans, ADRs (see AGENTS.md)
 ```
@@ -94,10 +95,15 @@ The `@/` import alias points to `src/` (configured in `vite.config.ts` and `tsco
   `public/videos/grid/`.
 - **Add or replace a project image**: run `python3 scripts/image_variants.py` (needs `cwebp`) and commit the 800 px and
   1600 px copies and `src/data/imageManifest.json` it writes, so phones load the small copy.
+- **After adding a case study or changing its hero image**: run `python3 scripts/share_images.py` (macOS, needs `cwebp`)
+  and commit `public/share/`, the pictures link previews show. The build stops if a project has none.
+- **Page titles and descriptions**: `src/lib/page-meta.ts`. Projects take theirs from `title` and `overview`. A new page
+  needs an entry there, or its address answers 404 on Vercel.
 - **Log a design session**: append `{ "date": "YYYY-MM-DD", "weight": <hours>, "entry": "..." }` to
   `src/data/designActivities.json`. The most recent entry is shown by default on the About page.
 
 ## Deployment
 
-Deployed on Vercel from `main`. `vercel.json` rewrites every path except `/assets/` to `index.html` so client-side
-routes work on refresh, and sets how long browsers cache static files.
+Deployed on Vercel from `main`. The build writes an HTML file for every page, plus `404.html`, `robots.txt` and
+`sitemap.xml` (`scripts/page_files.ts`); Vercel serves those files, and any other address gets `404.html` with
+status 404. `vercel.json` drops trailing slashes and sets how long browsers cache static files.
