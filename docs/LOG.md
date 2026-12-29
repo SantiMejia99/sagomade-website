@@ -103,3 +103,13 @@ MR 007: worktree `~/Developer/sagomade-wt/007`, branch `main-site/readme-agent-f
 Process audit: 5 fixes applied in sago-kit (`a218a64`): union-merge note, merge-authority rule, evidence-based criteria, cleanup baseline, Trash handling.
 **Decisions:** Root media scripts were not in the approved set, so they were left alone. No cleanup PR: no repo file changed.
 **Open:** See `docs/handoff/next.md`.
+
+## 2026-12-28 · orchestrator (Claude Code) · Site audit, MR 008 performance, redesign proposal
+**Asked:** Audit the site for stale or duplicate content and speed (Lighthouse), recommend a plan. Owner approved the plan and asked for a larger redesign (windows and dock, sidebar, story pages, graphics as components, galaxy home).
+**Did:** Baseline on the live site: home mobile 90, project 1 mobile 86, project 1 desktop 86 (layout shift 0.252), About mobile 87, home desktop 100, SEO 83 everywhere.
+Brief 008 built by the implementer agent in worktree `~/Developer/sagomade-wt/008`: 243 smaller image copies (20 MB) plus manifest and script, `srcset` and sizes on project images, eager hero, 1.6 KB logo (was 69 KB), cache headers, `/assets/` left out of the SPA rewrite.
+Old and new build on one local server: project mobile 83 to 90, project desktop 84 to 99 (layout shift 0), home mobile 89 to 94. Screenshots match. `scripts/check.sh` passed.
+Wrote `docs/plans/experience-redesign.md` (proposal, not approved).
+**Decisions:** Image copies are committed instead of made at build time, so the build needs no extra tool. The duplicate Adobe Fonts import is fixed on another branch (`main-site/dedupe-adobe-fonts`), not here. How Adobe Fonts loads is unchanged: owner decision (render-blocking, up to about 1.5 s on mobile).
+**Open:** Audit findings for MR 009: the Impact pop-ups show the Research text (`projects-page.tsx`); project 7 shows the wine project's Problem and Process images (owner to supply); projects 13 and 14 share one Research pop-up text; the 404 page image is broken; `/placeholder.svg` is missing; nothing links to `/contact`; "Campaig" typo in project 7's category; dead scripts, images, CSS and data fields; 10 dev-only `npm audit` findings.
+SEO MR: per-page titles and descriptions, link previews, `robots.txt`, sitemap, real 404 status.

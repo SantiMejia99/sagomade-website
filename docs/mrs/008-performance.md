@@ -1,6 +1,6 @@
 # MR 008: Faster pages with the same look
 
-**Status:** in build · **Branch:** `main-site/performance` · **PR title:** Serve right-sized images, fix the project-page layout shift, cache static files
+**Status:** PR open · **Branch:** `main-site/performance` · **PR title:** Serve right-sized images, fix the project-page layout shift, cache static files
 **Written by:** orchestrator · **Built by:** implementer agent
 
 ## Goal
@@ -33,12 +33,12 @@ project 1 desktop 86 with layout shift 0.252 (poor), home desktop 100.
 - Any visible change.
 
 ## Acceptance criteria (each one checkable)
-- [ ] Project pages at 1350 and 412 px wide look the same as before (screenshot comparison by the orchestrator).
-- [ ] Project page layout shift is under 0.1 on desktop.
-- [ ] A 412 px wide phone loads the 800 or 1600 variant, not the original, for images that have one.
-- [ ] Nav logo renders at the same size as before.
-- [ ] Running the script twice changes nothing the second time.
-- [ ] Every manifest path and variant exists on disk.
+- [x] Project pages at 1350 and 412 px wide look the same as before (screenshot comparison by the orchestrator).
+- [x] Project page layout shift is under 0.1 on desktop.
+- [x] A 412 px wide phone loads the 800 or 1600 variant, not the original, for images that have one.
+- [x] Nav logo renders at the same size as before.
+- [x] Running the script twice changes nothing the second time.
+- [x] Every manifest path and variant exists on disk.
 
 ## Commands to run (paste final lines into the PR)
 ```bash
@@ -53,4 +53,8 @@ scripts/check.sh
 - Nothing real in code, tests, commits, the PR or this file.
 
 ## Review notes (filled by /end)
-- (empty)
+- Diff read in full. Same local server, old build then new build, Lighthouse 13.9, one run each: project 1 mobile 83 to 90 (LCP 4.3 to 3.3 s,
+  898 to 425 KB), project 1 desktop 84 to 99 (layout shift 0.252 to 0, 3,124 to 618 KB), home mobile 89 to 94 (LCP 3.5 to 2.8 s).
+- Screenshots of projects 1, 2, 5, 8, 11, 13 at 1350 and 412 px: 120 image boxes compared, none moved by more than 1 px; page heights differ by 0 to 2 px (rounding).
+  At 412 px, 54 of 60 images used the 800 copy (the other 6 are the logo).
+- Headers and the `/assets/` 404 can only be confirmed on Vercel: check on the preview.
