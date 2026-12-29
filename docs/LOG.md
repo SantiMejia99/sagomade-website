@@ -271,3 +271,10 @@ Checks: `scripts/check.sh` -> all passed. Chrome: 16 of 16 new checks (links, lo
 **Asked (owner):** "Open the PR", after being told it would not be merged and that the code becomes public.
 **Did:** Pushed the branch as `main-site/galaxy-home` and opened PR 15 against `main`. Its Vercel checks passed. Not merged.
 **Open:** Owner tries the preview on a real phone, decides whether `/lab/old-home` stays, and exports Poss magazine again. Merge only when the owner says so.
+
+## 2026-12-29 · Builder (Claude Code) · New home: the old home's address removed
+**Asked (owner):** The preview "runs well" on their phone. They had been told that `/lab/old-home` would then come out of PR 15, before asking about merging.
+**Did:** Removed `src/pages/old-home.tsx`, its route, the menu tilt only it used, and `VOID.crt.navStrength`. `/lab/old-home` is now a 404. README updated.
+`scripts/check.sh` -> `privacy check: clean (528 files, all)`, `check.sh: all passed`. Headless Chrome on the built site: 16 of 16 navigation checks; 32 of 33 interaction and boot checks. The other expects a boot screen with reduced motion, which the new home skips by design.
+**Decisions:** The old grid's components stay in `src/components/playground/`, used by no page. The home still uses that folder's data, config and CSS, so clearing the rest is a separate cleanup.
+**Open:** Merge PR 15 only when the owner says so. Poss magazine needs a new export. `docs/plans/windows-build.md` expects the home to take `onOpen` and `paused`; the new home does not have those props yet.

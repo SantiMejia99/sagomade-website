@@ -14,7 +14,6 @@ const loadAbout = () => import('./pages/about');
 const loadProjectPage = () => import('./pages/projects/projects-page');
 const About = lazy(loadAbout);
 const ProjectPage = lazy(loadProjectPage);
-const OldHome = lazy(() => import('./pages/old-home'));
 
 // Page transitions reveal the new route on a fixed timer, so prefetch the
 // lazy chunks once the browser is idle to avoid a blank flash on navigation.
@@ -53,7 +52,6 @@ function App() {
             <Route path='/contact' element={<Contact />} />
             <Route path='/projects/:id' element={<ProjectPageWrapper />} />
             <Route path='/lab/galaxy' element={<Navigate to='/' replace />} />
-            <Route path='/lab/old-home' element={<OldHome />} />
             <Route path='*' element={<NotFound />} />
           </Route>
         </Routes>

@@ -17,7 +17,7 @@ The site has four parts:
 - **Home (`/`)**: a full-screen, endless grid of projects floating in a dark void, each a looping clip. Drag, scroll or
   swipe in any direction; pinch or use the buttons to zoom in on a project, and click it to open the case study. A short
   computer boot screen plays first, once per visit (`/?boot` replays it). Visitors who ask for reduced motion, or whose
-  browser has no WebGL 2, get a plain list of projects. The previous home is kept at `/lab/old-home` for comparison.
+  browser has no WebGL 2, get a plain list of projects.
 - **Project pages (`/projects/:id`)**: case-study template rendered from `src/data/projectData.json` (overview, vision,
   problem, research, process, solution, impact, images and "deep dive" dialogs). On wide screens a chapter scrubber
   (tick rail on the left) jumps between sections. Typography projects also get an interactive type playground.
@@ -72,11 +72,11 @@ src/
   main.tsx               Entry point
   App.tsx                Router, lazy routes, Vercel Analytics / Speed Insights
   index.css              Tailwind import, fonts, global styles, CSS variables
-  pages/                 old-home.tsx, about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
+  pages/                 about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
   components/
     Layout.tsx, NavigationMenu.tsx, PixelPageTransition.tsx, transitionRef.ts   Route shell, nav and page transition
     boot-screen.tsx, use-boot.ts, calendar-heatmap.tsx
-    playground/          The previous home grid: infinite grid, project card, terminal readout, grid data and void config
+    playground/          Grid data and void config used by the home; also the previous home's grid, not shown by any page
     ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...
   features/galaxy/       The home page (three.js): engine, camera, clips, shaders; settings in config.ts
   features/retro/        Retro intro scene (three.js) and CRT styles; not imported by any page yet
