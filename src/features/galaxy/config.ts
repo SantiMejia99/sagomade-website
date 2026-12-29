@@ -13,6 +13,11 @@ export const GALAXY = {
     bulge: 0.5,
     fringe: 0.003, // colour fringing toward the edges of the glass (fraction of a clip)
   },
+  // The screen's edges and scanlines are drawn on the projects only. The background is one flat colour everywhere: any
+  // shading on a black this dark turns into visible lines, because a screen has only a few steps between it and black.
+  edge: { from: 0.5, dark: 0.8 }, // projects sink into the void from this far out (0 centre, 1 corner), by this much
+  scan: { period: 3, opacity: 0.055 }, // px, and how dark each line is
+
   lean: 0.045, // how far the view leans toward a mouse, radians
 
   size: {
@@ -45,6 +50,9 @@ export const GALAXY = {
 
   // The void around a project. Zooming in on one lets go of the others: they drift back, smaller and darker the further
   // away they were, and never quite end.
+  // After the boot screen the projects come on one by one, in no order, over this long (s).
+  wake: 0.9,
+
   space: {
     near: 2.3, // how far back its neighbours drift, in project heights
     grow: 2.4, // how many times further each next ring goes

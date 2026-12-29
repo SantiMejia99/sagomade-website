@@ -16,8 +16,10 @@ export const clipVertex = /* glsl */ `
   varying vec2 vUv;
   varying vec2 vEdge;
   varying vec2 vState;
+  varying float vNear;
   void main() {
     vUv = uv;
+    vNear = iState.w;
     vState = iState.xy;
     vec3 p = vec3(position.xy * vec2(${CLIP_ASPECT.toFixed(5)}, 1.0) * iState.z, 0.0);
     // Weightless: each one bobs in its own time, and the one you are at turns.
@@ -39,9 +41,11 @@ export const clipFragment = /* glsl */ `
   uniform float uReady;
   uniform float uKey; // how light this clip's own background gets
   uniform float uFringe;
+  uniform float uPixel; // drawing pixels per CSS px
   varying vec2 vUv;
   varying vec2 vEdge;
   varying vec2 vState;
+  varying float vNear;
   const float ASPECT = ${CLIP_ASPECT.toFixed(5)};
 
   float peak(vec3 c) {
@@ -70,6 +74,11 @@ export const clipFragment = /* glsl */ `
     art *= smoothstep(0.0, 0.09, min(ASPECT * 0.5 - abs(q.x), 0.5 - abs(q.y)));
     // Brighten or dim the picture, never the void around it.
     color = ${VOID} + (color - ${VOID}) * vState.y;
+    // Toward the edges of the screen projects sink into the void, except the one being looked at.
+    float sink = smoothstep(${GALAXY.edge.from.toFixed(3)}, 1.0, length(vEdge) * 0.7071);
+    color = mix(color, ${VOID}, sink * ${GALAXY.edge.dark.toFixed(3)} * (1.0 - 0.7 * vNear));
+    float row = mod(gl_FragCoord.y / uPixel, ${GALAXY.scan.period.toFixed(1)});
+    color *= 1.0 - ${GALAXY.scan.opacity.toFixed(3)} * step(row, 1.0);
     gl_FragColor = vec4(color, art * uReady);
   }
 `;

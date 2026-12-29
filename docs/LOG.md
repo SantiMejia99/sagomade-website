@@ -172,3 +172,15 @@ Found there: clips stayed on their poster for 10 s or more. Files given as `<sou
 **Decisions:** Current home left alone, as asked for this prototype.
 **Open:** The current home uses the same tags (`project-card.tsx`): 0 of 63 videos had started after 8 s in the same WebKit window. Not confirmed in Safari itself. In the test, `load()` or `preload='metadata'` also fixed it.
 Not tried: Safari itself, Firefox, a real trackpad, mouse or phone. Owner has not judged this version. Poss magazine needs a new export.
+
+## 2026-12-29 · Builder (Claude Code) · Boot-up loading screen and a flat black void (local only)
+**Asked (owner):** the load screen before home should feel like booting a computer or a terminal; remove the four lines in the top right of the background, the whole thing should feel like a void. Xcode is installed now.
+**Did:** New `src/components/boot-screen.tsx` (+ css, `use-boot.ts`) replaces `LoadingScreen-v2.tsx`, on the current home and on `/lab/galaxy`. Terminal text: screen size, each project as its picture really loads, "Void open", `> ENTER`, then the old hint line. In `/lab/galaxy` the projects then come on one by one.
+About 3 s on a fast connection (3.7 s before), once per visit as before; any key or click skips it; `?boot` in the address replays it; reduced motion shows the text at once.
+The lines: the screen glass had a diagonal highlight so faint that it drew as four diagonal steps (from the top left), and the edge shading drew as rings all around. `/lab/galaxy` now has one flat background; edge fading and scanlines are drawn on the projects only (`shaders.ts`).
+Current home: highlight off (`void-config.ts`), rings broken up with invisible grain (`playground.css`); its rounded glass and dark edges are still there.
+`index.html`: dark from the first frame (it was white until the stylesheet arrived) and a dark theme colour for browser bars.
+Checks: `scripts/check.sh` -> all passed. Chrome: 41 behaviour checks; 40 passed, and the scroll one only failed on a too strict zoom comparison (0.001 off while the opening drift ended; distances exact). iPhone 16 Pro simulator, Safari: boot, clips, drag, pinch and tap to a project work.
+Speed, visible Chrome window, 2 runs each, median / average of the worst 5%: home 33.3 / 42.4 ms, prototype grid 8.3 / 9.3, project 8.3 / 9.3.
+**Decisions:** Words, timing and layout of the boot text are a first proposal; all in `BOOT` at the top of `boot-screen.tsx`.
+**Open:** Owner has not judged it. Not tried on a real phone, trackpad or mouse, or in Firefox. Poss magazine needs a new export.

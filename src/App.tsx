@@ -7,6 +7,7 @@ import NotFound from './pages/NotFound';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/Layout';
+import GalaxyLab from './features/galaxy/galaxy-page'; // prototype, not linked from the site; its 3D code loads later
 
 // About and project pages pull in heavy deps (react-day-picker, headlessui,
 // projectData.json), so they load as separate chunks.
@@ -14,7 +15,6 @@ const loadAbout = () => import('./pages/about');
 const loadProjectPage = () => import('./pages/projects/projects-page');
 const About = lazy(loadAbout);
 const ProjectPage = lazy(loadProjectPage);
-const GalaxyLab = lazy(() => import('./features/galaxy/galaxy-page')); // prototype, not linked from the site
 
 // Page transitions reveal the new route on a fixed timer, so prefetch the
 // lazy chunks once the browser is idle to avoid a blank flash on navigation.

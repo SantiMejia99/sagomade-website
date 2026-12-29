@@ -2,22 +2,16 @@ import { lazy, Suspense, useCallback, useState, useSyncExternalStore } from 'rea
 import { VOID } from '@/components/playground/void-config';
 import '@/components/playground/playground.css';
 import './galaxy.css';
+import BootScreen from '@/components/boot-screen';
+import { useBoot } from '@/components/use-boot';
 import GalaxyList from './galaxy-list';
 
 // The 3D code is a separate download, requested only when it is going to be used.
 const GalaxyStage = lazy(() => import('./galaxy-stage'));
 
-const { crt, readout } = VOID;
+const { readout } = VOID;
 
-// The same glass as the current home: its tunables as the custom properties playground.css expects.
-const GLASS = {
-  '--pg-crt-radius': `${crt.cornerRadius}px`,
-  '--pg-crt-radius-phone': `${crt.cornerRadiusPhone}px`,
-  '--pg-scan-period': `${crt.scanlinePeriod}px`,
-  '--pg-scan-opacity': crt.scanlineOpacity,
-  '--pg-vignette': crt.vignette,
-  '--pg-vignette-inset': crt.vignetteInset,
-  '--pg-glass-opacity': crt.highlightOpacity,
+const COLORS = {
   '--gx-bright': readout.bright,
   '--gx-dim': readout.dim,
   '--gx-blink': `${readout.cursorBlinkMs}ms`,
@@ -44,20 +38,22 @@ function hasWebGL() {
 export default function GalaxyPage() {
   const reducedMotion = useSyncExternalStore(subscribeMotion, () => motionQuery().matches);
   const [failed, setFailed] = useState(() => !hasWebGL());
+  const { booting, lit, open, done } = useBoot();
   const fail = useCallback(() => setFailed(true), []);
 
   if (reducedMotion || failed)
     return (
-      <main className='gx-plain' style={GLASS}>
+      <main className='gx-plain' style={COLORS}>
         <GalaxyList />
       </main>
     );
 
   return (
-    <main className='gx-root' style={GLASS}>
+    <main className='gx-root' style={COLORS}>
       <Suspense fallback={null}>
-        <GalaxyStage onFail={fail} />
+        <GalaxyStage onFail={fail} lit={lit} />
       </Suspense>
+      {booting && <BootScreen onOpen={open} onDone={done} />}
     </main>
   );
 }

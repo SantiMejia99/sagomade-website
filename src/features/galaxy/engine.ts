@@ -79,6 +79,7 @@ export class GalaxyEngine {
   private slowFrames = 0;
 
   private readonly shared = {
+    uPixel: { value: 1 },
     uFocal: { value: 1 },
     uAspect: { value: 1 },
     uTime: { value: 0 },
@@ -88,6 +89,8 @@ export class GalaxyEngine {
   private drawn: Item[] = [];
   /** Brightness of everything not pointed at. */
   private others = 1;
+  /** When each project may come on, in engine time. Infinity until wake(). */
+  private readonly wakeAt = new Float32Array(galaxyProjects.length).fill(Infinity);
 
   private raf = 0;
   private last = 0;
@@ -183,7 +186,7 @@ export class GalaxyEngine {
 
   private buildCards() {
     const plane = new THREE.PlaneGeometry(1, 1, 16, 12);
-    const { uFocal, uAspect, uTime } = this.shared;
+    const { uFocal, uAspect, uTime, uPixel } = this.shared;
     return galaxyProjects.map((_, i) =>
       this.batch(
         plane,
@@ -202,6 +205,7 @@ export class GalaxyEngine {
             uMap: { value: this.clips.clips[i].texture },
             uReady: { value: 0 },
             uKey: { value: GALAXY.clips.key[galaxyProjects[i].id] ?? 0 },
+            uPixel,
             uFringe: { value: GALAXY.lens.fringe },
           },
         }),
@@ -223,6 +227,7 @@ export class GalaxyEngine {
     const { width, height, aspect, focal } = this.rig;
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(width, height, false);
+    this.shared.uPixel.value = this.pixelRatio;
     this.shared.uAspect.value = aspect;
     this.shared.uFocal.value = focal;
   }
@@ -324,7 +329,7 @@ export class GalaxyEngine {
     const near = smooth(this.rig.zoom);
     galaxyProjects.forEach((_, i) => {
       const { uReady } = this.cards[i].mesh.material.uniforms;
-      if (this.clips.clips[i].ready) uReady.value = Math.min(1, uReady.value + dt * 3.5);
+      if (this.clips.clips[i].ready && this.time >= this.wakeAt[i]) uReady.value = Math.min(1, uReady.value + dt * 3.5);
     });
 
     const key = this.pointed && keyOf(this.pointed);
@@ -671,6 +676,13 @@ export class GalaxyEngine {
   }
 
   /* ── For the controls around the canvas ───────────────────────────────── */
+
+  /** Bring the projects up out of the dark, once. */
+  wake() {
+    if (this.wakeAt[0] < Infinity) return;
+    galaxyProjects.forEach((_, i) => (this.wakeAt[i] = this.time + Math.random() * GALAXY.wake));
+    if (this.rig.level === 0) this.rig.zoom = 0.3; // they drift back into place as they do
+  }
 
   toProject(index: number) {
     this.lastTouch = false;

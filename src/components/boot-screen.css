@@ -1,0 +1,132 @@
+/* The start-up screen. Geist Mono comes from playground.css. */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 60; /* above the nav */
+  overflow: hidden;
+  background: #0d0d0d;
+  color: #f4efe9;
+  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.boot-text {
+  width: min(560px, 100%);
+  padding: calc(32px + env(safe-area-inset-top)) 32px 32px;
+}
+
+.boot p,
+.boot li {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.boot i {
+  color: #969695;
+  font-style: normal;
+}
+
+.boot-logo {
+  width: auto;
+  height: 30px;
+  margin: 0 0 24px -8px; /* the file has empty space on its left */
+  /* Drawn from the top in steps, like an old screen. */
+  animation: boot-draw 260ms steps(6) both;
+}
+
+@keyframes boot-draw {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.boot ol {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boot li {
+  display: grid;
+  grid-template-columns: 2ch 1fr auto;
+  gap: 2ch;
+}
+
+.boot li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boot-prompt {
+  margin-top: 10px !important;
+}
+
+.boot-cursor {
+  animation: boot-blink 1s steps(1) infinite;
+}
+
+@keyframes boot-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Opening: the text cuts out, then the dark lifts and the projects are already there. */
+.boot[data-leaving] {
+  background: transparent;
+  pointer-events: none;
+  transition: background 520ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.boot[data-leaving] .boot-text {
+  visibility: hidden;
+}
+
+@media (max-width: 640px) {
+  /* The longest title fits on one line from 320 px up. */
+  .boot {
+    font-size: min(11.5px, 2.9vw);
+    letter-spacing: 0.02em;
+  }
+
+  .boot li {
+    gap: 1ch;
+  }
+
+  .boot-text {
+    padding-inline: 22px;
+  }
+}
+
+@media (max-height: 560px) {
+  .boot {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .boot-logo {
+    height: 22px;
+    margin-bottom: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-logo,
+  .boot-cursor {
+    animation: none;
+  }
+
+  .boot[data-leaving] {
+    transition: none;
+  }
+}

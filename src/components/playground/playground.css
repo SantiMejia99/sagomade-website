@@ -51,7 +51,7 @@
 }
 
 /* CRT glass over the grid: one static element. Layers, top to bottom: scanlines (a 1 px dark line every period), a
-   faint diagonal highlight in the top left, and radial edge shading matched to the barrel. The rounded screen corners
+   diagonal highlight in the top left (off, see highlightOpacity), and radial edge shading matched to the barrel. The rounded screen corners
    are its own outer shadow in the void colour, which fills everything outside its rounded border. */
 .pg-screen {
   position: absolute;
@@ -63,6 +63,8 @@
   will-change: transform;
   border-radius: var(--pg-crt-radius);
   background:
+    /* Invisible grain: without it the edge shading shows as rings, as this black has few steps to darken in. */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0 0 0 -.05'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E"),
     repeating-linear-gradient(
       to bottom,
       rgb(0 0 0 / var(--pg-scan-opacity)) 0 1px,

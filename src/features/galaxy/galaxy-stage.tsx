@@ -10,7 +10,7 @@ const START: View = { level: 0, active: null, activeKey: '', touch: false };
 const coarse = () => window.matchMedia('(pointer: coarse)').matches;
 
 /** The canvas and the few controls around it. React renders only when the view changes, never per frame. */
-export default function GalaxyStage({ onFail }: { onFail: () => void }) {
+export default function GalaxyStage({ onFail, lit }: { onFail: () => void; lit: boolean }) {
   const navigate = useNavigate();
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GalaxyEngine | null>(null);
@@ -47,6 +47,11 @@ export default function GalaxyStage({ onFail }: { onFail: () => void }) {
     };
   }, [navigate, onFail]);
 
+  // Dark while the site boots; the projects come up as the boot screen opens.
+  useEffect(() => {
+    if (lit) engineRef.current?.wake();
+  }, [lit]);
+
   const attachReadout = useCallback((el: HTMLElement | null) => engineRef.current?.setReadout(el), []);
 
   return (
@@ -59,8 +64,6 @@ export default function GalaxyStage({ onFail }: { onFail: () => void }) {
           attach={attachReadout}
         />
       )}
-
-      <div className='pg-screen' aria-hidden='true' />
 
       <nav
         className='gx-list'

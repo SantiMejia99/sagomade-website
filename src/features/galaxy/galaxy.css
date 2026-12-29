@@ -1,4 +1,4 @@
-/* Galaxy prototype. The glass (.pg-screen) and Geist Mono come from playground.css. */
+/* Galaxy prototype. Geist Mono comes from playground.css. */
 
 .gx-root,
 .gx-plain {
@@ -80,7 +80,7 @@
   }
 }
 
-/* Controls in the bottom corners, inside the glass: quiet until needed. */
+/* Controls in the bottom corners: quiet until needed. */
 .gx-bar {
   position: absolute;
   z-index: 6;
