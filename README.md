@@ -35,7 +35,7 @@ Pages open behind a terminal loading screen that matches the boot screen (`compo
 - [Vite 6](https://vite.dev) + [React 19](https://react.dev) + TypeScript (strict)
 - [React Router 7](https://reactrouter.com) with lazy-loaded routes
 - [Tailwind CSS 4](https://tailwindcss.com) via `@tailwindcss/vite`, plus `tw-animate-css`
-- [Motion](https://motion.dev) (typing animation, chapter scrubber)
+- [Motion](https://motion.dev) (chapter scrubber)
 - [three.js](https://threejs.org) with `@react-three/fiber` (retro intro scene, not wired in yet)
 - [Headless UI](https://headlessui.com) (dialogs), [lucide-react](https://lucide.dev) (icons)
 - [Vercel Analytics](https://vercel.com/docs/analytics) and Speed Insights
@@ -80,8 +80,8 @@ src/
     Layout.tsx           Route layout
     loading-screen.tsx, page-loading.ts, transitionRef.ts   Loading screen between pages
     boot-screen.tsx, use-boot.ts
-    playground/          Grid data and void config used by the home; also the previous home's grid, not shown by any page
-    ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...
+    playground/          What the home, About and the loading screen share: project clips, terminal settings, Geist Mono
+    ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, ...
   features/about/        The About page: one file per tile, data.ts (what they show), about.css
   features/galaxy/       The home page (three.js): engine, camera, clips, shaders; settings in config.ts
   features/shell/        Logo, dock and search around every page; make-thumbs.mjs makes the search pictures

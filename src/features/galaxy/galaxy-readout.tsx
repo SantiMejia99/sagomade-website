@@ -7,8 +7,8 @@ const R = VOID.readout;
 type Segment = { text: string; dim?: boolean };
 
 /**
- * The terminal readout, on the project instead of beside it. Same typing as the current home (terminal-readout.tsx,
- * same tunables), written through refs so React does not render per character. The engine positions it every frame.
+ * The terminal readout on the project. Its settings are in void-config.ts. It is written through refs, so React does not
+ * render per character. The engine positions it every frame.
  */
 export default function GalaxyReadout({
   project,
