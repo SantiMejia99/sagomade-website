@@ -1,0 +1,118 @@
+// What he builds now, in the words and numbers the owner approved for the public site. No client names here.
+export type Product = { id: string; name: string; what: string; stack: string[]; hours: number[] };
+
+const at = (pairs: Record<number, number>) => Array.from({ length: 24 }, (_, h) => pairs[h] ?? 0);
+
+/** `hours` are commits on the main branch by hour of the day. */
+export const products: Product[] = [
+  {
+    id: 'match',
+    name: 'Match Point',
+    what: 'One platform for racquet and athletic clubs: website, bookings, staff tools.',
+    stack: [
+      'TypeScript',
+      'React',
+      'Next.js',
+      'Payload',
+      'Postgres',
+      'Tailwind',
+      'Playwright',
+      'Vitest',
+      'GitHub Actions',
+      'Claude Code',
+      'Cursor',
+    ],
+    hours: at({
+      0: 2,
+      1: 1,
+      2: 1,
+      8: 1,
+      9: 4,
+      10: 7,
+      11: 5,
+      13: 5,
+      14: 3,
+      15: 2,
+      16: 6,
+      17: 3,
+      18: 1,
+      19: 11,
+      20: 13,
+      21: 15,
+      22: 7,
+      23: 2,
+    }),
+  },
+  {
+    id: 'finance',
+    name: 'Finance app',
+    what: 'Private bookkeeping for the self-employed: budgets, bills and tax.',
+    stack: ['Python', 'SQLite', 'Streamlit', 'Pandas', 'MCP', 'Claude Code', 'Cursor'],
+    hours: at({
+      0: 65,
+      1: 49,
+      2: 31,
+      3: 11,
+      5: 1,
+      7: 5,
+      8: 18,
+      9: 31,
+      10: 15,
+      11: 19,
+      12: 31,
+      13: 19,
+      14: 9,
+      15: 7,
+      16: 28,
+      17: 23,
+      18: 30,
+      19: 26,
+      20: 52,
+      21: 57,
+      22: 15,
+      23: 16,
+    }),
+  },
+  {
+    id: 'kit',
+    name: 'sago-kit',
+    what: 'How I work with AI agents: one plans, one builds, one reviews.',
+    stack: ['Shell', 'Claude Code', 'Cursor'],
+    hours: at({ 0: 2, 1: 3, 2: 4, 9: 1, 11: 2, 12: 1, 19: 1 }),
+  },
+  {
+    id: 'site',
+    name: 'sagomade.com',
+    what: 'This site, from the endless grid to these tiles.',
+    stack: ['TypeScript', 'React', 'three.js', 'Vite', 'Tailwind', 'Motion', 'Vercel', 'Claude Code', 'Cursor'],
+    hours: at({ 8: 7, 9: 9, 10: 2, 13: 3, 14: 6, 15: 5, 16: 4, 17: 5, 18: 6, 19: 9, 20: 13, 21: 11, 22: 10, 23: 1 }),
+  },
+];
+
+/** From the ground up. The tower starts over after the last one. */
+export const layers = [
+  'Postgres',
+  'SQLite',
+  'Python',
+  'TypeScript',
+  'Next.js',
+  'React',
+  'Payload',
+  'Tailwind',
+  'Vite',
+  'three.js',
+  'Motion',
+  'Streamlit',
+  'Pandas',
+  'Vitest',
+  'Playwright',
+  'GitHub Actions',
+  'Vercel',
+  'MCP',
+  'Claude Code',
+  'Cursor',
+  'Shell',
+];
+
+export const commitsIn = (p: Product) => p.hours.reduce((a, b) => a + b, 0);
+export const allCommits = products.reduce((a, p) => a + commitsIn(p), 0);

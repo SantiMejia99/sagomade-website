@@ -74,18 +74,18 @@ screenshots.
 
 ### 3. Build
 
-- **Stack:** Vite, React 19, TypeScript (strict), Tailwind CSS 4, shadcn/Radix-style components, `motion/react` and GSAP
+- **Stack:** Vite, React 19, TypeScript (strict), Tailwind CSS 4, shadcn/Radix-style components, `motion/react`
   for animation, lucide icons, React Router 7, deployed on Vercel.
 - **Follow the structure in `README.md`:** `src/pages/`, `src/components/` (route shell and nav at the top level,
-  `playground/` for the home grid, `ui/` for generic primitives), `src/features/` (self-contained features, for example
-  the unwired `retro/` intro), `src/lib/`, `src/data/`. Use the `@/` import alias.
+  `playground/` for what the home, About and the loading screen share, `ui/` for generic primitives), `src/features/`
+  (self-contained features, for example the unwired `retro/` intro), `src/lib/`, `src/data/`. Use the `@/` import alias.
 - **Design tokens:** put Santiago's colors, fonts, radii and shadows into tokens (CSS variables in `src/index.css`
   exposed through a Tailwind `@theme` block) rather than hard-coding values across components. Warning: `index.css`
   currently defines shadcn color variables but has no `@theme` mapping, so classes like `bg-background` and
   `text-muted-foreground` produce no CSS today. Wiring them up will change how the existing site looks, so confirm with
   him before doing it.
-- **Animation:** honor `prefers-reduced-motion` in the way he chose. Clean up GSAP timelines, animation frames and
-  listeners on unmount.
+- **Animation:** honor `prefers-reduced-motion` in the way he chose. Clean up animation frames and listeners on
+  unmount.
 - **Accessibility:** semantic HTML, real links and buttons, keyboard reachable, alt text.
 - **Performance:** lazy-load heavy media, give images explicit dimensions, and avoid layout shift.
 - **Don't break shared behavior:** page transitions run through the shared handle in `src/components/transitionRef.ts`
@@ -110,17 +110,11 @@ screenshots.
 
 ## Open design calls (his decision; raise them when you touch the related area)
 
-From the code cleanup audit of 2026-11-26. It predates the home redesign (MR 002), which replaced the code behind
-items 1 and 3, and the file paths below are the ones on `main` today. Re-check before relying on any item:
+From the code cleanup audit of 2026-11-26. The items about the old home, its grid, the typing effect and the pixel
+transition are gone with that code. Re-check before relying on any item:
 
-1. The home intro timer restarts each time a preloaded image finishes, so it runs longer than 2.9s
-   (`src/pages/home.tsx`).
-2. Reduced-motion is ignored by the GSAP transition, intro fade, typing animation and grid glide.
-3. Home tiles are not keyboard reachable, and the site has almost no visible focus styles
-   (`src/components/playground/project-card.tsx`).
-4. The typing cursor's `animate-blink-cursor` class is undefined, so it never blinks
-   (`src/components/ui/typing-animation.tsx`).
-5. A leftover template rule makes `a:hover` `#747bff` in light mode (`src/index.css`).
+1. A leftover template rule makes `a:hover` `#747bff` in light mode (`src/index.css`).
+2. Parts of the site had almost no visible focus styles.
 
 ## Current direction
 

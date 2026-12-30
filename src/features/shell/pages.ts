@@ -24,7 +24,8 @@ export const PAGES: Page[] = [
     path: '/about',
     title: 'About',
     meta: 'Page',
-    keywords: 'about cv resume portfolio linkedin github tools colours typeface results design uptime toronto',
+    keywords:
+      'about cv resume portfolio linkedin github tools colours typeface results design uptime toronto products games code match point finance app sago-kit',
   },
   { path: '/contact', title: 'Contact', meta: 'Page', keywords: 'contact email get in touch hire location' },
 ];

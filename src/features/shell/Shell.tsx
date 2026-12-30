@@ -110,8 +110,16 @@ export default function Shell({ Page }: { Page: PageContent }) {
       if (searching) dismissSearch();
       else if (!intro && !isLoadingShown() && !document.querySelector(POPUP)) openSearch();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Always the last to hear of a key, however late a page started listening: what is inside the page comes first.
+    const beLast = () => {
+      window.removeEventListener('keydown', onKey);
+      window.addEventListener('keydown', onKey);
+    };
+    window.addEventListener('keydown', beLast, true);
+    return () => {
+      window.removeEventListener('keydown', beLast, true);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [searching, intro, front, putAway, openSearch, dismissSearch]);
 
   // The page behind keeps still while search is open. A phone's keyboard moves it all the same, so put it back after.

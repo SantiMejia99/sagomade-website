@@ -435,3 +435,32 @@ Lighthouse mobile, median of three, main and this branch: home 79 and 79, projec
 **Decisions:** The logo and dock stay visible above the page while it loads; PR 20's loading screen covered them. The dock keeps 112 px free beside the logo, because its outline needs that to draw fully; pictures
 that do not fit scroll sideways. After a tap, click or swipe the focus ring stays hidden; it shows for keyboard users.
 **Open:** Branch `main-site/pages-over-home`, not pushed; the owner looks on localhost first. Not checked in Safari on a Mac, in Firefox or on a real phone.
+## 2026-12-30 · orchestrator (Claude Code) · MR 025: About leads with what he builds
+**Asked:** Owner, over five rounds on localhost: start with the products he builds, a typeface tile that is fun to use, games to take over and play, an interactive sentence, tiles that adapt to
+every width. Last round: the arrows should play the games "like a controller" and "feel smooth"; the other words stay visible on hover; smaller text. Then "Push, real names".
+**Did:** New in `src/features/about/`: `Arcade.tsx` and `games.ts` (four games on one board), `scenes.ts` (nine word animations), `shapes.ts` and `heap.ts` (letters as solid pieces with their own physics),
+`StackGame.tsx`, `Commits.tsx`, `Build.tsx`, `builds.ts` (products). `Uptime.tsx` works out its columns from its box. Brief: `docs/mrs/025-about-builds.md`.
+**Checked:** Chrome at 340 to 1920 px: no sideways scroll, nothing cut off. Each game ran ten simulated minutes on six board shapes. Keys, touch at 375 px, Tab and reduced motion pass. A game takes under
+3 ms of work a frame. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** What moves is drawn between the squares of the board, what stands still on them: jumping from square to square was what felt rough. The mouse only says that the arrow keys are meant for the game.
+Match Point's client is not named anywhere.
+**Open:** Not checked in Safari, Firefox or on a real phone. The last measurements ran at 30 frames a second, because the computer was saving battery. The search description of About still says "I make typefaces, packaging, books, brands
+and websites", the old opening line; new wording is the owner's to choose.
+
+## 2026-12-30 · orchestrator (Claude Code) · MR 026: remove what the old home left behind
+**Asked:** Owner: "Yes, clean up", on removing the leftover files and packages.
+**Did:** Looked for every file in `src` that the entry cannot reach and every package nothing imports. Removed the old home grid (4 files), `typing-animation.tsx`, `gsap` and `react-day-picker`. In shared files, removed the
+old grid's styles (`playground.css` keeps only the Geist Mono fonts), its layout code in `grid-data.ts` and the unused settings in `void-config.ts`. README and the implementer's notes follow.
+**Checked:** 18 addresses at 1440 and 375 px, before against after, with time and chance fixed: the phone size is identical, and on the desktop only the resting header differs, as it also does between two runs of the old
+version. The home's readout types the same text. No page errors. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** The layout code went too: it still ran on every page and stored `gridLayoutSeed` in the visitor's session for a grid that is gone. Styles are 5.8 kB smaller before compression, scripts 0.6 kB; the
+gain is less code, not speed. `src/features/retro/` stays, with `@react-three/fiber` and `@fontsource-variable/geist`, which only it needs.
+**Open:** What to do with the retro intro scene.
+
+## 2026-12-30 · builder (Claude Code) · MR 024: brought up to date with the new About page
+**Asked:** The audit session reported that PR 21 (About) and PR 22 (clean-up) are on `main`.
+**Did:** Merged `main` (`9aae159`) into the branch. One conflict: the old home grid, removed on `main`, stays removed. Escape now reaches a page before the shell (`Shell.tsx` always listens last), and the About
+game marks the Escape it uses: the first press gives the game back, the next one minimises About.
+**Checked:** Headless Chrome on the built site: Escape in a game taken by mouse and by keyboard, also after About was minimised and brought back; arrows and Space play without scrolling; a project opened from the
+About sentence and back; 0 frames of work while About is hidden, its board drawn at the same size after. 17 addresses at 1440 and 375 px against the new `main`: 1,370 elements, none moved.
+**Open:** Not pushed; the owner looks on localhost first. Lighthouse was measured before this merge.
