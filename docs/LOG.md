@@ -221,3 +221,19 @@ layout and tick names on project 7 identical to `main`; click, arrow keys, Enter
 `scripts/check.sh`: `all passed (no tests exist)`.
 **Decisions:** 12 px (the icon's box) still looked bigger than the icon, because the logo is solid. On screens that are not high density its stripes blur at rest.
 **Open:** The merge of PR 16 waits until the owner has seen the new size on localhost; these commits are not pushed yet.
+
+## 2026-12-29 · builder (Claude Code) · MR 023: About page as tiles
+**Asked:** Brief `docs/mrs/023-about-tiles.md`: write the owner's chosen About prototype (`a4d1ff3`) properly.
+**Did:** `src/features/about/` has one file per tile, `data.ts`, `weather.ts`, `hooks.ts` and `about.css` (class prefix `about-`); `src/pages/about.tsx` only
+mounts it. `calendar-heatmap.tsx` is gone; the `react-day-picker` package stays, now unused. README and About's search keywords updated.
+**Checked:** Built site against the running prototype, headless Chrome. Screenshots at 375, 768, 1100, 1440 and 1920 px: same page sizes, no difference apart from
+the dock's search icon (from `main`) and faint rounding on a few lines in some runs; videos hidden for this. 26 texts read during the same mouse
+tour are identical. 21 widths from 320 to 1920 px: no sideways scroll, nothing cut off, layout shift at most 0.0001 (the site font arriving in one line).
+Keyboard, touch at 375 px (tap, slide, and a scroll started on every tile), reduced motion, video loading, new-tab clicks and 375, 700 and 1150 px boxes in a wide
+window pass. Weather blocked, hanging, failing or malformed: the tile shows the time; Chrome itself still logs a failed request. axe: 0 violations.
+A separate Python count agrees: 232 sessions, 684 hours, tools 14, 12, 10, 7, 5, 2. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** On screens under 352 px the results squares and the alphabet are smaller than in the prototype, where they ran past the edge at 320 px. The Uptime and Toronto
+charts are sliders to a screen reader. What a finger picks there stays until the next touch elsewhere. The logo and the hundred squares are buttons, so
+the keyboard gets what hovering shows. The typeface waits for its font instead of showing in another one first.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. On touch, a result's "before" state is not
+reachable, as in the prototype.
