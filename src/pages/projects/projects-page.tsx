@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 // import { ArrowLeft } from 'lucide-react';
 // import { Link } from 'react-router-dom';
 import PageFrame from '@/components/PageFrame';
+import { watchPicture } from '@/components/page-loading';
 import { Button } from '@/components/ui/button';
 import { Image } from '@/components/ui/image';
 import TypographyPlayground from '@/components/ui/font-playground';
@@ -131,8 +132,6 @@ interface ProjectPageProps {
 }
 
 export default function ProjectPage({ params }: ProjectPageProps) {
-  const [isVisible, setIsVisible] = useState(false);
-  const [, setIsLoading] = useState(true);
   const [isCodeExpanded, setIsCodeExpanded] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   // Sections are looked up inside this page only: two open projects have the same ones.
@@ -144,14 +143,8 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   const project = id ? typedProjectData[id] : undefined;
   const chapters = useMemo(() => (project ? buildProjectChapters(project) : []), [project]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-      setIsVisible(true);
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, []);
+  // The loading screen stays up until the first picture is there.
+  useLayoutEffect(() => watchPicture(pageRef.current?.querySelector('img') ?? null), [project]);
 
   // The tick marked "current" is whichever section title has crossed the
   // reading line. Resize covers late-loading images shifting those titles.
@@ -252,9 +245,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         </div> */}
 
           {/* Hero Section */}
-          <section
-            className={`mb-16 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-          >
+          <section className='mb-16'>
             <div className='space-y-4 mb-40'>
               <div className='space-y-2 text-center mb-16'>
                 <h1 className='text-4xl font-bold tracking-tighter leading-tight'>{project.title}</h1>

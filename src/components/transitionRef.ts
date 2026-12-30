@@ -1,5 +1,5 @@
-import type { PixelPageTransitionHandle } from './PixelPageTransition';
+import type { LoadingScreenHandle } from './loading-screen';
 
 export const transitionRef = {
-  current: null as PixelPageTransitionHandle | null,
+  current: null as LoadingScreenHandle | null,
 };
