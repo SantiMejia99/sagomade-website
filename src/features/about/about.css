@@ -1,0 +1,652 @@
+/*
+ * The About tiles. Wider than PageFrame on purpose, and measured by container queries, so they fit any window. One data
+ * mark throughout: an equal square on a strict grid, solid, striped, or a dot when empty.
+ */
+.about {
+  --ink: #fff;
+  --dim: #a8a8a8;
+  --line: rgb(156 163 175 / 0.3);
+  --pad: 24px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  container-type: inline-size;
+  max-width: 1344px;
+  margin-inline: auto;
+  padding: 72px 16px 64px;
+  color: var(--ink);
+}
+.about-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.about-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--pad);
+  border-radius: 32px;
+  overflow: hidden;
+  overflow: clip; /* so nothing can scroll a tile's own content away */
+  background: #191919;
+}
+.about h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.about p {
+  margin: 0;
+}
+.about .about-note {
+  margin: 4px 0 0;
+  min-height: 20px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.about b {
+  color: var(--ink);
+  font-weight: 700;
+  margin-right: 4px;
+}
+.about-fill {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 16px;
+}
+.about-big {
+  display: block;
+  font-size: 64px;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.about button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.about a {
+  color: inherit;
+  text-decoration: none;
+}
+.about :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* a finger slides sideways to point, and still scrolls the page up and down */
+.about-ticks,
+.about-strips,
+.about-alphabet,
+.about-rows,
+.about-logo .about-fill,
+.about-field,
+.about-hours {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* the square */
+.about-square {
+  display: block;
+  border-radius: 1.5px;
+  background:
+    linear-gradient(#fff, #fff) 0 100%/100% 100% no-repeat,
+    repeating-linear-gradient(to top, #fff 0 1.5px, transparent 1.5px 3px);
+  transition:
+    transform 0.4s var(--ease),
+    opacity 0.25s,
+    background-size 0.3s var(--ease);
+}
+.about-square[data-striped] {
+  background-size:
+    100% 0,
+    auto;
+}
+.about-square[data-empty] {
+  transform: scale(0.22);
+  opacity: 0.35;
+}
+.about-square[data-dimmed],
+[data-dimmed] > .about-square {
+  opacity: 0.28;
+}
+
+/* the grid behind a chart: a dot where a square could be */
+.about-dots {
+  position: absolute;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='4' y='6' width='2' height='2' fill='%23555'/%3E%3C/svg%3E");
+}
+
+/* intro */
+.about-intro {
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 220px;
+}
+.about-intro h1 {
+  margin: 0;
+  font-size: clamp(36px, 11cqw, 64px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+.about-intro p {
+  max-width: 36ch;
+  font-size: 20px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.about .about-intro a {
+  background: linear-gradient(currentcolor, currentcolor) 0 100%/100% 1px no-repeat;
+  transition:
+    background-size 0.3s var(--ease),
+    color 0.15s;
+}
+@media (hover: hover) {
+  .about .about-intro a:hover {
+    background-size: 100% 100%;
+    color: #191919;
+  }
+}
+
+/* objects */
+.about-stage {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+}
+.about-stage video {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+}
+.about-ticks {
+  display: flex;
+}
+.about .about-ticks button {
+  flex: 1;
+  height: 32px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 2px;
+  transition: opacity 0.2s;
+}
+.about-ticks i {
+  width: 100%;
+  height: 2px;
+  background: #6a6a6a;
+  transition:
+    height 0.2s var(--ease),
+    background 0.2s;
+}
+.about-ticks [aria-pressed='true'] i {
+  height: 10px;
+  background: var(--ink);
+}
+.about-ticks [data-dimmed] {
+  opacity: 0.3;
+}
+
+/* palette */
+.about-strips {
+  flex: 1;
+  display: flex;
+  min-height: 130px;
+  margin: 20px calc(var(--pad) * -1) calc(var(--pad) * -1);
+}
+.about .about-strips button {
+  flex: 1;
+  transition:
+    flex 0.45s var(--ease),
+    opacity 0.2s;
+  outline-offset: -4px;
+}
+/* a dark band behind the ring, which would not show on the palest colour */
+.about .about-strips button:focus-visible {
+  box-shadow: inset 0 0 0 6px #191919;
+}
+.about .about-strips [data-at] {
+  flex: 5;
+}
+.about .about-strips [data-dimmed] {
+  opacity: 0.2;
+}
+
+/* toronto */
+.about-toronto .about-big {
+  margin-top: 18px;
+  min-height: 58px;
+}
+.about-hours {
+  min-height: 80px;
+}
+.about-hours .about-square {
+  position: absolute;
+  box-shadow: 0 0 0 1px #191919;
+  background-color: #191919;
+}
+
+/* typeface */
+.about-type .about-fill {
+  min-height: 96px;
+  display: flex;
+  align-items: flex-end;
+}
+.about-type input {
+  width: 100%;
+  height: 1em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: 'Espacio Ideal';
+  line-height: 1;
+  text-transform: uppercase;
+  caret-color: currentcolor;
+}
+.about .about-type input:focus-visible {
+  outline: none;
+}
+/* the whole tile shows that it takes the typing */
+.about-type:has(input:focus) {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.about-letter {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-family: 'Espacio Ideal';
+  line-height: 1;
+  pointer-events: none;
+}
+.about-ruler {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  font: 100px/1 'Espacio Ideal';
+  left: 0;
+  top: 0;
+}
+.about-alphabet {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  margin-top: 20px;
+}
+.about .about-alphabet button {
+  height: 32px;
+  font: 18px/1 'Espacio Ideal';
+  color: var(--dim);
+  transition: color 0.15s;
+}
+.about .about-alphabet [data-at] {
+  color: #191919;
+  background: var(--ink);
+}
+
+/* toolbox */
+.about-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+.about-rows > div {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 92px 1fr 20px;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+  font-size: 15px;
+  transition: opacity 0.2s;
+}
+.about-rows > [data-dimmed] {
+  opacity: 0.35;
+}
+.about-rows > div > :last-child {
+  text-align: right;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.about-projects {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: 100%;
+}
+.about-projects > * {
+  display: grid;
+  place-items: center start;
+}
+.about-projects .about-square {
+  width: min(20px, 80%);
+  aspect-ratio: 1;
+}
+
+/* logo */
+.about-logo .about-fill {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 90px;
+  cursor: pointer;
+}
+.about svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.about-logo rect {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.4s var(--ease);
+}
+
+/* results */
+.about-result {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  margin-top: 16px;
+  pointer-events: none;
+}
+.about-hundred {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  width: 132px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.about-hundred .about-square {
+  aspect-ratio: 1;
+  transition-delay: calc(var(--n) * 4ms);
+}
+.about-result p {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+  max-width: 22ch;
+  text-wrap: balance;
+  min-height: 2.8em;
+}
+.about .about-over {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline-offset: -4px;
+}
+.about-pages {
+  position: absolute;
+  top: 30px;
+  right: var(--pad);
+  display: flex;
+  gap: 5px;
+  pointer-events: none;
+}
+.about-pages i {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: #4a4a4a;
+}
+.about-pages i[data-at] {
+  background: var(--ink);
+}
+
+/* uptime */
+.about-views {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+}
+.about .about-views button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--dim);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.about .about-views [aria-pressed='true'] {
+  background: var(--ink);
+  color: #191919;
+}
+.about-split {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 20px;
+  min-height: 0;
+}
+.about-read > p {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.about .about-entry {
+  min-height: 80px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--dim);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.about-field {
+  position: relative;
+  flex: 1;
+  min-height: 180px;
+}
+.about-field > span {
+  position: absolute;
+  background: #191919;
+  left: 0;
+  bottom: 24px;
+  padding: 0 2px 2px 0;
+  transition: transform 0.7s var(--ease);
+}
+.about-field .about-square {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.about-field [data-at] > .about-square {
+  box-shadow:
+    0 0 0 2px #191919,
+    0 0 0 4px #fff;
+}
+.about-field small {
+  position: absolute;
+  bottom: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dim);
+}
+.about-field small[data-at] {
+  color: var(--ink);
+}
+
+/* links */
+.about-links ul {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 16px 0 0;
+}
+.about-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 40px;
+  font-size: 16px;
+  border-top: 1px solid var(--line);
+}
+.about-links a span {
+  transition: transform 0.25s var(--ease);
+}
+.about-links a:hover span {
+  transform: translate(2px, -2px);
+}
+
+@container (width < 40rem) {
+  .about .about-note {
+    white-space: normal;
+    min-height: 40px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .about-hours {
+    flex: none;
+    height: 110px;
+  }
+  .about-field {
+    flex: none;
+    height: 354px;
+  }
+  .about .about-entry {
+    min-height: 80px;
+  }
+  .about-field small:nth-of-type(even) {
+    display: none;
+  }
+}
+/* the narrowest phones, where the widest letters and the results would not fit */
+@container (width < 20rem) {
+  .about .about-alphabet button {
+    font-size: 15px;
+  }
+  .about-result {
+    gap: 16px;
+  }
+  .about-hundred {
+    width: 92px;
+  }
+}
+@container (width >= 40rem) {
+  .about-intro {
+    grid-area: intro;
+  }
+  .about-objects {
+    grid-area: objects;
+  }
+  .about-links {
+    grid-area: links;
+  }
+  .about-palette {
+    grid-area: palette;
+  }
+  .about-type {
+    grid-area: type;
+  }
+  .about-tools {
+    grid-area: tools;
+  }
+  .about-logo {
+    grid-area: logo;
+  }
+  .about-results {
+    grid-area: results;
+  }
+  .about-uptime {
+    grid-area: uptime;
+  }
+  .about-toronto {
+    grid-area: toronto;
+  }
+  .about-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'intro intro' 'links links' 'objects objects' 'palette toronto' 'type type' 'tools tools' 'logo logo'
+      'results results' 'uptime uptime';
+  }
+  .about-views {
+    position: absolute;
+    top: 20px;
+    right: var(--pad);
+    margin: 0;
+  }
+  .about-split {
+    flex-direction: row;
+    gap: 32px;
+  }
+  .about-read {
+    flex: none;
+    width: 200px;
+  }
+  .about-alphabet {
+    grid-template-columns: repeat(26, 1fr);
+  }
+  .about-hundred {
+    width: min(180px, 12cqw);
+  }
+  .about-stage {
+    min-height: 340px;
+  }
+}
+/* tablets: tall enough for full-size squares, 30 in a column below 480px of chart and 15 above (Uptime.tsx) */
+@container (40rem <= width < 47.5rem) {
+  .about-field {
+    min-height: 354px;
+  }
+}
+@container (47.5rem <= width < 64rem) {
+  .about-field {
+    min-height: 220px;
+  }
+}
+@container (64rem <= width < 80rem) {
+  .about .about-alphabet button {
+    font-size: 14px;
+  }
+}
+@container (width >= 64rem) {
+  .about-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: max(292px, calc((100cqw - 48px) / 4));
+    grid-template-areas:
+      'objects objects intro intro'
+      'objects objects links palette'
+      'type type tools tools'
+      'logo logo results results'
+      'uptime uptime uptime toronto';
+  }
+  .about-fill,
+  .about-field,
+  .about-stage,
+  .about-intro {
+    min-height: 0;
+  }
+  .about-results .about-big {
+    font-size: clamp(56px, 6.6cqw, 88px);
+  }
+  .about-result p {
+    font-size: 18px;
+  }
+}

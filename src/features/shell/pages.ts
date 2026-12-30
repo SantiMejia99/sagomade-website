@@ -24,7 +24,12 @@ const thumbFor = (poster?: string) =>
 
 export const PAGES: Page[] = [
   { path: '/', title: 'Home', meta: 'Page', keywords: 'home grid projects work' },
-  { path: '/about', title: 'About', meta: 'Page', keywords: 'about cv resume design uptime calendar linkedin github' },
+  {
+    path: '/about',
+    title: 'About',
+    meta: 'Page',
+    keywords: 'about cv resume portfolio linkedin github tools colours typeface results design uptime toronto',
+  },
   { path: '/contact', title: 'Contact', meta: 'Page', keywords: 'contact email get in touch hire location' },
 ];
 
