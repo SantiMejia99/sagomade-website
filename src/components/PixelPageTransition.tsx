@@ -5,6 +5,8 @@ import { gsap } from 'gsap';
 
 export interface PixelPageTransitionHandle {
   navigate: (fn: () => void | Promise<void>, pixelColor?: string) => void;
+  /** Whether pixels are on screen. */
+  isShowing: () => boolean;
 }
 
 interface PixelPageTransitionProps {
@@ -21,6 +23,7 @@ const PixelPageTransition = forwardRef<PixelPageTransitionHandle, PixelPageTrans
     const pixelGridRef = useRef<HTMLDivElement>(null);
     const delayedCallRef = useRef<gsap.core.Tween | null>(null);
     const busyRef = useRef(false);
+    const showsUntil = useRef(0);
 
     /* Build pixel grid */
     useEffect(() => {
@@ -57,6 +60,7 @@ const PixelPageTransition = forwardRef<PixelPageTransitionHandle, PixelPageTrans
     }, []);
 
     useImperativeHandle(ref, () => ({
+      isShowing: () => performance.now() < showsUntil.current,
       navigate(fn, color) {
         if (busyRef.current) return;
 
@@ -68,6 +72,7 @@ const PixelPageTransition = forwardRef<PixelPageTransitionHandle, PixelPageTrans
           return;
         }
         busyRef.current = true;
+        showsUntil.current = performance.now() + 2000 * animationStepDuration;
 
         if (color) {
           pixels.forEach(px => (px.style.backgroundColor = color));

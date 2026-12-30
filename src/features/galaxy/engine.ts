@@ -634,6 +634,7 @@ export class GalaxyEngine {
     add(host, 'gestureend', e => e.preventDefault());
 
     add<KeyboardEvent>(window, 'keydown', e => {
+      if (this.host.closest('[inert]')) return; // search is open on top, and the keys are its
       if (e.key === 'Escape') this.out();
       // Arrow keys step through the grid, unless they belong to something else on the page.
       const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];

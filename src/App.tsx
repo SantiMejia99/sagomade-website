@@ -8,8 +8,7 @@ import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/Layout';
 import Home from './features/galaxy/galaxy-page'; // its 3D code loads later
 
-// About and project pages pull in heavy deps (react-day-picker, headlessui,
-// projectData.json), so they load as separate chunks.
+// About and project pages pull in heavy deps (headlessui, projectData.json), so they load as separate chunks.
 const loadAbout = () => import('./pages/about');
 const loadProjectPage = () => import('./pages/projects/projects-page');
 const About = lazy(loadAbout);
@@ -34,7 +33,8 @@ function usePrefetchRoutes() {
 
 function ProjectPageWrapper() {
   const params = useParams<{ id: string }>();
-  return <ProjectPage params={{ id: params.id ?? '' }} />;
+  // Keyed, so going from one project to another starts the second one fresh.
+  return <ProjectPage key={params.id} params={{ id: params.id ?? '' }} />;
 }
 
 function App() {
