@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 echo "== lint";    npm run lint
-echo "== tests";   node --test "src/**/*.test.ts" | grep -E "^(not ok|# (tests|pass|fail))"
+echo "== tests";   node --test --test-reporter=tap "src/**/*.test.ts" | grep -E "^(not ok|# (tests|pass|fail))"
 echo "== build (tsc -b && vite build)"; npm run build
 echo "== privacy"; python3 scripts/privacy_check.py --all
 echo "check.sh: all passed"

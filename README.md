@@ -26,7 +26,9 @@ The site has four parts:
   `src/data/designActivities.json`, and Toronto's temperature today from [Open-Meteo](https://open-meteo.com) (no key).
 - **Contact (`/contact`)**: contact details and availability (the route exists but is not linked from the nav).
 
-Pages open behind a terminal loading screen that matches the boot screen (`components/loading-screen.tsx`).
+Pages open over the home, which stays as it was left, and can be minimised to the dock at the top or closed. The address
+always names the page in front (`features/shell/pages-state.ts`). A page types its loading lines, like the boot screen,
+while it opens (`components/loading-screen.tsx`).
 
 ## Tech stack
 
@@ -40,7 +42,7 @@ Pages open behind a terminal loading screen that matches the boot screen (`compo
 
 ## Getting started
 
-Requires Node 20+.
+Requires Node 22.18+ (it runs the TypeScript tests directly).
 
 ```bash
 npm ci
@@ -55,9 +57,9 @@ npm run dev        # dev server at http://localhost:5173
 | `npm run lint`         | ESLint                                                           |
 | `npm run format`       | Format with Prettier                                             |
 | `npm run format:check` | Check formatting without writing                                 |
-| `scripts/check.sh`     | Lint, type-checking build and privacy scan (run before every PR) |
+| `scripts/check.sh`     | Lint, tests, build and privacy scan (run before every PR)        |
 
-There are no automated tests; `scripts/check.sh` is the gate. The repo is public: never commit personal emails or phone
+The only automated tests cover which page an address shows (`node --test`); `scripts/check.sh` is the gate. The repo is public: never commit personal emails or phone
 numbers, `.env` files or keys (`scripts/privacy_check.py` enforces it; see `AGENTS.md`).
 
 ## Project structure
@@ -75,14 +77,14 @@ src/
   index.css              Tailwind import, fonts, global styles, CSS variables
   pages/                 about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
   components/
-    Layout.tsx           Route layout
-    loading-screen.tsx, page-loading.ts, transitionRef.ts   Loading screen between pages
+    loading-screen.tsx, page-loading.ts   Loading screen of a page
     boot-screen.tsx, use-boot.ts
     playground/          Grid data and void config used by the home; also the previous home's grid, not shown by any page
     ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...
   features/about/        The About page: one file per tile, data.ts (what they show), about.css
   features/galaxy/       The home page (three.js): engine, camera, clips, shaders; settings in config.ts
-  features/shell/        Logo, dock and search around every page; make-thumbs.mjs makes the search pictures
+  features/shell/        Logo, dock, search and the open pages over the home; make-thumbs.mjs makes the small pictures
+                         pages-state.ts (addresses), layers.ts and movement.ts (opening, minimising), scroll-places.ts
   features/retro/        Retro intro scene (three.js) and CRT styles; not imported by any page yet
   data/                  projectData.json, designActivities.json
   app/dashboard/data.json   Home-grid project list (read by components/playground/grid-data.ts)

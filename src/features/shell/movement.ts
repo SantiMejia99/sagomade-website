@@ -29,17 +29,27 @@ export const dockButton = (path: string) =>
 export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let press: { at: number; spot: Spot } | null = null;
+let byKey = false;
+
+/** Moves focus, and shows where it went only to someone using the keyboard. Safari would show it after a tap or swipe too. */
+export function moveFocus(el: HTMLElement | null) {
+  const options: FocusOptions & { focusVisible?: boolean } = { preventScroll: true };
+  if (!byKey) options.focusVisible = false;
+  el?.focus(options);
+}
 
 /** Remembers what was pressed last, for a page to grow out of. */
 export function watchPresses() {
   const note = (spot: Spot) => (press = { at: performance.now(), spot });
   const onPointer = (e: PointerEvent) => {
+    byKey = false;
     const el = (e.target as Element).closest?.('a, button, [role="option"]');
     // A wide row in a list: its picture. Anywhere else, like the home's drawing: the size of a project there.
     if (el) note(spotOf(el.querySelector('img') ?? el));
     else note({ x: e.clientX, y: e.clientY, w: 160 });
   };
   const onKey = (e: KeyboardEvent) => {
+    byKey = true;
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const el = document.querySelector('.shell-option[aria-selected="true"]') ?? document.activeElement;
     if (el && el !== document.body) note(spotOf(el.querySelector('img') ?? el));

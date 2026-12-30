@@ -7,7 +7,7 @@ import { useIntroShowing } from '@/lib/intro';
 import '@/lib/leaving';
 import { usePageTitle } from '@/lib/use-page-title';
 import { PHONE_MAX } from './layout';
-import { dockButton, watchPresses } from './movement';
+import { dockButton, moveFocus, watchPresses } from './movement';
 import OpenPages, { type PageContent } from './OpenPages';
 import { HOME } from './pages-state';
 import { useScrollPlaces } from './scroll-places';
@@ -75,7 +75,7 @@ export default function Shell({ Page }: { Page: PageContent }) {
   // Give focus back once the page behind can take it again.
   useEffect(() => {
     if (searching) return;
-    opener.current?.focus({ preventScroll: true });
+    moveFocus(opener.current);
     opener.current = null;
   }, [searching]);
 
@@ -93,7 +93,7 @@ export default function Shell({ Page }: { Page: PageContent }) {
         (window.innerWidth > PHONE_MAX && before && leave?.how !== 'close' ? dockButton(before) : null) ??
         dockRef.current!.querySelector<HTMLElement>('[data-search]');
     } else target = document.querySelector<HTMLElement>('.shell-page[data-front]');
-    target?.focus({ preventScroll: true });
+    moveFocus(target);
   }, [front, leave]);
 
   useEffect(() => {

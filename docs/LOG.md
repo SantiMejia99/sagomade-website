@@ -420,3 +420,18 @@ Growing takes 0.7 s, was 0.6.
 checks pass on a build of current `main` with this change (mouse, keyboard, touch at 320 and 375 px, reduced motion, pop-up). `scripts/check.sh`: `all passed (no tests exist)`.
 **Decisions:** The logo's full size went from 24 to 20 px, otherwise it would still grow far more than the items beside it.
 **Open:** Branch `main-site/dock-rest-size`, not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.
+
+## 2026-12-30 · builder (Claude Code) · MR 024: pages open over the home, minimise to the dock
+**Asked:** Owner approved brief 024 and asked to merge PR 20 first, then to see this step on localhost before anything is pushed.
+**Did:** PR 20 merged (`ce16d67`), live site checked. Then step 4 of `docs/plans/windows-build.md`: the home stays alive behind the pages and rests while one covers it; pages grow out of what was
+pressed, can be minimised or closed from the dock, and come back as they were left; open pages come first in search. The browser's address is the only source of truth (`pages-state.ts`, 17 tests, now part of
+`scripts/check.sh`). `transitionRef.ts` and `Layout.tsx` are gone: a plain link or `navigate()` is enough to open a page.
+**Checked:** Headless Chrome on the built site. Opening, minimising, switching and closing: no frame over 17 ms on the last run (one frame of 33 ms in the run before). First opening lifts 0.59 s after the click
+(limit 0.9), About 0.40 s (limit 0.45). Covered home: 0 frames, 0 videos. Pages behind another: 0 frames of work. Scroll place, typed text and sliders kept. Double click, back while
+opening or closing, blocked page code, unknown addresses, reduced motion, no WebGL. 15 pictures in the dock at 768, 820 and 1440 px, no overlap with the logo; 320 and 375 px with one page open.
+17 addresses at 1440 and 375 px: 1,298 elements, none moved against the build before. Shared project link: no 3D code, no home videos.
+iPhone 16 Pro simulator (iOS 18.6): address bar folds, back swipe, turning the home sideways, 14 projects in a row without a reload.
+Lighthouse mobile, median of three, main and this branch: home 79 and 79, project 1 83 and 84; layout shift at most 0.018. First-load script +5.8 KB compressed.
+**Decisions:** The logo and dock stay visible above the page while it loads; PR 20's loading screen covered them. The dock keeps 112 px free beside the logo, because its outline needs that to draw fully; pictures
+that do not fit scroll sideways. After a tap, click or swipe the focus ring stays hidden; it shows for keyboard users.
+**Open:** Branch `main-site/pages-over-home`, not pushed; the owner looks on localhost first. Not checked in Safari on a Mac, in Firefox or on a real phone.
