@@ -28,14 +28,14 @@ The site has four parts:
   [Open-Meteo](https://open-meteo.com) (no key).
 - **Contact (`/contact`)**: contact details and availability (the route exists but is not linked from the nav).
 
-Every in-app navigation runs through a full-screen pixel-dissolve transition (GSAP).
+Pages open behind a terminal loading screen that matches the boot screen (`components/loading-screen.tsx`).
 
 ## Tech stack
 
 - [Vite 6](https://vite.dev) + [React 19](https://react.dev) + TypeScript (strict)
 - [React Router 7](https://reactrouter.com) with lazy-loaded routes
 - [Tailwind CSS 4](https://tailwindcss.com) via `@tailwindcss/vite`, plus `tw-animate-css`
-- [GSAP](https://gsap.com) (page transition), [Motion](https://motion.dev) (typing animation, chapter scrubber)
+- [Motion](https://motion.dev) (typing animation, chapter scrubber)
 - [three.js](https://threejs.org) with `@react-three/fiber` (retro intro scene, not wired in yet)
 - [Headless UI](https://headlessui.com) (dialogs), [lucide-react](https://lucide.dev) (icons)
 - [Vercel Analytics](https://vercel.com/docs/analytics) and Speed Insights
@@ -77,7 +77,8 @@ src/
   index.css              Tailwind import, fonts, global styles, CSS variables
   pages/                 about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
   components/
-    Layout.tsx, PixelPageTransition.tsx, transitionRef.ts   Route layout and page transition
+    Layout.tsx           Route layout
+    loading-screen.tsx, page-loading.ts, transitionRef.ts   Loading screen between pages
     boot-screen.tsx, use-boot.ts
     playground/          Grid data and void config used by the home; also the previous home's grid, not shown by any page
     ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...

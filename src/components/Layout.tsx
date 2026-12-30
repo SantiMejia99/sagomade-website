@@ -1,12 +1,12 @@
-import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Shell from '@/features/shell/Shell';
 import { usePageTitle } from '@/lib/use-page-title';
-import PixelPageTransition, { type PixelPageTransitionHandle } from './PixelPageTransition';
+import LoadingScreen, { PageSlot, type LoadingScreenHandle } from './loading-screen';
 import { transitionRef } from './transitionRef';
 
 export default function Layout() {
-  const ref = useRef<PixelPageTransitionHandle>(null);
+  const ref = useRef<LoadingScreenHandle>(null);
   usePageTitle();
 
   useEffect(() => {
@@ -24,12 +24,13 @@ export default function Layout() {
   }, [pathname, opened]);
 
   return (
-    <PixelPageTransition ref={ref} gridSize={12} animationStepDuration={0.6} pixelColor='#0d0d0d'>
+    <>
       <Shell>
-        <Suspense fallback={<div className='min-h-screen' />}>
+        <PageSlot key={pathname} path={pathname}>
           <Outlet />
-        </Suspense>
+        </PageSlot>
       </Shell>
-    </PixelPageTransition>
+      <LoadingScreen ref={ref} />
+    </>
   );
 }
