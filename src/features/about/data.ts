@@ -49,15 +49,6 @@ export const projectById = (id: number) => projects.find(p => p.id === id)!;
 /** The project the page opens on. */
 export const FIRST_PROJECT = projectById(12);
 
-/** The words of the opening sentence, and the project each one calls up. */
-export const kinds = [
-  { word: 'typefaces', id: 2 },
-  { word: 'packaging', id: 4 },
-  { word: 'books', id: 11 },
-  { word: 'brands', id: 14 },
-  { word: 'websites', id: 12 },
-];
-
 export const links = [
   { label: 'CV', href: 'https://drive.google.com/file/d/1r2jqilfmB_IEjn0m0e2fb13FWa9k1gEh/view?usp=drive_link' },
   { label: 'Portfolio', href: 'https://drive.google.com/file/d/1tW86KZ8NNzjFCEwM_KmDk92ou4kqWE_P/view?usp=drive_link' },

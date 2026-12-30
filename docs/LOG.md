@@ -420,3 +420,15 @@ Growing takes 0.7 s, was 0.6.
 checks pass on a build of current `main` with this change (mouse, keyboard, touch at 320 and 375 px, reduced motion, pop-up). `scripts/check.sh`: `all passed (no tests exist)`.
 **Decisions:** The logo's full size went from 24 to 20 px, otherwise it would still grow far more than the items beside it.
 **Open:** Branch `main-site/dock-rest-size`, not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.
+
+## 2026-12-30 · orchestrator (Claude Code) · MR 025: About leads with what he builds
+**Asked:** Owner, over five rounds on localhost: start with the products he builds, a typeface tile that is fun to use, games to take over and play, an interactive sentence, tiles that adapt to
+every width. Last round: the arrows should play the games "like a controller" and "feel smooth"; the other words stay visible on hover; smaller text. Then "Push, real names".
+**Did:** New in `src/features/about/`: `Arcade.tsx` and `games.ts` (four games on one board), `scenes.ts` (nine word animations), `shapes.ts` and `heap.ts` (letters as solid pieces with their own physics),
+`StackGame.tsx`, `Commits.tsx`, `Build.tsx`, `builds.ts` (products). `Uptime.tsx` works out its columns from its box. Brief: `docs/mrs/025-about-builds.md`.
+**Checked:** Chrome at 340 to 1920 px: no sideways scroll, nothing cut off. Each game ran ten simulated minutes on six board shapes. Keys, touch at 375 px, Tab and reduced motion pass. A game takes under
+3 ms of work a frame. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** What moves is drawn between the squares of the board, what stands still on them: jumping from square to square was what felt rough. The mouse only says that the arrow keys are meant for the game.
+Match Point's client is not named anywhere.
+**Open:** Not checked in Safari, Firefox or on a real phone. The last measurements ran at 30 frames a second, because the computer was saving battery. The search description of About still says "I make typefaces, packaging, books, brands
+and websites", the old opening line; new wording is the owner's to choose.

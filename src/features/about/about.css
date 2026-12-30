@@ -9,10 +9,11 @@
   --pad: 24px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   container-type: inline-size;
-  max-width: 1344px;
+  max-width: 1760px;
   margin-inline: auto;
-  padding: 72px 16px 64px;
+  padding: 72px clamp(16px, 3.3vw, 64px) 64px;
   color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
 }
 .about-grid {
   display: grid;
@@ -82,15 +83,18 @@
   color: inherit;
   text-decoration: none;
 }
+/* Only for who walks through the page with the Tab key. Nobody plays inside a frame. */
 .about :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+.about .about-grid:not([data-tabbed]) :focus-visible {
+  outline: none;
 }
 
 /* a finger slides sideways to point, and still scrolls the page up and down */
 .about-ticks,
 .about-strips,
-.about-alphabet,
 .about-rows,
 .about-logo .about-fill,
 .about-field,
@@ -132,34 +136,68 @@
 
 /* intro */
 .about-intro {
+  padding: 0;
+}
+/* the whole tile, so what comes out of a word has room */
+.about-says {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  min-height: 220px;
+  padding: var(--pad);
+  container-type: inline-size;
 }
-.about-intro h1 {
+.about-says h1 {
   margin: 0;
-  font-size: clamp(36px, 11cqw, 64px);
+  font-size: clamp(36px, 10.5cqw, 76px);
   line-height: 1;
   letter-spacing: -0.04em;
   font-weight: 700;
+  transition: color 0.25s;
 }
-.about-intro p {
-  max-width: 36ch;
-  font-size: 20px;
+.about-says p {
+  font-size: clamp(18px, 3.7cqw, 28px);
   line-height: 1.45;
-  text-wrap: pretty;
+  letter-spacing: -0.01em;
+  transition: color 0.25s;
 }
-.about .about-intro a {
-  background: linear-gradient(currentcolor, currentcolor) 0 100%/100% 1px no-repeat;
+.about-says p span {
+  white-space: nowrap;
+}
+.about .about-says p span > * {
+  display: inline-block;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+  --under: currentColor;
+  background: linear-gradient(var(--under), var(--under)) 0 96% / 100% 1.5px no-repeat;
   transition:
-    background-size 0.3s var(--ease),
-    color 0.15s;
+    color 0.25s,
+    background-size 0.3s var(--ease);
 }
-@media (hover: hover) {
-  .about .about-intro a:hover {
-    background-size: 100% 100%;
-    color: #191919;
-  }
+.about-says i {
+  display: inline-block;
+  font-style: normal;
+}
+/* one word speaks, the others are quiet but still show that they can */
+.about-says[data-on] :is(h1, p) {
+  color: #7c7c7c;
+}
+.about .about-says[data-on] p span > :not([data-on]) {
+  --under: color-mix(in srgb, currentColor 55%, transparent);
+  color: #b0b0b0;
+}
+.about .about-says p span > [data-on] {
+  background-size: 100% 3px;
+}
+.about-says canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* objects */
@@ -219,7 +257,7 @@
   outline-offset: -4px;
 }
 /* a dark band behind the ring, which would not show on the palest colour */
-.about .about-strips button:focus-visible {
+.about .about-grid[data-tabbed] .about-strips button:focus-visible {
   box-shadow: inset 0 0 0 6px #191919;
 }
 .about .about-strips [data-at] {
@@ -245,59 +283,266 @@
 
 /* typeface */
 .about-type .about-fill {
-  min-height: 96px;
-  display: flex;
-  align-items: flex-end;
+  touch-action: none;
 }
-.about-type input {
-  width: 100%;
-  height: 1em;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-family: 'Espacio Ideal';
-  line-height: 1;
-  text-transform: uppercase;
-  caret-color: currentcolor;
+.about-type [data-over] {
+  cursor: grab;
 }
-.about .about-type input:focus-visible {
-  outline: none;
+.about-type [data-holding] {
+  cursor: grabbing;
 }
-/* the whole tile shows that it takes the typing */
-.about-type:has(input:focus) {
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-.about-letter {
+.about-fill canvas,
+.about-board canvas,
+.about-tower canvas {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  font-family: 'Espacio Ideal';
-  line-height: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* takes the typing; the letters show it */
+.about-type input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  font-size: 16px;
   pointer-events: none;
 }
-.about-ruler {
-  position: absolute;
-  visibility: hidden;
-  white-space: pre;
-  font: 100px/1 'Espacio Ideal';
-  left: 0;
-  top: 0;
+.about-ways {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
 }
-.about-alphabet {
-  display: grid;
-  grid-template-columns: repeat(13, 1fr);
-  margin-top: 20px;
-}
-.about .about-alphabet button {
-  height: 32px;
-  font: 18px/1 'Espacio Ideal';
+.about-ways > span {
+  margin-right: 8px;
+  font-size: 14px;
   color: var(--dim);
-  transition: color 0.15s;
 }
-.about .about-alphabet [data-at] {
-  color: #191919;
+.about .about-ways button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--dim);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.about .about-ways [data-word] {
+  width: auto;
+  padding: 0 10px;
+  font-size: 14px;
+  background: #282828;
+  color: var(--ink);
+}
+.about .about-ways :disabled {
+  opacity: 0.4;
+}
+.about .about-ways [aria-pressed='true'] {
   background: var(--ink);
+  color: #191919;
+}
+.about .about-ways svg {
+  width: 16px;
+  fill: currentcolor;
+}
+/* 26 letters and a key to take one back: 9 x 3, 14 x 2 or one row */
+.about-keys {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  margin-top: 16px;
+}
+.about .about-keys button {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #262626;
+  font: 22px/1 'Espacio Ideal';
+  box-shadow: inset 0 -3px 0 #1f1f1f;
+}
+.about .about-keys svg {
+  width: 18px;
+  fill: currentcolor;
+}
+.about .about-keys button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .about .about-keys button:hover {
+    background: #333;
+  }
+}
+
+/* arcade */
+.about-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 14px;
+  border-radius: 6px;
+  outline-offset: 6px;
+}
+/* a finger scrolls the page past the board, until it has tapped it */
+.about-board {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.about-board[data-means='touch'] {
+  touch-action: none;
+}
+.about-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 32px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.about-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: -12px;
+}
+.about .about-foot button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.about .about-tabs [aria-pressed='true'] {
+  background: var(--ink);
+  color: #191919;
+}
+
+/* the keys of this game, lit while they are down */
+.about-pad {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.about-pad span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: #262626;
+  color: var(--dim);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease);
+}
+.about-pad span[data-key='fire'] {
+  width: 64px;
+}
+.about-pad span[data-down] {
+  background: var(--ink);
+  color: #191919;
+  transform: translateY(1px);
+  transition-duration: 0s;
+}
+.about-pad svg {
+  width: 12px;
+  height: 12px;
+}
+/* a finger plays on the board itself */
+@media (hover: none) {
+  .about-pad {
+    display: none;
+  }
+}
+
+/* code toolbox */
+.about-count {
+  position: absolute;
+  top: var(--pad);
+  right: var(--pad);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--dim);
+}
+.about .about-tower {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  margin: 12px calc(var(--pad) * -1) calc(var(--pad) * -1);
+  outline-offset: -4px;
+  touch-action: manipulation;
+}
+.about-tower > span {
+  position: relative;
+  flex: 1;
+}
+
+/* build */
+.about-console {
+  flex: 1;
+  margin-top: 14px;
+  min-height: 140px;
+  font:
+    13px/20px 'Geist Mono Variable',
+    ui-monospace,
+    monospace;
+}
+.about-console i {
+  font-style: normal;
+  color: #8a8a8a;
+}
+.about-cursor {
+  animation: about-blink 0.6s steps(2, jump-none) infinite;
+}
+@keyframes about-blink {
+  to {
+    opacity: 0;
+  }
+}
+.about .about-run {
+  height: 40px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--ink);
+  color: #191919;
+  transition: opacity 0.2s;
+}
+.about .about-run:disabled {
+  opacity: 0.35;
+}
+
+/* commits */
+.about-hour {
+  position: absolute;
+}
+.about-hour .about-square {
+  position: absolute;
+  background-color: #191919;
+}
+.about-hour[data-now] .about-square {
+  animation: about-breathe 2.4s ease-in-out infinite;
+}
+@keyframes about-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-hour .about-square,
+  .about-cursor {
+    animation: none !important;
+  }
 }
 
 /* toolbox */
@@ -365,18 +610,22 @@
   position: relative;
   z-index: 1;
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: flex-end;
-  gap: 24px;
+  gap: 5cqw;
   margin-top: 16px;
   pointer-events: none;
+  container-type: size;
 }
+/* as large as the tile lets it be */
 .about-hundred {
   flex: none;
   display: grid;
   grid-template-columns: repeat(10, 1fr);
-  gap: 3px;
-  width: 132px;
+  gap: 1.5%;
+  width: min(100cqh, 46cqw);
+  aspect-ratio: 1;
   pointer-events: auto;
   cursor: pointer;
 }
@@ -384,13 +633,15 @@
   aspect-ratio: 1;
   transition-delay: calc(var(--n) * 4ms);
 }
+.about-result .about-big {
+  font-size: min(44cqh, 19cqw);
+}
 .about-result p {
-  margin-top: 10px;
-  font-size: 16px;
-  line-height: 1.4;
-  max-width: 22ch;
+  margin-top: 0.6em;
+  font-size: clamp(14px, 3.4cqw, 20px);
+  line-height: 1.35;
   text-wrap: balance;
-  min-height: 2.8em;
+  min-height: 2.7em;
 }
 .about .about-over {
   position: absolute;
@@ -462,15 +713,19 @@
 .about-field {
   position: relative;
   flex: 1;
-  min-height: 180px;
+  min-height: 0;
 }
 .about-field > span {
   position: absolute;
   background: #191919;
   left: 0;
   bottom: 24px;
-  padding: 0 2px 2px 0;
-  transition: transform 0.7s var(--ease);
+}
+.about-field[data-filing] > span {
+  transition:
+    transform 0.7s var(--ease),
+    width 0.7s var(--ease),
+    height 0.7s var(--ease);
 }
 .about-field .about-square {
   width: 100%;
@@ -484,6 +739,7 @@
 }
 .about-field small {
   position: absolute;
+  white-space: nowrap;
   bottom: 0;
   font-size: 12px;
   line-height: 16px;
@@ -514,139 +770,201 @@
   transform: translate(2px, -2px);
 }
 
-@container (width < 40rem) {
+/* --- Three layouts. Every tile fills the box it gets, and its content is worked out from that box. --- */
+
+/* one column */
+@container (width < 36rem) {
+  .about-ways > span {
+    display: none;
+  }
+  /* always two lines, so the board under it never changes size in the middle of a game */
+  .about .about-arcade .about-note {
+    min-height: 40px;
+  }
+  /* two rows of names: the board keeps its size when a game starts */
+  .about-foot {
+    min-height: 64px;
+  }
+  .about-ways > [data-word]:nth-last-of-type(2) {
+    margin-left: auto;
+  }
+  .about .about-tabs button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .about-tabs {
+    margin-left: -8px;
+    gap: 0;
+  }
   .about .about-note {
     white-space: normal;
-    min-height: 40px;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
-  .about-hours {
-    flex: none;
-    height: 110px;
+  .about-arcade {
+    height: clamp(460px, 128cqw, 640px);
   }
-  .about-field {
-    flex: none;
-    height: 354px;
+  .about-type {
+    height: clamp(600px, 170cqw, 760px);
+  }
+  .about-stack {
+    height: clamp(340px, 96cqw, 480px);
+  }
+  .about-commits {
+    height: clamp(400px, 112cqw, 560px);
+  }
+  .about-uptime {
+    height: clamp(540px, 150cqw, 700px);
   }
   .about .about-entry {
-    min-height: 80px;
+    min-height: 40px;
+    -webkit-line-clamp: 2;
   }
-  .about-field small:nth-of-type(even) {
-    display: none;
+  .about-objects {
+    height: clamp(380px, 104cqw, 560px);
+  }
+  .about-tools {
+    height: 290px;
+  }
+  .about-results {
+    height: clamp(230px, 62cqw, 350px);
+  }
+  .about-palette {
+    height: 240px;
+  }
+  .about-toronto {
+    height: clamp(260px, 72cqw, 360px);
   }
 }
-/* the narrowest phones, where the widest letters and the results would not fit */
-@container (width < 20rem) {
-  .about .about-alphabet button {
-    font-size: 15px;
+
+@container (36rem <= width < 60rem) {
+  .about-commits .about-read {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
   }
-  .about-result {
-    gap: 16px;
+  .about-commits .about-big {
+    font-size: 44px;
   }
-  .about-hundred {
-    width: 92px;
+  .about-commits .about-read > p {
+    margin: 0;
+  }
+  .about-commits .about-split {
+    gap: 12px;
+    margin-top: 14px;
   }
 }
-@container (width >= 40rem) {
+@container (width >= 36rem) {
   .about-intro {
     grid-area: intro;
   }
-  .about-objects {
-    grid-area: objects;
+  .about-arcade {
+    grid-area: arcade;
   }
   .about-links {
     grid-area: links;
   }
-  .about-palette {
-    grid-area: palette;
+  .about-build {
+    grid-area: build;
   }
   .about-type {
     grid-area: type;
   }
+  .about-stack {
+    grid-area: stack;
+  }
+  .about-commits {
+    grid-area: commits;
+  }
+  .about-objects {
+    grid-area: objects;
+  }
   .about-tools {
     grid-area: tools;
-  }
-  .about-logo {
-    grid-area: logo;
   }
   .about-results {
     grid-area: results;
   }
-  .about-uptime {
-    grid-area: uptime;
+  .about-palette {
+    grid-area: palette;
   }
   .about-toronto {
     grid-area: toronto;
   }
-  .about-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      'intro intro' 'links links' 'objects objects' 'palette toronto' 'type type' 'tools tools' 'logo logo'
-      'results results' 'uptime uptime';
+  .about-logo {
+    grid-area: logo;
   }
-  .about-views {
+  .about-uptime {
+    grid-area: uptime;
+  }
+  .about-grid {
+    --row: max(280px, 40cqw);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows:
+      auto calc(var(--row) * 1.7) 270px calc(var(--row) * 1.5) var(--row) var(--row) var(--row) var(--row)
+      auto calc(var(--row) * 1.1);
+    grid-template-areas:
+      'intro intro'
+      'arcade arcade'
+      'links build'
+      'type type'
+      'stack commits'
+      'objects tools'
+      'objects results'
+      'palette toronto'
+      'logo logo'
+      'uptime uptime';
+  }
+  .about-type .about-ways,
+  .about-uptime .about-views {
     position: absolute;
     top: 20px;
     right: var(--pad);
     margin: 0;
   }
-  .about-split {
+  .about-uptime .about-split {
     flex-direction: row;
     gap: 32px;
   }
-  .about-read {
+  .about-uptime .about-read {
     flex: none;
-    width: 200px;
+    width: clamp(150px, 20cqw, 260px);
   }
-  .about-alphabet {
-    grid-template-columns: repeat(26, 1fr);
+  .about-keys {
+    grid-template-columns: repeat(14, 1fr);
   }
-  .about-hundred {
-    width: min(180px, 12cqw);
+  .about-keys [data-remove] {
+    grid-column: span 2;
+  }
+}
+@container (width >= 60rem) {
+  .about-grid {
+    --row: max(292px, calc((100cqw - 48px) / 4));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: var(--row) var(--row) calc(var(--row) * 1.3) repeat(5, var(--row));
+    grid-template-areas:
+      'arcade arcade intro intro'
+      'arcade arcade links build'
+      'type type type type'
+      'stack stack commits commits'
+      'objects objects tools tools'
+      'objects objects results results'
+      'logo logo palette toronto'
+      'uptime uptime uptime uptime';
   }
   .about-stage {
-    min-height: 340px;
-  }
-}
-/* tablets: tall enough for full-size squares, 30 in a column below 480px of chart and 15 above (Uptime.tsx) */
-@container (40rem <= width < 47.5rem) {
-  .about-field {
-    min-height: 354px;
-  }
-}
-@container (47.5rem <= width < 64rem) {
-  .about-field {
-    min-height: 220px;
-  }
-}
-@container (64rem <= width < 80rem) {
-  .about .about-alphabet button {
-    font-size: 14px;
-  }
-}
-@container (width >= 64rem) {
-  .about-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: max(292px, calc((100cqw - 48px) / 4));
-    grid-template-areas:
-      'objects objects intro intro'
-      'objects objects links palette'
-      'type type tools tools'
-      'logo logo results results'
-      'uptime uptime uptime toronto';
-  }
-  .about-fill,
-  .about-field,
-  .about-stage,
-  .about-intro {
     min-height: 0;
   }
-  .about-results .about-big {
-    font-size: clamp(56px, 6.6cqw, 88px);
+  .about-commits .about-split {
+    flex-direction: row;
+    gap: 24px;
   }
-  .about-result p {
-    font-size: 18px;
+  .about-commits .about-read {
+    flex: none;
+    width: 25%;
+  }
+  .about-keys {
+    grid-template-columns: repeat(28, 1fr);
   }
 }
