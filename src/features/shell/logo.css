@@ -3,8 +3,8 @@
 
 .lg {
   display: block;
-  width: 94px;
-  height: 24px;
+  width: 78px;
+  height: 20px;
   overflow: visible;
   fill: var(--shell-ink);
 }

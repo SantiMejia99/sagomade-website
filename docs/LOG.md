@@ -374,3 +374,12 @@ Lighthouse mobile, compressed like Vercel, two runs each: today's home 92 and 91
 the 3D code (4.7 s). Download 1.8 MB, today's home 5.5 to 6.7 MB.
 **Open:** Not pushed; the owner looks on localhost first. Safari and a real phone were checked before this merge, not after. `infinite-playground-grid.tsx` and `typing-animation.tsx` have no user left; remove them after
 this lands.
+
+## 2026-12-30 · builder (Claude Code) · Dock: larger at rest, smaller movement
+**Asked:** Owner: "I want to update the nav expanding on hover, it needs to feel smoother and have less travel, also on rest state the items are quite small, it needs to be more legible".
+**Did:** The logo and dock rest at 7/8 of their full size (was 2/3): About is 13 px, was 10. The logo goes from 14 to 20 px high, was 10.7 to 24, now the same on phones and desktops.
+Growing takes 0.7 s, was 0.6.
+**Checked:** No frames were dropped before either; the size of the movement was the problem. On hover About moves 16 px, was 40, and at most 1.3 px between two frames, was 4. Behaviour
+checks pass on a build of current `main` with this change (mouse, keyboard, touch at 320 and 375 px, reduced motion, pop-up). `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** The logo's full size went from 24 to 20 px, otherwise it would still grow far more than the items beside it.
+**Open:** Branch `main-site/dock-rest-size`, not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.
