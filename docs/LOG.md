@@ -104,6 +104,18 @@ Process audit: 5 fixes applied in sago-kit (`a218a64`): union-merge note, merge-
 **Decisions:** Root media scripts were not in the approved set, so they were left alone. No cleanup PR: no repo file changed.
 **Open:** See `docs/handoff/next.md`.
 
+## 2026-12-28 · Builder (Claude Code) · Galaxy home prototype (local only)
+**Asked:** Build section 5 of `docs/plans/experience-redesign.md` (on branch `main-site/performance`, not on main yet) as a local prototype at `/lab/galaxy`; leave the home untouched; measure both; no push, no PR.
+**Did:** New `src/features/galaxy/` plus the lazy route in `src/App.tsx`. One WebGL canvas (`three`), 14 clips each decoded once, fish-eye computed in the vertex shader (`lens.ts`), three levels, drag with momentum, readout on the project, plain link list for keyboard, screen readers, reduced motion and no WebGL. Tunables in `config.ts`, draft categories in `categories.ts`.
+Frame times, production build, visible Chrome 159 window, 1440x898 at 2x, M4 Pro at 120 Hz, same 4 s scripted drag, 3 runs each:
+home median 33.3 ms, slowest 5% average 39.7 ms (30 fps); prototype category level 8.3 / 9.3 ms, overview 8.3 / 9.3 ms (120 fps). Main-thread work per frame 5.95 ms against 0.76 ms.
+With the processor slowed 4x (2 runs): home 33.3 / 53.2 ms, prototype 8.3 / 9.3 ms.
+Cause on the home: 63 to 70 videos playing at once. With them paused the same drag runs at 8.3 / 9.3 ms.
+Download: 146 kB gzip more (572 kB raw), only on this route; the home requests none of it.
+`scripts/check.sh` -> all passed. Browser: 18 scripted checks at 1440 and 390 wide passed, console clean.
+**Decisions:** Plain `three` instead of `@react-three/fiber`: nothing here re-renders through React, so fiber would only add download. Lens in the vertex shader, not a screen filter: no blur, and pointer hits stay exact.
+**Open:** Owner has not judged the look, the categories or the scroll direction. Not tried on a real phone, in Safari or in Firefox. Clips are 480x376, so they look soft at project level.
+
 ## 2026-12-28 · orchestrator (Claude Code) · Site audit, MR 008 performance, redesign proposal
 **Asked:** Audit the site for stale or duplicate content and speed (Lighthouse), recommend a plan. Owner approved the plan and asked for a larger redesign (windows and dock, sidebar, story pages, graphics as components, galaxy home).
 **Did:** Baseline on the live site: home mobile 90, project 1 mobile 86, project 1 desktop 86 (layout shift 0.252), About mobile 87, home desktop 100, SEO 83 everywhere.
@@ -114,6 +126,75 @@ Wrote `docs/plans/experience-redesign.md` (proposal, not approved).
 **Open:** Audit findings for MR 009: the Impact pop-ups show the Research text (`projects-page.tsx`); project 7 shows the wine project's Problem and Process images (owner to supply); projects 13 and 14 share one Research pop-up text; the 404 page image is broken; `/placeholder.svg` is missing; nothing links to `/contact`; "Campaig" typo in project 7's category; dead scripts, images, CSS and data fields; 10 dev-only `npm audit` findings.
 SEO MR: per-page titles and descriptions, link previews, `robots.txt`, sitemap, real 404 status.
 
+## 2026-12-28 · Builder (Claude Code) · Galaxy prototype brought up to main (local only)
+**Asked:** Merge main after PR 10, re-check the prototype against the plan, measure again.
+**Did:** `git merge origin/main` (`6000ee3`), no conflicts. The merged plan is identical to the copy the prototype was built from. `scripts/check.sh` -> all passed; the 18 browser checks passed again.
+Frame times repeated on the merged build (same method, 3 runs each, machine load average about 7): home 33.3 ms median, slowest 5% average 34.4 ms; prototype category 8.3 / 9.3 ms, overview 8.3 / 9.3 ms. Medians match the first measurement; the home's slowest 5% was 39.7 ms then.
+**Decisions:** None.
+**Open:** Same as the prototype entry above.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype becomes an infinite grid of neurons (local only)
+**Asked (owner, after trying the prototype):** scroll around with the touchpad; feel like a brain and neurons, not outer space; keep the grid, professional and easy to read; make it infinite; stop cutting the animations to a circle.
+**Did:** Rebuilt `src/features/galaxy/` at `/lab/galaxy`; the current home is untouched. The 14 projects and one cell per draft category form a 5x4 block that repeats forever, each repeat shifted sideways; each project is placed near its category, computed from `categories.ts`.
+Two-finger scroll and mouse wheel pan both ways, pinch or Ctrl/Cmd + scroll zooms around the pointer, drag keeps its momentum, arrow keys step. Starts at reading distance.
+Each category is a neuron (`neurons.ts`) with a branch to each of its projects, routed through the gaps; pointing at a project or category fires it and dims the rest. Stars and dust removed. Category menu along the bottom.
+Clips show their whole 480x376 frame with the background removed in the shader. Measured: the old circle cut artwork in 9 of 14 clips.
+Same scripted 4 s drag, visible window 1440x898 at 2x, 120 Hz, median / slowest 5% average: home 33.3 / 34.3 ms, prototype reading 8.3 / 9.3, zoomed out 8.3 / 9.3 (3 runs each). CPU slowed 4x (2 runs): home 33.3 / 61.4, prototype 8.3 / 9.5 and 8.3 / 9.3.
+Download: 148 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 19 desktop and 8 phone and fallback checks passed, console clean.
+**Decisions:** Scroll pans and never zooms, so touchpad and mouse wheel behave the same. The view only lines itself up with a project when zoomed in on one; elsewhere it stays where it is left.
+**Open:** Owner has not judged this version. The Poss magazine clip runs out of its own video frame at moments: it now fades there, but only a new export fixes it. Not tried with a physical touchpad or phone, or in Safari or Firefox. Categories are still a draft. Clips look soft at project level.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype: neurons out, zoom back, projects float (local only)
+**Asked (owner):** remove the neuron visual but keep the UI; bring back the galaxy's zoom in and out; reach categories by zooming, not through a menu, or make the menu less intrusive; no container around a zoomed-in project, it should float in an endless void.
+**Did:** Removed the neurons (`neurons.ts`) and the category menu. Zoom has three stops again: everything, one category, one project. One gesture moves one stop, toward whatever is under the pointer. Trackpad pinch and mouse wheel zoom; two-finger scroll and drag still move around the endless grid.
+Each category's name is now large type in a cell of its own; inside a category the others dim and stand back. The bottom left corner only says where you are ("All / Packaging") and each step is a way back out.
+A zoomed-in project has no frame: it bobs and turns slightly toward the pointer, its text sits under it, and the other projects drift back into the dark, smaller with distance. Removed the grey oval baked into the Paradigm Shift clip in the shader (`clips.key` in `config.ts`).
+Same scripted 4 s drag, visible window 1440x898 at 2x, 120 Hz, 3 runs, median / slowest 5% average: home 33.3 / 34.3 ms; prototype 8.3 / 9.3 ms at all three stops. Not repeated with a slowed CPU.
+Download: 144 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 32 desktop, phone and fallback checks passed, console clean.
+**Decisions:** Mouse wheels zoom and trackpads scroll, told apart by how each reports its steps; when unsure it scrolls. It opens zoomed out, since zooming is now how categories are found.
+**Open:** Owner has not judged this version. Wheel and trackpad were simulated: not tried with real ones, on a real phone, or in Safari or Firefox. Categories are still a draft. Poss magazine still needs a new export; clips look soft at project level.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype: projects only, closer, hover back (local only)
+**Asked (owner):** the grid is too zoomed out; get rid of the categories and keep only the projects; the hover on projects is gone.
+**Did:** Removed categories everywhere (grid, corner, list, `categories.ts`, `names.ts`). Every cell of the endless grid is now a project, in the site's order, with copies kept as far apart as possible (`layout.ts`).
+It opens with projects about 260 px tall at 1440x900 (120 px before), 8 whole ones in view. Zoom has two stops: the grid and one floating project.
+Hover works across the grid: the project grows, turns toward the pointer and types its text, the others dim. Close up, the drifting projects respond too.
+Download: about 142 kB gzip more, only on this route. `scripts/check.sh` -> all passed. Browser: 32 desktop, phone and fallback checks passed, console clean.
+**Decisions:** No view further out than the opening one, since the owner found that too far.
+**Open:** Frame times not measured again on this version (the last one ran at 8.3 ms median). Owner has not judged it. Not tried with a real trackpad, mouse or phone, or in Safari or Firefox. Poss magazine needs a new export.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype: speed measured, clips fixed in Safari's engine (local only)
+**Asked (owner):** keep going; the open points were speed on the new version and trying it outside Chrome.
+**Did:** Speed, visible Chrome window 1440x862@2x, 120 Hz screen, 4 s drag, 3 runs each, median / average of the worst 5%: current home 33.3 / 34.2 ms; prototype grid 8.3 / 9.3 ms; prototype project 8.3 / 9.3 ms.
+Ran the page in a small WebKit window (WKWebView, the engine Safari uses) at 1440x900 and 390x844. Scroll, hover, pinch and going to a project work, 60 fps, console clean.
+Found there: clips stayed on their poster for 10 s or more. Files given as `<source>` tags with `preload='none'` did not start; the same files set through `src` started in about 30 ms.
+`clips.ts` now picks webm or mp4 once and sets `src`, with mp4 as the backup. All clips move within a second. `scripts/check.sh` -> all passed; the 32 Chrome checks pass again.
+**Decisions:** Current home left alone, as asked for this prototype.
+**Open:** The current home uses the same tags (`project-card.tsx`): 0 of 63 videos had started after 8 s in the same WebKit window. Not confirmed in Safari itself. In the test, `load()` or `preload='metadata'` also fixed it.
+Not tried: Safari itself, Firefox, a real trackpad, mouse or phone. Owner has not judged this version. Poss magazine needs a new export.
+
+## 2026-12-29 · Builder (Claude Code) · Boot-up loading screen and a flat black void (local only)
+**Asked (owner):** the load screen before home should feel like booting a computer or a terminal; remove the four lines in the top right of the background, the whole thing should feel like a void. Xcode is installed now.
+**Did:** New `src/components/boot-screen.tsx` (+ css, `use-boot.ts`) replaces `LoadingScreen-v2.tsx`, on the current home and on `/lab/galaxy`. Terminal text: screen size, each project as its picture really loads, "Void open", `> ENTER`, then the old hint line. In `/lab/galaxy` the projects then come on one by one.
+About 3 s on a fast connection (3.7 s before), once per visit as before; any key or click skips it; `?boot` in the address replays it; reduced motion shows the text at once.
+The lines: the screen glass had a diagonal highlight so faint that it drew as four diagonal steps (from the top left), and the edge shading drew as rings all around. `/lab/galaxy` now has one flat background; edge fading and scanlines are drawn on the projects only (`shaders.ts`).
+Current home: highlight off (`void-config.ts`), rings broken up with invisible grain (`playground.css`); its rounded glass and dark edges are still there.
+`index.html`: dark from the first frame (it was white until the stylesheet arrived) and a dark theme colour for browser bars.
+Checks: `scripts/check.sh` -> all passed. Chrome: 41 behaviour checks; 40 passed, and the scroll one only failed on a too strict zoom comparison (0.001 off while the opening drift ended; distances exact). iPhone 16 Pro simulator, Safari: boot, clips, drag, pinch and tap to a project work.
+Speed, visible Chrome window, 2 runs each, median / average of the worst 5%: home 33.3 / 42.4 ms, prototype grid 8.3 / 9.3, project 8.3 / 9.3.
+**Decisions:** Words, timing and layout of the boot text are a first proposal; all in `BOOT` at the top of `boot-screen.tsx`.
+**Open:** Owner has not judged it. Not tried on a real phone, trackpad or mouse, or in Firefox. Poss magazine needs a new export.
+
+## 2026-12-29 · Builder (Claude Code) · Galaxy prototype: smoother in Safari (local only)
+**Asked (owner):** still somewhat choppy in Safari. Likes the new look and feel, and the boot.
+**Did:** Measured in a WebKit window (Safari's engine, 1440x900@2x) while the grid moves. Three causes found:
+1. Copying clip pictures to the GPU: about 230 a second, near 1 ms each and sometimes far more when the machine is busy. With copies off, movement was perfectly smooth. `clips.ts` now times its own copies: where they are expensive it does about half as many while moving, middle of the screen first, and pauses after a stall. Chrome (0.1 ms a copy) keeps every update.
+2. Scrolling followed the fingers unevenly: speed changed 19% from frame to frame in a steady scroll, now 6%. `rig.ts` follows with a spring that carries its speed; `engine.ts` evens out Safari's rounded frame times.
+3. The agent had left the prototype running in the iPhone simulator and the app's browser, which competed for the video decoder. Closed.
+Final build, WebKit, idle machine: 60 fps, median 17 ms, slowest frame 19 ms, still and moving. The old build also held 60 fps then; on a busy machine it had 6 to 29% late frames, against 0 to 2% for the first, stricter version of this change. The final settings were not measured on a busy machine.
+Chrome: 120 fps, median 8.3 ms, before the last fix below. `scripts/check.sh` -> all passed; 41 Chrome checks passed.
+**Decisions:** Combining all clips into one picture was tried and is much slower in WebKit (24 to 31 ms a frame). Refreshing a clip's mipmaps less often makes it vanish in WebKit (two of three frames); do not try that again.
+**Open:** Not measured in Safari itself: its test tab stayed covered. WebKit drew at 60 fps on this 120 Hz screen, so Chrome will still look smoother. Real trackpad, phone and Firefox not tried. Poss magazine needs a new export.
 ## 2026-12-29 · side session (Claude Code) · Home grid: smooth panning in Safari
 **Asked:** Confirm in Safari that home clips stay on their poster, and fix it if so. The owner then reported that the clips move but panning is "extremely slow and laggy", and that is what was fixed.
 **Did:** Safari 27.2, production build: the poster bug did not reproduce (63 of 63 clips playing in 5 loads, about 0.5 to 1.3 s after the sources attach). The earlier WKWebView result was not reproduced or explained (compiling a test window needs the Xcode license accepted).
@@ -186,6 +267,24 @@ at 375 px (the type tester's controls), as before.
 **Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
 **Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
 
+## 2026-12-29 · Builder (Claude Code) · The galaxy prototype becomes the home (local only)
+**Asked (owner):** Safari is "smooth now"; then "Make it the home", on localhost first.
+**Did:** Merged `origin/main` (PRs 11, 13, 14) into the branch, no conflicts. `/` now shows `src/features/galaxy/galaxy-page.tsx`. `/lab/galaxy` redirects to `/`. The previous home moved to `src/pages/old-home.tsx` at `/lab/old-home`. Pressing the logo while already home zooms back out to all projects, without the page curtain. The menu is flat on the home, as it was in the prototype; its tilt belonged to the old home's curved glass. `window.__galaxy` (for the measuring scripts) exists on localhost only. README updated.
+Checks: `scripts/check.sh` -> all passed. Chrome: 16 of 16 new checks (links, logo, going back, direct addresses, 404, reduced motion) and 40 of 41 earlier ones; the other tested the old home's boot with reduced motion, which the new home skips, and still holds at `/lab/old-home`. Safari's engine: 60 fps, p95 18 ms while moving. iPhone simulator: home loads and shows its projects.
+**Decisions:** The old home stays until the owner says to remove it. It is not linked, but would be public once this is live.
+**Open:** Not pushed, no PR. Not tried on a real phone. Visitors with reduced motion now get a plain list and no boot. Poss magazine needs a new export. Before going live: keep or remove `/lab/old-home`.
+
+## 2026-12-29 · Builder (Claude Code) · New home: pull request opened
+**Asked (owner):** "Open the PR", after being told it would not be merged and that the code becomes public.
+**Did:** Pushed the branch as `main-site/galaxy-home` and opened PR 15 against `main`. Its Vercel checks passed. Not merged.
+**Open:** Owner tries the preview on a real phone, decides whether `/lab/old-home` stays, and exports Poss magazine again. Merge only when the owner says so.
+
+## 2026-12-29 · Builder (Claude Code) · New home: the old home's address removed
+**Asked (owner):** The preview "runs well" on their phone. They had been told that `/lab/old-home` would then come out of PR 15, before asking about merging.
+**Did:** Removed `src/pages/old-home.tsx`, its route, the menu tilt only it used, and `VOID.crt.navStrength`. `/lab/old-home` is now a 404. README updated.
+`scripts/check.sh` -> `privacy check: clean (528 files, all)`, `check.sh: all passed`. Headless Chrome on the built site: 16 of 16 navigation checks; 32 of 33 interaction and boot checks. The other expects a boot screen with reduced motion, which the new home skips by design.
+**Decisions:** The old grid's components stay in `src/components/playground/`, used by no page. The home still uses that folder's data, config and CSS, so clearing the rest is a separate cleanup.
+**Open:** Merge PR 15 only when the owner says so. Poss magazine needs a new export. `docs/plans/windows-build.md` expects the home to take `onOpen` and `paused`; the new home does not have those props yet.
 ## 2026-12-29 · builder (Claude Code) · MR 018: new logo, dock and search
 **Asked:** Owner: "Approve and build" (brief `docs/mrs/018-logo-dock-search.md`, step 2 of `docs/plans/windows-build.md`).
 **Did:** `src/features/shell/` holds the logo, dock and search from the prototype; `Layout.tsx` wraps every page in it and `NavigationMenu.tsx` is gone.
@@ -263,3 +362,15 @@ About uses its page's intro line.
 The tab title follows tiles, search, the dock, Back and Forward. With motion reduced, every element on 17 addresses sits where it does on `main`.
 `scripts/check.sh`: `privacy check: clean (580 files, all)`, `all passed (no tests exist)`.
 **Open:** Not pushed; the owner has to approve the wording. The Vercel preview has to prove the real 404s. Addresses are case sensitive now: `/About` answers 404.
+
+## 2026-12-29 · orchestrator (Claude Code) · New home (PR 15) fitted to the live site
+**Asked:** Owner: "Yes, show me", on fitting the new home to the live site and seeing it on localhost.
+**Did:** Merged `main` (header, About, search and sharing) into the new home. Three things that did not fit are fixed: the logo pressed while already home zooms back out again (`Shell.tsx` ignored
+it); the home leaves the keys alone while search is open (the arrows moved the grid instead of the text cursor); the boot screen tells the header when it is up.
+`NavigationMenu.tsx` and `LoadingScreen-v2.tsx` are gone.
+**Checked:** Chrome on a local server that follows `vercel.json`: 27 of 27 checks on boot, zoom, scroll, search, projects and Back, dock, phone touch and reduced motion. 17 addresses keep their own title and
+picture. With motion reduced, contact, the projects and the 404 page sit as on the live site. `scripts/check.sh`: `all passed (no tests exist)`.
+Lighthouse mobile, compressed like Vercel, two runs each: today's home 92 and 91, new home 81 and 80. First text at 2.2 to 2.3 s on both; the largest text of the new home is the hint line, which arrives with
+the 3D code (4.7 s). Download 1.8 MB, today's home 5.5 to 6.7 MB.
+**Open:** Not pushed; the owner looks on localhost first. Safari and a real phone were checked before this merge, not after. `infinite-playground-grid.tsx` and `typing-animation.tsx` have no user left; remove them after
+this lands.

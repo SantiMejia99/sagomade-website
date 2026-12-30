@@ -28,7 +28,8 @@ export default function Shell({ children }: { children: ReactNode }) {
 
   const go = useCallback(
     (path: string) => {
-      if (path === pathname) return;
+      // Already there: no transition. The home answers by zooming back out to all projects.
+      if (path === pathname) return navigate(path, { replace: true });
       const swap = () => navigate(path);
       if (transitionRef.current)
         transitionRef.current.navigate(swap, colorMap[Number(path.split('/projects/')[1])] ?? '#0d0d0d');

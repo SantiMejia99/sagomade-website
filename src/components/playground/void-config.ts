@@ -47,7 +47,7 @@ export const VOID = {
     cornerRadiusPhone: 20, // px, below 640 px wide
     vignette: 0.62, // edge darkness of the radial shading (was 0.55 before the CRT)
     vignetteInset: 0.55, // inner edge shadow strength (was 0.5)
-    highlightOpacity: 0.025, // faint diagonal glass highlight, top left
+    highlightOpacity: 0, // diagonal glass highlight, top left. Off: on this black it shows as four diagonal lines
     // Keep the point you grab under the pointer while dragging. The barrel's local gain is 1 - 3k r^2, so without this
     // a project grabbed near the edge slides out from under the pointer (at r = 0.9 it moves only 76% as fast).
     anchorDrag: true,

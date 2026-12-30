@@ -14,9 +14,10 @@ and design philosophy to potential clients and employers.
 
 The site has four parts:
 
-- **Home (`/`)**: a full-screen, endlessly pannable grid of project tiles floating in a dark void, curved like a CRT
-  screen. Drag, scroll or swipe in any direction; most tiles are looping video. Hovering a tile after a pause shows a
-  terminal-style readout; click a tile to open the case study. A short intro plays first.
+- **Home (`/`)**: a full-screen, endless grid of projects floating in a dark void, each a looping clip. Drag, scroll or
+  swipe in any direction; pinch or use the buttons to zoom in on a project, and click it to open the case study. A short
+  computer boot screen plays first, once per visit (`/?boot` replays it). Visitors who ask for reduced motion, or whose
+  browser has no WebGL 2, get a plain list of projects.
 - **Project pages (`/projects/:id`)**: case-study template rendered from `src/data/projectData.json` (overview, vision,
   problem, research, process, solution, impact, images and "deep dive" dialogs). On wide screens a chapter scrubber
   (tick rail on the left) jumps between sections. Typography projects also get an interactive type playground.
@@ -72,13 +73,14 @@ src/
   main.tsx               Entry point
   App.tsx                Router, lazy routes, Vercel Analytics / Speed Insights
   index.css              Tailwind import, fonts, global styles, CSS variables
-  pages/                 home.tsx, about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
+  pages/                 about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
   components/
     Layout.tsx, PixelPageTransition.tsx, transitionRef.ts   Route layout and page transition
-    LoadingScreen-v2.tsx
-    playground/          The home grid: infinite grid, project card, terminal readout, grid data and void config
+    boot-screen.tsx, use-boot.ts
+    playground/          Grid data and void config used by the home; also the previous home's grid, not shown by any page
     ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...
   features/about/        The About page: one file per tile, data.ts (what they show), about.css
+  features/galaxy/       The home page (three.js): engine, camera, clips, shaders; settings in config.ts
   features/shell/        Logo, dock and search around every page; make-thumbs.mjs makes the search pictures
   features/retro/        Retro intro scene (three.js) and CRT styles; not imported by any page yet
   data/                  projectData.json, designActivities.json

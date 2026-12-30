@@ -1,12 +1,12 @@
 import './App.css';
 import { lazy, useEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, useParams } from 'react-router-dom';
-import Home from './pages/home';
+import { BrowserRouter as Router, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import Contact from './pages/contact';
 import NotFound from './pages/NotFound';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/Layout';
+import Home from './features/galaxy/galaxy-page'; // its 3D code loads later
 
 // About and project pages pull in heavy deps (headlessui, projectData.json), so they load as separate chunks.
 const loadAbout = () => import('./pages/about');
@@ -51,6 +51,7 @@ function App() {
             <Route path='/about' element={<About />} />
             <Route path='/contact' element={<Contact />} />
             <Route path='/projects/:id' element={<ProjectPageWrapper />} />
+            <Route path='/lab/galaxy' element={<Navigate to='/' replace />} />
             <Route path='*' element={<NotFound />} />
           </Route>
         </Routes>
