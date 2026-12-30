@@ -432,3 +432,13 @@ every width. Last round: the arrows should play the games "like a controller" an
 Match Point's client is not named anywhere.
 **Open:** Not checked in Safari, Firefox or on a real phone. The last measurements ran at 30 frames a second, because the computer was saving battery. The search description of About still says "I make typefaces, packaging, books, brands
 and websites", the old opening line; new wording is the owner's to choose.
+
+## 2026-12-30 · orchestrator (Claude Code) · MR 026: remove what the old home left behind
+**Asked:** Owner: "Yes, clean up", on removing the leftover files and packages.
+**Did:** Looked for every file in `src` that the entry cannot reach and every package nothing imports. Removed the old home grid (4 files), `typing-animation.tsx`, `gsap` and `react-day-picker`. In shared files, removed the
+old grid's styles (`playground.css` keeps only the Geist Mono fonts), its layout code in `grid-data.ts` and the unused settings in `void-config.ts`. README and the implementer's notes follow.
+**Checked:** 18 addresses at 1440 and 375 px, before against after, with time and chance fixed: the phone size is identical, and on the desktop only the resting header differs, as it also does between two runs of the old
+version. The home's readout types the same text. No page errors. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** The layout code went too: it still ran on every page and stored `gridLayoutSeed` in the visitor's session for a grid that is gone. Styles are 5.8 kB smaller before compression, scripts 0.6 kB; the
+gain is less code, not speed. `src/features/retro/` stays, with `@react-three/fiber` and `@fontsource-variable/geist`, which only it needs.
+**Open:** What to do with the retro intro scene.
