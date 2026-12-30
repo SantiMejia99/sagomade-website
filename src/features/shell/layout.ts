@@ -6,16 +6,16 @@ export const BAR = {
   height: 40, // every button
   y: 8, // space above and below the buttons, in use and at rest. Beside them too, on a desktop
   restY: 6,
-  restScale: 2 / 3,
+  restScale: 7 / 8, // 13px text: readable, and close enough to full size that growing stays a small movement
   desktop: { edge: 8, restEdge: 6 }, // space left and right of the logo and dock, the same on both sides
   phone: { edge: 4, restEdge: 4 },
 };
 
 /** The logo's drawing, as in logo.css. At rest it shrinks further than its button, until it looks as tall as the search icon. */
 export const MARK = {
-  desktop: { width: 94, height: 24 },
-  phone: { width: 78, height: 20 },
-  rest: 10.7, // px high. The icon's box is 12px, its magnifying glass 10px
+  width: 78,
+  height: 20,
+  rest: 14, // px high. The icon's box is 16px, its magnifying glass 13px
 };
 
 export const IDLE = {
