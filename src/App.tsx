@@ -8,8 +8,7 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/Layout';
 
-// About and project pages pull in heavy deps (react-day-picker, headlessui,
-// projectData.json), so they load as separate chunks.
+// About and project pages pull in heavy deps (headlessui, projectData.json), so they load as separate chunks.
 const loadAbout = () => import('./pages/about');
 const loadProjectPage = () => import('./pages/projects/projects-page');
 const About = lazy(loadAbout);
