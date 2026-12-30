@@ -65,14 +65,12 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
   }, [logoRef, dockRef]);
 
   // One value from resting (0) to in use (1) drives size, position and the drawing, so they cannot drift apart.
-  const phone = width <= PHONE_MAX;
-  const { edge, restEdge } = phone ? BAR.phone : BAR.desktop;
-  const mark = phone ? MARK.phone : MARK.desktop;
-  const markRest = MARK.rest / (mark.height * BAR.restScale);
+  const { edge, restEdge } = width <= PHONE_MAX ? BAR.phone : BAR.desktop;
+  const markRest = MARK.rest / (MARK.height * BAR.restScale);
   const use = useMotionValue(1);
   const still = reduced || !placed;
   useEffect(() => {
-    const spring: Transition = still ? { duration: 0 } : { type: 'spring', duration: awake ? 0.6 : 0.9, bounce: 0 };
+    const spring: Transition = still ? { duration: 0 } : { type: 'spring', duration: awake ? 0.7 : 0.9, bounce: 0 };
     const running = animate(use, awake ? 1 : 0, spring);
     return () => running.stop();
   }, [awake, still, use]);
@@ -84,7 +82,7 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
   const dockX = useTransform(side, s => -s);
   const page = useTransform(() => {
     const size = scale.get();
-    const logoTo = 2 * side.get() + (widths.logo - mark.width * (1 - markScale.get())) * size;
+    const logoTo = 2 * side.get() + (widths.logo - MARK.width * (1 - markScale.get())) * size;
     const dockFrom = width - 2 * side.get() - widths.dock * size;
     return pagePath(width, logoTo, dockFrom, 2 * y.get() + BAR.height * size, 10 + 6 * use.get());
   });
