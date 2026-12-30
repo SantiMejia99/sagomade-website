@@ -186,6 +186,24 @@ at 375 px (the type tester's controls), as before.
 **Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
 **Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
 
+## 2026-12-29 · builder (Claude Code) · MR 018: new logo, dock and search
+**Asked:** Owner: "Approve and build" (brief `docs/mrs/018-logo-dock-search.md`, step 2 of `docs/plans/windows-build.md`).
+**Did:** `src/features/shell/` holds the logo, dock and search from the prototype; `Layout.tsx` wraps every page in it and `NavigationMenu.tsx` is gone.
+Opened pages start at their top, Back returns to the earlier place. The loading screen tells the dock when it ends (`src/lib/intro.ts`).
+About and project 2 were wider than a phone screen, which pushed the dock off the corner; their rows now wrap on narrow screens.
+Built site before against after, headless Chrome: 7,999 elements in 60 page and width combinations, nothing moved more than 1 px except those two pages on
+narrow screens. Mouse, keyboard, touch (320 and 375 px), reduced motion, loading screen and pop-up checks pass, console clean. iPhone simulator, Safari:
+dock, search with typing, project to project and home work. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** Closing search puts the page back where it was, because the iPhone keyboard scrolls it. Other notes are in the brief.
+**Open:** Not pushed; the owner looks on localhost first. Lighthouse mobile on project 1 is 83, was 84. Not checked in desktop Safari, Firefox or on a real phone.
+PR 12 (`main-site/project-sidebar`) still conflicts with `main`. `public/sago-logo-96.webp` and its `vercel.json` rule are unused now.
+
+## 2026-12-29 · builder (Claude Code) · MR 018: line removed, pushed, PR open
+**Asked:** Owner, after seeing it on localhost: "get rid of the vertical line between about and the magnifying glass, then push step 2".
+**Did:** Removed the line. About and search now sit 8 px apart, 4 px on phones, the same as the space around them; measured at 320, 375, 820, 1068 and 1440 px.
+Mouse, keyboard, touch, reduced motion, loading screen and pop-up checks rerun on the new build, all pass. `scripts/check.sh`: `all passed (no tests exist)`.
+`main` unchanged since the branch was cut. Branch pushed and PR opened.
+**Open:** Merge waits for the owner. The rest of the previous entry's open points still stand. The windows prototype still draws the line; step 4 must leave it out.
 ## 2026-12-29 · orchestrator (Claude Code) · MR 010: main merged in, PR 12 merging
 **Asked:** Owner: "Merge the sidebar once Vercel's check passes".
 **Did:** Vercel was green, but PR 13 and PR 14 had merged first and `projects-page.tsx` conflicted. Took `main`'s version of the page and put the
@@ -205,3 +223,34 @@ answer 404; `/about/` goes to `/about`. All pages open directly and by clicking 
 **Decisions:** Project text is the owner's own, unedited. Titles of projects carry no site name. The `/lab/galaxy` redirect is temporary (307).
 **Open:** Not pushed. The owner approves the wording listed in the brief. Real 404s need the Vercel preview. A new page now needs an entry in
 `page-meta.ts`, or its address answers 404.
+## 2026-12-29 · builder (Claude Code) · MR 018: main merged in, smaller resting logo
+**Asked:** Owner: "Merge step 2", then: "the logo when unhovered looks a bit large in comparison to the items on the right side, they need to be consistent".
+**Did:** PR 12 had merged first, so PR 16 conflicted, in this log only; `main` merged into the branch, both sides' entries kept. The resting logo is now
+10.7 px high (was 16), as tall as the drawn magnifying glass, with 14 px on both sides. Full size unchanged.
+**Checked:** Behaviour checks on the combined build pass, also the new section rail on project 1 at 1024 and 1440 px next to the dock and search.
+`scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** 12 px (the icon's box) still looked bigger than the icon, because the logo is solid. On screens that are not high density its stripes blur at rest.
+**Open:** The merge of PR 16 waits until the owner has seen the new size on localhost; these commits are not pushed yet.
+
+## 2026-12-29 · builder (Claude Code) · MR 023: About page as tiles
+**Asked:** Brief `docs/mrs/023-about-tiles.md`: write the owner's chosen About prototype (`a4d1ff3`) properly.
+**Did:** `src/features/about/` has one file per tile, `data.ts`, `weather.ts`, `hooks.ts` and `about.css` (class prefix `about-`); `src/pages/about.tsx` only
+mounts it. `calendar-heatmap.tsx` is gone; the `react-day-picker` package stays, now unused. README and About's search keywords updated.
+**Checked:** Built site against the running prototype, headless Chrome. Screenshots at 375, 768, 1100, 1440 and 1920 px: same page sizes, no difference apart from
+the dock's search icon (from `main`) and faint rounding on a few lines in some runs; videos hidden for this. 26 texts read during the same mouse
+tour are identical. 21 widths from 320 to 1920 px: no sideways scroll, nothing cut off, layout shift at most 0.0001 (the site font arriving in one line).
+Keyboard, touch at 375 px (tap, slide, and a scroll started on every tile), reduced motion, video loading, new-tab clicks and 375, 700 and 1150 px boxes in a wide
+window pass. Weather blocked, hanging, failing or malformed: the tile shows the time; Chrome itself still logs a failed request. axe: 0 violations.
+A separate Python count agrees: 232 sessions, 684 hours, tools 14, 12, 10, 7, 5, 2. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** On screens under 352 px the results squares and the alphabet are smaller than in the prototype, where they ran past the edge at 320 px. The Uptime and Toronto
+charts are sliders to a screen reader. What a finger picks there stays until the next touch elsewhere. The logo and the hundred squares are buttons, so
+the keyboard gets what hovering shows. The typeface waits for its font instead of showing in another one first.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. On touch, a result's "before" state is not
+reachable, as in the prototype.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 023: reviewed
+**Asked:** Owner, on the About prototype: "Yes, build it".
+**Did:** Read the whole diff against the brief. Two fixes: Uptime's squares on tablets (5 px, now 9 to 11) and the "before" of the two "less" results (0%, now 100%).
+**Checked:** Chrome at 320, 375, 700, 768, 820, 1024, 1100, 1440 and 1920 px: no sideways scroll, nothing cut off. Mouse, touch and keyboard pass; 28 tab stops.
+`scripts/check.sh`: `privacy check: clean (560 files, all)`, `all passed (no tests exist)`.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.

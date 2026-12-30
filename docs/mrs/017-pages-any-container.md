@@ -1,6 +1,6 @@
 # MR 017: Pages that work in any container
 
-**Status:** built, PR open; merge waits for the owner · **Branch:** `main-site/pages-any-container` · **PR title:** Let pages and the home grid run inside any container
+**Status:** merged 2026-12-29 (PR 13, `b1c2718`) · **Branch:** `main-site/pages-any-container` · **PR title:** Let pages and the home grid run inside any container
 **Written by:** builder session, for the owner · **Built by:** builder session (Claude Code)
 
 ## Goal

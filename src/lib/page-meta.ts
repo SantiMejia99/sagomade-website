@@ -36,15 +36,15 @@ function firstSentences(text: string): string {
 export const PAGES: PageMeta[] = [
   {
     path: '/',
-    title: SITE_NAME,
-    description: 'The Sago Made design portfolio: typefaces, packaging, catalogues, posters, branding and websites.',
+    title: `${SITE_NAME} | Santiago Mejia, designer in Toronto`,
+    description:
+      'The design portfolio of Santiago Mejia: typefaces, packaging, catalogues, posters, branding and websites.',
     image: SITE_IMAGE,
   },
   {
     path: '/about',
     title: `About | ${SITE_NAME}`,
-    description:
-      'About Sago Made: links to the CV, portfolio, LinkedIn and GitHub, and Design Uptime, a log of design sessions.',
+    description: 'Santiago Mejia, designer in Toronto. I make typefaces, packaging, books, brands and websites.',
     image: SITE_IMAGE,
   },
   {

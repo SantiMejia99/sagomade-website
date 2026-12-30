@@ -20,8 +20,9 @@ The site has four parts:
 - **Project pages (`/projects/:id`)**: case-study template rendered from `src/data/projectData.json` (overview, vision,
   problem, research, process, solution, impact, images and "deep dive" dialogs). On wide screens a chapter scrubber
   (tick rail on the left) jumps between sections. Typography projects also get an interactive type playground.
-- **About (`/about`)**: links (CV, portfolio, LinkedIn, GitHub) and a "Design Uptime" calendar heatmap of logged design
-  sessions from `src/data/designActivities.json`.
+- **About (`/about`)**: interactive tiles: links (CV, portfolio, LinkedIn, GitHub), the projects with their colours and
+  tools, the Espacio Ideal typeface to type with, results, the "Design Uptime" chart of logged design sessions from
+  `src/data/designActivities.json`, and Toronto's temperature today from [Open-Meteo](https://open-meteo.com) (no key).
 - **Contact (`/contact`)**: contact details and availability (the route exists but is not linked from the nav).
 
 Every in-app navigation runs through a full-screen pixel-dissolve transition (GSAP).
@@ -33,8 +34,7 @@ Every in-app navigation runs through a full-screen pixel-dissolve transition (GS
 - [Tailwind CSS 4](https://tailwindcss.com) via `@tailwindcss/vite`, plus `tw-animate-css`
 - [GSAP](https://gsap.com) (page transition), [Motion](https://motion.dev) (typing animation, chapter scrubber)
 - [three.js](https://threejs.org) with `@react-three/fiber` (retro intro scene, not wired in yet)
-- [react-day-picker](https://daypicker.dev) (heatmap), [Headless UI](https://headlessui.com) (dialogs),
-  [lucide-react](https://lucide.dev) (icons)
+- [Headless UI](https://headlessui.com) (dialogs), [lucide-react](https://lucide.dev) (icons)
 - [Vercel Analytics](https://vercel.com/docs/analytics) and Speed Insights
 
 ## Getting started
@@ -74,10 +74,12 @@ src/
   index.css              Tailwind import, fonts, global styles, CSS variables
   pages/                 home.tsx, about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
   components/
-    Layout.tsx, NavigationMenu.tsx, PixelPageTransition.tsx, transitionRef.ts   Route shell, nav and page transition
-    LoadingScreen-v2.tsx, calendar-heatmap.tsx
+    Layout.tsx, PixelPageTransition.tsx, transitionRef.ts   Route layout and page transition
+    LoadingScreen-v2.tsx
     playground/          The home grid: infinite grid, project card, terminal readout, grid data and void config
     ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...
+  features/about/        The About page: one file per tile, data.ts (what they show), about.css
+  features/shell/        Logo, dock and search around every page; make-thumbs.mjs makes the search pictures
   features/retro/        Retro intro scene (three.js) and CRT styles; not imported by any page yet
   data/                  projectData.json, designActivities.json
   app/dashboard/data.json   Home-grid project list (read by components/playground/grid-data.ts)
@@ -100,7 +102,7 @@ The `@/` import alias points to `src/` (configured in `vite.config.ts` and `tsco
 - **Page titles and descriptions**: `src/lib/page-meta.ts`. Projects take theirs from `title` and `overview`. A new page
   needs an entry there, or its address answers 404 on Vercel.
 - **Log a design session**: append `{ "date": "YYYY-MM-DD", "weight": <hours>, "entry": "..." }` to
-  `src/data/designActivities.json`. The most recent entry is shown by default on the About page.
+  `src/data/designActivities.json`. The totals and the chart on the About page follow.
 
 ## Deployment
 
