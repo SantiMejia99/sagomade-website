@@ -21,10 +21,11 @@ The site has four parts:
 - **Project pages (`/projects/:id`)**: case-study template rendered from `src/data/projectData.json` (overview, vision,
   problem, research, process, solution, impact, images and "deep dive" dialogs). On wide screens a chapter scrubber
   (tick rail on the left) jumps between sections. Typography projects also get an interactive type playground.
-- **About (`/about`)**: interactive tiles: a sentence whose words play small animations, the products being built as four
-  small games (arrow keys), links (CV, portfolio, LinkedIn, GitHub), a typeface to throw around, the code tools as a tower,
-  commits by hour, the projects with their colours and results, the "Design Uptime" chart of logged design sessions from
-  `src/data/designActivities.json`, and Toronto's temperature today from [Open-Meteo](https://open-meteo.com) (no key).
+- **About (`/about`)**: interactive tiles: a sentence whose words play small animations, the products being built as
+  four small games (arrow keys), links (CV, portfolio, LinkedIn, GitHub), a typeface to throw around, the code tools as
+  a tower, commits by hour, the projects with their colours and results, the "Design Uptime" chart of logged design
+  sessions from `src/data/designActivities.json`, and Toronto's temperature today from
+  [Open-Meteo](https://open-meteo.com) (no key).
 - **Contact (`/contact`)**: contact details and availability (the route exists but is not linked from the nav).
 
 Every in-app navigation runs through a full-screen pixel-dissolve transition (GSAP).
