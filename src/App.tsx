@@ -27,8 +27,7 @@ function lazyPage<P extends object>(load: () => Promise<{ default: ComponentType
   return { Page, preload };
 }
 
-// About and project pages pull in heavy deps (react-day-picker, headlessui,
-// projectData.json), so they load as separate chunks.
+// About and project pages pull in heavy deps (headlessui, projectData.json), so they load as separate chunks.
 const { Page: About, preload: loadAbout } = lazyPage(() => import('./pages/about'));
 const { Page: ProjectPage, preload: loadProjectPage } = lazyPage(() => import('./pages/projects/projects-page'));
 
@@ -51,7 +50,8 @@ function usePrefetchRoutes() {
 
 function ProjectPageWrapper() {
   const params = useParams<{ id: string }>();
-  return <ProjectPage params={{ id: params.id ?? '' }} />;
+  // Keyed, so going from one project to another starts the second one fresh.
+  return <ProjectPage key={params.id} params={{ id: params.id ?? '' }} />;
 }
 
 function App() {

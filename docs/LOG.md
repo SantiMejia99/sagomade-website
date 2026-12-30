@@ -267,6 +267,42 @@ at 375 px (the type tester's controls), as before.
 **Did:** `main` unchanged since the branch was cut. Diff read in full, `scripts/check.sh` rerun, branch pushed and PR opened.
 **Open:** Merge waits for the owner. PR 12 (`main-site/project-sidebar`) changes the same rail wrapper and hover card, so whichever merges second needs a merge by hand.
 
+## 2026-12-29 · Builder (Claude Code) · The galaxy prototype becomes the home (local only)
+**Asked (owner):** Safari is "smooth now"; then "Make it the home", on localhost first.
+**Did:** Merged `origin/main` (PRs 11, 13, 14) into the branch, no conflicts. `/` now shows `src/features/galaxy/galaxy-page.tsx`. `/lab/galaxy` redirects to `/`. The previous home moved to `src/pages/old-home.tsx` at `/lab/old-home`. Pressing the logo while already home zooms back out to all projects, without the page curtain. The menu is flat on the home, as it was in the prototype; its tilt belonged to the old home's curved glass. `window.__galaxy` (for the measuring scripts) exists on localhost only. README updated.
+Checks: `scripts/check.sh` -> all passed. Chrome: 16 of 16 new checks (links, logo, going back, direct addresses, 404, reduced motion) and 40 of 41 earlier ones; the other tested the old home's boot with reduced motion, which the new home skips, and still holds at `/lab/old-home`. Safari's engine: 60 fps, p95 18 ms while moving. iPhone simulator: home loads and shows its projects.
+**Decisions:** The old home stays until the owner says to remove it. It is not linked, but would be public once this is live.
+**Open:** Not pushed, no PR. Not tried on a real phone. Visitors with reduced motion now get a plain list and no boot. Poss magazine needs a new export. Before going live: keep or remove `/lab/old-home`.
+
+## 2026-12-29 · Builder (Claude Code) · New home: pull request opened
+**Asked (owner):** "Open the PR", after being told it would not be merged and that the code becomes public.
+**Did:** Pushed the branch as `main-site/galaxy-home` and opened PR 15 against `main`. Its Vercel checks passed. Not merged.
+**Open:** Owner tries the preview on a real phone, decides whether `/lab/old-home` stays, and exports Poss magazine again. Merge only when the owner says so.
+
+## 2026-12-29 · Builder (Claude Code) · New home: the old home's address removed
+**Asked (owner):** The preview "runs well" on their phone. They had been told that `/lab/old-home` would then come out of PR 15, before asking about merging.
+**Did:** Removed `src/pages/old-home.tsx`, its route, the menu tilt only it used, and `VOID.crt.navStrength`. `/lab/old-home` is now a 404. README updated.
+`scripts/check.sh` -> `privacy check: clean (528 files, all)`, `check.sh: all passed`. Headless Chrome on the built site: 16 of 16 navigation checks; 32 of 33 interaction and boot checks. The other expects a boot screen with reduced motion, which the new home skips by design.
+**Decisions:** The old grid's components stay in `src/components/playground/`, used by no page. The home still uses that folder's data, config and CSS, so clearing the rest is a separate cleanup.
+**Open:** Merge PR 15 only when the owner says so. Poss magazine needs a new export. `docs/plans/windows-build.md` expects the home to take `onOpen` and `paused`; the new home does not have those props yet.
+## 2026-12-29 · builder (Claude Code) · MR 018: new logo, dock and search
+**Asked:** Owner: "Approve and build" (brief `docs/mrs/018-logo-dock-search.md`, step 2 of `docs/plans/windows-build.md`).
+**Did:** `src/features/shell/` holds the logo, dock and search from the prototype; `Layout.tsx` wraps every page in it and `NavigationMenu.tsx` is gone.
+Opened pages start at their top, Back returns to the earlier place. The loading screen tells the dock when it ends (`src/lib/intro.ts`).
+About and project 2 were wider than a phone screen, which pushed the dock off the corner; their rows now wrap on narrow screens.
+Built site before against after, headless Chrome: 7,999 elements in 60 page and width combinations, nothing moved more than 1 px except those two pages on
+narrow screens. Mouse, keyboard, touch (320 and 375 px), reduced motion, loading screen and pop-up checks pass, console clean. iPhone simulator, Safari:
+dock, search with typing, project to project and home work. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** Closing search puts the page back where it was, because the iPhone keyboard scrolls it. Other notes are in the brief.
+**Open:** Not pushed; the owner looks on localhost first. Lighthouse mobile on project 1 is 83, was 84. Not checked in desktop Safari, Firefox or on a real phone.
+PR 12 (`main-site/project-sidebar`) still conflicts with `main`. `public/sago-logo-96.webp` and its `vercel.json` rule are unused now.
+
+## 2026-12-29 · builder (Claude Code) · MR 018: line removed, pushed, PR open
+**Asked:** Owner, after seeing it on localhost: "get rid of the vertical line between about and the magnifying glass, then push step 2".
+**Did:** Removed the line. About and search now sit 8 px apart, 4 px on phones, the same as the space around them; measured at 320, 375, 820, 1068 and 1440 px.
+Mouse, keyboard, touch, reduced motion, loading screen and pop-up checks rerun on the new build, all pass. `scripts/check.sh`: `all passed (no tests exist)`.
+`main` unchanged since the branch was cut. Branch pushed and PR opened.
+**Open:** Merge waits for the owner. The rest of the previous entry's open points still stand. The windows prototype still draws the line; step 4 must leave it out.
 ## 2026-12-29 · orchestrator (Claude Code) · MR 010: main merged in, PR 12 merging
 **Asked:** Owner: "Merge the sidebar once Vercel's check passes".
 **Did:** Vercel was green, but PR 13 and PR 14 had merged first and `projects-page.tsx` conflicted. Took `main`'s version of the page and put the
@@ -302,3 +338,77 @@ Checks: `scripts/check.sh` -> all passed. Chrome: 16 of 16 new checks (links, lo
 Slow code and slow pictures hold the matching line; a picture stuck for 4 s lets the page open. Blocked code shows a retry. No picture is downloaded twice. The home's
 boot screen has identical last-frame screenshots at three sizes. `scripts/check.sh`: all passed.
 **Open:** The owner looks on localhost; not pushed. Needs PR 15 first. Not tried in Safari, Firefox or on a phone.
+
+## 2026-12-29 · Claude Code (orchestrator, implementer agent) · MR 021: search and sharing
+**Asked:** Owner: "go ahead with this plan"; this is its SEO and sharing step.
+**Did:** Brief `docs/mrs/021-seo-sharing.md`, built on `main-site/seo-sharing`. `src/lib/page-meta.ts` holds the facts of all 17 addresses; the build
+(`scripts/page_files.ts`) writes an HTML file for each with title, description, canonical and share tags, plus `404.html`, `robots.txt` and
+`sitemap.xml`. `scripts/share_images.py` made 15 share pictures (28 to 198 KB). `vercel.json` lost its catch-all rewrite.
+**Checked:** On a local server that follows `vercel.json`: 17 addresses answer 200 with unique titles; unknown pages, unknown projects and missing media
+answer 404; `/about/` goes to `/about`. All pages open directly and by clicking without console errors. Against a build of `main` at 1440 px, 0 elements moved.
+**Decisions:** Project text is the owner's own, unedited. Titles of projects carry no site name. The `/lab/galaxy` redirect is temporary (307).
+**Open:** Not pushed. The owner approves the wording listed in the brief. Real 404s need the Vercel preview. A new page now needs an entry in
+`page-meta.ts`, or its address answers 404.
+## 2026-12-29 · builder (Claude Code) · MR 018: main merged in, smaller resting logo
+**Asked:** Owner: "Merge step 2", then: "the logo when unhovered looks a bit large in comparison to the items on the right side, they need to be consistent".
+**Did:** PR 12 had merged first, so PR 16 conflicted, in this log only; `main` merged into the branch, both sides' entries kept. The resting logo is now
+10.7 px high (was 16), as tall as the drawn magnifying glass, with 14 px on both sides. Full size unchanged.
+**Checked:** Behaviour checks on the combined build pass, also the new section rail on project 1 at 1024 and 1440 px next to the dock and search.
+`scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** 12 px (the icon's box) still looked bigger than the icon, because the logo is solid. On screens that are not high density its stripes blur at rest.
+**Open:** The merge of PR 16 waits until the owner has seen the new size on localhost; these commits are not pushed yet.
+
+## 2026-12-29 · builder (Claude Code) · MR 023: About page as tiles
+**Asked:** Brief `docs/mrs/023-about-tiles.md`: write the owner's chosen About prototype (`a4d1ff3`) properly.
+**Did:** `src/features/about/` has one file per tile, `data.ts`, `weather.ts`, `hooks.ts` and `about.css` (class prefix `about-`); `src/pages/about.tsx` only
+mounts it. `calendar-heatmap.tsx` is gone; the `react-day-picker` package stays, now unused. README and About's search keywords updated.
+**Checked:** Built site against the running prototype, headless Chrome. Screenshots at 375, 768, 1100, 1440 and 1920 px: same page sizes, no difference apart from
+the dock's search icon (from `main`) and faint rounding on a few lines in some runs; videos hidden for this. 26 texts read during the same mouse
+tour are identical. 21 widths from 320 to 1920 px: no sideways scroll, nothing cut off, layout shift at most 0.0001 (the site font arriving in one line).
+Keyboard, touch at 375 px (tap, slide, and a scroll started on every tile), reduced motion, video loading, new-tab clicks and 375, 700 and 1150 px boxes in a wide
+window pass. Weather blocked, hanging, failing or malformed: the tile shows the time; Chrome itself still logs a failed request. axe: 0 violations.
+A separate Python count agrees: 232 sessions, 684 hours, tools 14, 12, 10, 7, 5, 2. `scripts/check.sh`: `all passed (no tests exist)`.
+**Decisions:** On screens under 352 px the results squares and the alphabet are smaller than in the prototype, where they ran past the edge at 320 px. The Uptime and Toronto
+charts are sliders to a screen reader. What a finger picks there stays until the next touch elsewhere. The logo and the hundred squares are buttons, so
+the keyboard gets what hovering shows. The typeface waits for its font instead of showing in another one first.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. On touch, a result's "before" state is not
+reachable, as in the prototype.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 023: reviewed
+**Asked:** Owner, on the About prototype: "Yes, build it".
+**Did:** Read the whole diff against the brief. Two fixes: Uptime's squares on tablets (5 px, now 9 to 11) and the "before" of the two "less" results (0%, now 100%).
+**Checked:** Chrome at 320, 375, 700, 768, 820, 1024, 1100, 1440 and 1920 px: no sideways scroll, nothing cut off. Mouse, touch and keyboard pass; 28 tab stops.
+`scripts/check.sh`: `privacy check: clean (560 files, all)`, `all passed (no tests exist)`.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 021: brought up to date, shown to the owner
+**Asked:** Owner: "Show me", on seeing the search and sharing update on localhost.
+**Did:** Merged `main` (new shell, MR 023) into the branch; one conflict, the imports in `Layout.tsx`. New wording in `src/lib/page-meta.ts`: the home title and description name the owner, and
+About uses its page's intro line.
+**Checked:** Local server that follows `vercel.json`: 17 addresses with a unique title, description, canonical address and share picture, 0 failures; unknown pages, project ids and media answer 404.
+The tab title follows tiles, search, the dock, Back and Forward. With motion reduced, every element on 17 addresses sits where it does on `main`.
+`scripts/check.sh`: `privacy check: clean (580 files, all)`, `all passed (no tests exist)`.
+**Open:** Not pushed; the owner has to approve the wording. The Vercel preview has to prove the real 404s. Addresses are case sensitive now: `/About` answers 404.
+
+## 2026-12-29 · orchestrator (Claude Code) · New home (PR 15) fitted to the live site
+**Asked:** Owner: "Yes, show me", on fitting the new home to the live site and seeing it on localhost.
+**Did:** Merged `main` (header, About, search and sharing) into the new home. Three things that did not fit are fixed: the logo pressed while already home zooms back out again (`Shell.tsx` ignored
+it); the home leaves the keys alone while search is open (the arrows moved the grid instead of the text cursor); the boot screen tells the header when it is up.
+`NavigationMenu.tsx` and `LoadingScreen-v2.tsx` are gone.
+**Checked:** Chrome on a local server that follows `vercel.json`: 27 of 27 checks on boot, zoom, scroll, search, projects and Back, dock, phone touch and reduced motion. 17 addresses keep their own title and
+picture. With motion reduced, contact, the projects and the 404 page sit as on the live site. `scripts/check.sh`: `all passed (no tests exist)`.
+Lighthouse mobile, compressed like Vercel, two runs each: today's home 92 and 91, new home 81 and 80. First text at 2.2 to 2.3 s on both; the largest text of the new home is the hint line, which arrives with
+the 3D code (4.7 s). Download 1.8 MB, today's home 5.5 to 6.7 MB.
+**Open:** Not pushed; the owner looks on localhost first. Safari and a real phone were checked before this merge, not after. `infinite-playground-grid.tsx` and `typing-animation.tsx` have no user left; remove them after
+this lands.
+
+## 2026-12-30 · orchestrator (Claude Code) · MR 019: loading screen fitted to the live site
+**Asked:** Owner: "Yes, show me", on fitting the project loading screen to the live site and seeing it on localhost.
+**Did:** Merged `main` (header, About, search and sharing, new home) into the branch. `PageSlot` sits inside `Shell` and `LoadingScreen` after it; the boot screen still tells the header when it is up;
+`PixelPageTransition.tsx` and `NavigationMenu.tsx` are gone. No change to the loading screen itself.
+**Checked:** Headless Chrome on the built site, local server that follows `vercel.json`. From click to the dark lifting: first open of a project 691 to 718 ms (limit 900), repeat opens and other pages 336 to 381 ms
+(limit 450). Opened from the grid, search, the dock, the logo and an About square; double click, taps, keys, wheel, Back and Forward; Cmd+K does nothing while the screen is up. `Page` and `Picture` say OK only
+after the file arrived; a stuck picture lets go after 4 s; blocked page code shows "Not loaded" and a key press recovers. The boot screen passes through the same 26 states as on `main`, same picture.
+No image downloaded twice on two projects. Home 27 of 27 checks, 17 addresses keep their own title and picture, 16 pages sit where they do on the live site.
+Lighthouse mobile on `/projects/7`, one run each: `main` 92, this branch 93. `scripts/check.sh`: `privacy check: clean (596 files, all)`, `all passed (no tests exist)`.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. `gsap` has no user left in `src/`; remove the package in the clean-up.

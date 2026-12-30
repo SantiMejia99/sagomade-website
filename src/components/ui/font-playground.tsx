@@ -81,8 +81,8 @@ export default function TypographyPlayground({ fontWeight = '400' }: { fontWeigh
     <div className='space-y-2'>
       {/* Top Control Panel - Outside the frame */}
       <div className='px-6 py-4 bg-background/95 backdrop-blur-lg'>
-        <div className='flex items-center justify-between'>
-          <div className='flex items-center gap-8'>
+        <div className='flex items-center justify-between @max-[42.5rem]:flex-wrap @max-[42.5rem]:gap-4'>
+          <div className='flex items-center gap-8 @max-[42.5rem]:flex-wrap @max-[42.5rem]:gap-4'>
             <div className='flex items-center gap-4'>
               <span className='text-sm font-medium text-muted-foreground'>Size</span>
               <div className='flex items-center gap-2'>
@@ -174,12 +174,12 @@ export default function TypographyPlayground({ fontWeight = '400' }: { fontWeigh
 
       {/* Bottom Control Panel - Outside the frame */}
       <div className='px-8 py-4 bg-background/95 backdrop-blur-lg'>
-        <div className='grid grid-cols-2 gap-8'>
+        <div className='grid grid-cols-2 gap-8 @max-[22rem]:grid-cols-1'>
           {/* Text Controls */}
           <div className='space-y-4'>
             <div className='grid grid-cols-[auto_1fr] items-center gap-4'>
               <span className='text-sm font-medium text-muted-foreground'>Columns</span>
-              <div className='flex items-center gap-2'>
+              <div className='flex items-center gap-2 @max-[22rem]:flex-wrap'>
                 {(['single', 'double', 'triple'] as const).map(col => (
                   <Button
                     key={col}
@@ -195,7 +195,7 @@ export default function TypographyPlayground({ fontWeight = '400' }: { fontWeigh
             </div>
             <div className='grid grid-cols-[auto_1fr] items-center gap-4'>
               <span className='text-sm font-medium text-muted-foreground'>Color Mode</span>
-              <div className='flex items-center gap-2'>
+              <div className='flex items-center gap-2 @max-[22rem]:flex-wrap'>
                 {(['white', 'black'] as const).map(mode => (
                   <Button
                     key={mode}

@@ -2,7 +2,7 @@
 
 **Status:** prototype, for the owner to look at on localhost · **Branch:** `main-site/project-loading` · **PR title:** Open project pages with the terminal loading screen
 **Written by:** orchestrator · **Built by:** `implementer` agent
-**Base:** `main` with `main-site/galaxy-home` (PR 15) merged in, because the boot screen lives there. Not mergeable before PR 15.
+**Base:** `main`, with the new home (PR 15) in it.
 
 ## Goal
 Opening a project should feel like the same computer that booted the site. Today a random pixel wipe (1.2 s, fixed) is followed by a one
@@ -71,4 +71,4 @@ timings as the boot screen's opening lines. Once per visit.
 - Diff read in full by the orchestrator. `App.tsx` was not on the scope list: plain `lazy()` holds its fallback for 300 ms, which broke the 450 ms limit.
 - "Lifts" is when the dark starts to open; it is gone about 520 ms later.
 - `gsap` has no user left in `src/` here, but stays in `package.json`: removing it is a separate step.
-- `Layout.tsx` will conflict with PR 16: keep its `Shell`, put `PageSlot` inside it and `LoadingScreen` after it.
+- Fitted to `main` after PRs 15 to 18: `PageSlot` sits inside `Shell`, `LoadingScreen` after it, so the dark also covers the logo and dock. All acceptance checks were run again there.

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getProjectMedia, projectsArray } from '@/components/playground/grid-data';
+import { setIntroShowing } from '@/lib/intro';
+import { BOOT, pad } from './use-boot';
 import '@/components/playground/playground.css';
 import './boot-screen.css';
-import { BOOT, pad } from './use-boot';
 
 // The pieces the loading screen of the other pages is made of too.
 
@@ -50,6 +51,13 @@ const START: Progress = { head: 0, projects: 0, ready: false, typed: 0, leaving:
 export default function BootScreen({ onOpen, onDone }: { onOpen: () => void; onDone: () => void }) {
   const [at, setAt] = useState(START);
   const pictures = usePictures();
+
+  // The logo and dock wait until the screen is gone.
+  useEffect(() => {
+    setIntroShowing(true);
+    return () => setIntroShowing(false);
+  }, []);
+
   const callbacks = useRef({ onOpen, onDone });
   useEffect(() => {
     callbacks.current = { onOpen, onDone };

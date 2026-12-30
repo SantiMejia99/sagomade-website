@@ -21,8 +21,9 @@ The site has four parts:
 - **Project pages (`/projects/:id`)**: case-study template rendered from `src/data/projectData.json` (overview, vision,
   problem, research, process, solution, impact, images and "deep dive" dialogs). On wide screens a chapter scrubber
   (tick rail on the left) jumps between sections. Typography projects also get an interactive type playground.
-- **About (`/about`)**: links (CV, portfolio, LinkedIn, GitHub) and a "Design Uptime" calendar heatmap of logged design
-  sessions from `src/data/designActivities.json`.
+- **About (`/about`)**: interactive tiles: links (CV, portfolio, LinkedIn, GitHub), the projects with their colours and
+  tools, the Espacio Ideal typeface to type with, results, the "Design Uptime" chart of logged design sessions from
+  `src/data/designActivities.json`, and Toronto's temperature today from [Open-Meteo](https://open-meteo.com) (no key).
 - **Contact (`/contact`)**: contact details and availability (the route exists but is not linked from the nav).
 
 Pages open behind a terminal loading screen that matches the boot screen (`components/loading-screen.tsx`).
@@ -34,8 +35,7 @@ Pages open behind a terminal loading screen that matches the boot screen (`compo
 - [Tailwind CSS 4](https://tailwindcss.com) via `@tailwindcss/vite`, plus `tw-animate-css`
 - [Motion](https://motion.dev) (typing animation, chapter scrubber)
 - [three.js](https://threejs.org) with `@react-three/fiber` (retro intro scene, not wired in yet)
-- [react-day-picker](https://daypicker.dev) (heatmap), [Headless UI](https://headlessui.com) (dialogs),
-  [lucide-react](https://lucide.dev) (icons)
+- [Headless UI](https://headlessui.com) (dialogs), [lucide-react](https://lucide.dev) (icons)
 - [Vercel Analytics](https://vercel.com/docs/analytics) and Speed Insights
 
 ## Getting started
@@ -68,22 +68,25 @@ public/
   videos/grid/           Home-grid loops (mp4, webm) and posters
   intro/                 Placeholder images for the retro intro scene
   projects/<slug>/       Case-study images, referenced from projectData.json
+  share/                 1200 x 630 pictures for link previews
 src/
   main.tsx               Entry point
   App.tsx                Router, lazy routes, Vercel Analytics / Speed Insights
   index.css              Tailwind import, fonts, global styles, CSS variables
   pages/                 about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
   components/
-    Layout.tsx, NavigationMenu.tsx   Route shell and nav
+    Layout.tsx           Route layout
     loading-screen.tsx, page-loading.ts, transitionRef.ts   Loading screen between pages
-    boot-screen.tsx, use-boot.ts, calendar-heatmap.tsx
+    boot-screen.tsx, use-boot.ts
     playground/          Grid data and void config used by the home; also the previous home's grid, not shown by any page
     ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...
+  features/about/        The About page: one file per tile, data.ts (what they show), about.css
   features/galaxy/       The home page (three.js): engine, camera, clips, shaders; settings in config.ts
+  features/shell/        Logo, dock and search around every page; make-thumbs.mjs makes the search pictures
   features/retro/        Retro intro scene (three.js) and CRT styles; not imported by any page yet
   data/                  projectData.json, designActivities.json
   app/dashboard/data.json   Home-grid project list (read by components/playground/grid-data.ts)
-  lib/                   utils (cn)
+  lib/                   utils (cn), page titles and descriptions, page scroller
 tools/grid-animations/   Render scripts and sources for the animated grid stills (not part of the site build)
 docs/                    Workflow: LOG.md, handoff, MR briefs, plans, ADRs (see AGENTS.md)
 ```
@@ -97,10 +100,15 @@ The `@/` import alias points to `src/` (configured in `vite.config.ts` and `tsco
   `public/videos/grid/`.
 - **Add or replace a project image**: run `python3 scripts/image_variants.py` (needs `cwebp`) and commit the 800 px and
   1600 px copies and `src/data/imageManifest.json` it writes, so phones load the small copy.
+- **After adding a case study or changing its hero image**: run `python3 scripts/share_images.py` (macOS, needs `cwebp`)
+  and commit `public/share/`, the pictures link previews show. The build stops if a project has none.
+- **Page titles and descriptions**: `src/lib/page-meta.ts`. Projects take theirs from `title` and `overview`. A new page
+  needs an entry there, or its address answers 404 on Vercel.
 - **Log a design session**: append `{ "date": "YYYY-MM-DD", "weight": <hours>, "entry": "..." }` to
-  `src/data/designActivities.json`. The most recent entry is shown by default on the About page.
+  `src/data/designActivities.json`. The totals and the chart on the About page follow.
 
 ## Deployment
 
-Deployed on Vercel from `main`. `vercel.json` rewrites every path except `/assets/` to `index.html` so client-side
-routes work on refresh, and sets how long browsers cache static files.
+Deployed on Vercel from `main`. The build writes an HTML file for every page, plus `404.html`, `robots.txt` and
+`sitemap.xml` (`scripts/page_files.ts`); Vercel serves those files, and any other address gets `404.html` with
+status 404. `vercel.json` drops trailing slashes and sets how long browsers cache static files.

@@ -1,0 +1,206 @@
+/* The logo and dock, which grow out of the screen's top corners. One button: 40px high, 10px radius, 18px icons. On hover its
+   stripes close to solid, like the striped halves of the logo.
+   Unlayered on purpose: it has to win over index.css's unlayered button, link and img rules. */
+
+/* How far a button's stripes have closed: 0 is open, 4px is solid. Registered so that it can animate. */
+@property --shell-stripe {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.shell-root,
+.shell-search {
+  --shell-ink: #f4efe9;
+  --shell-void: #0d0d0d;
+  --shell-size: 40px;
+  --shell-radius: 10px;
+
+  color: var(--shell-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shell-root :focus-visible {
+  outline: 2px solid var(--shell-ink);
+  outline-offset: -2px;
+}
+
+/* ── The one button ── */
+
+.shell-btn {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--shell-size);
+  height: var(--shell-size);
+  padding: 0 12px;
+  border-radius: var(--shell-radius);
+  background: repeating-linear-gradient(
+    to top,
+    var(--shell-stripe-ink, var(--shell-ink)) 0 var(--shell-stripe),
+    transparent var(--shell-stripe) 4px
+  );
+  color: var(--shell-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    --shell-stripe 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.18s;
+}
+
+.shell-btn:has(> svg:not(.lg)) {
+  width: var(--shell-size);
+  padding: 0;
+}
+
+.shell-btn svg:not(.lg) {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+
+@media (hover: hover) {
+  .shell-btn:hover {
+    --shell-stripe: 4px;
+
+    color: var(--shell-void);
+  }
+}
+
+/* ── Logo and dock ── */
+
+/* Above the pages and the section rail (40), under the loading screen and the pop-ups (50). */
+.shell-line,
+.shell-bar {
+  position: fixed;
+  top: 0;
+  z-index: 45;
+}
+
+.shell-line {
+  left: 0;
+  pointer-events: none;
+}
+
+.shell-surround {
+  fill: var(--shell-void);
+}
+
+.shell-hairline {
+  fill: none;
+  stroke: var(--shell-ink);
+  stroke-opacity: 0.22;
+  stroke-width: 0.5px;
+}
+
+.shell-bar {
+  display: flex;
+  align-items: center;
+  height: var(--shell-size);
+}
+
+.shell-logo {
+  transform-origin: 0 0;
+}
+
+/* Shrinks toward the button's left side, so the space beside it stays. */
+.shell-mark {
+  transform-origin: 0 50%;
+}
+
+/* The logo has its own hover instead of the stripes. */
+.shell-logo .shell-btn:hover {
+  --shell-stripe: 0px;
+
+  color: var(--shell-ink);
+}
+
+.shell-dock {
+  gap: 8px; /* the same as the space around the dock */
+  transform-origin: 100% 0;
+}
+
+/* The page on screen: the square the case studies use between their facts, under its button. */
+.shell-dock .shell-btn[aria-current]::after {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  background: currentcolor;
+  content: '';
+}
+
+/* The shortcut, written out like the grid's readout. */
+.shell-hint {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  display: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--shell-void);
+  font:
+    400 12px/1 'Geist Mono Variable',
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.shell-root[data-awake] .shell-btn:focus-visible + .shell-hint {
+  display: block;
+  animation: shell-type 0.24s steps(var(--n)) both;
+}
+
+@media (hover: hover) {
+  .shell-root[data-awake] .shell-btn:hover + .shell-hint {
+    display: block;
+    animation: shell-type 0.24s steps(var(--n)) both;
+  }
+}
+
+@keyframes shell-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A finger needs 44px, also while the bar rests at two thirds of its size: 66px of its own. */
+@media (pointer: coarse) {
+  .shell-root .shell-btn::before {
+    position: absolute;
+    inset: -4px 0;
+    content: '';
+  }
+
+  .shell-root:not([data-awake]) .shell-btn::before {
+    inset: -9px -2px -19px;
+  }
+}
+
+@media (max-width: 767px) {
+  .lg {
+    width: 78px;
+    height: 20px;
+  }
+
+  .shell-logo .shell-btn {
+    padding: 0 10px;
+  }
+
+  .shell-dock {
+    gap: 4px;
+  }
+}

@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import Shell from '@/features/shell/Shell';
+import { usePageTitle } from '@/lib/use-page-title';
 import LoadingScreen, { PageSlot, type LoadingScreenHandle } from './loading-screen';
 import { transitionRef } from './transitionRef';
-import SagoNavigation from './NavigationMenu';
 
 export default function Layout() {
   const ref = useRef<LoadingScreenHandle>(null);
+  usePageTitle();
 
   useEffect(() => {
     transitionRef.current = ref.current;
@@ -23,10 +25,11 @@ export default function Layout() {
 
   return (
     <>
-      <SagoNavigation />
-      <PageSlot key={pathname} path={pathname}>
-        <Outlet />
-      </PageSlot>
+      <Shell>
+        <PageSlot key={pathname} path={pathname}>
+          <Outlet />
+        </PageSlot>
+      </Shell>
       <LoadingScreen ref={ref} />
     </>
   );

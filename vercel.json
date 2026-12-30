@@ -1,4 +1,6 @@
 {
+  "trailingSlash": false,
+  "redirects": [{ "source": "/lab/galaxy", "destination": "/", "permanent": false }],
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -11,12 +13,6 @@
     {
       "source": "/sago-logo-96\\.webp",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/((?!assets/).*)",
-      "destination": "/index.html"
     }
   ]
 }
