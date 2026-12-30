@@ -34,7 +34,8 @@ function usePrefetchRoutes() {
 
 function ProjectPageWrapper() {
   const params = useParams<{ id: string }>();
-  return <ProjectPage params={{ id: params.id ?? '' }} />;
+  // Keyed, so going from one project to another starts the second one fresh.
+  return <ProjectPage key={params.id} params={{ id: params.id ?? '' }} />;
 }
 
 function App() {

@@ -22,7 +22,7 @@ step 5 is merged.
 
 ## Steps
 
-### 1. Pages that work in any container (medium, no visible change): brief `docs/mrs/017-pages-any-container.md`
+### 1. Pages that work in any container (merged 2026-12-29, PR 13): brief `docs/mrs/017-pages-any-container.md`
 - `projects-page.tsx`: follow the scroll container it is in, not `window`; find its headings through refs, because two open projects share the
   same ids; watch its own content for size changes, not `document.body`.
 - `about.tsx` (months), `chapter-scrubber.tsx` (card side) and the pages' `md:`/`lg:` classes: follow the container's width.
@@ -33,7 +33,7 @@ step 5 is merged.
   same two props, so either home fits.
 - **Done when:** screenshots of all pages at 1440, 1068 and 375 px match the version before.
 
-### 2. New frame, logo, dock and search (medium, visible)
+### 2. New logo, dock and search (medium, visible): brief `docs/mrs/018-logo-dock-search.md`
 - Replaces `NavigationMenu.tsx`: hairline corners, small logo with Swap, dock with About and Search, Cmd/Ctrl + K. Pages still open as they do today.
 - **Done when:** every page is reachable by mouse, touch and keyboard, and nothing hides behind the corners at 375 px.
 

@@ -73,10 +73,11 @@ src/
   index.css              Tailwind import, fonts, global styles, CSS variables
   pages/                 home.tsx, about.tsx, contact.tsx, NotFound.tsx, projects/projects-page.tsx
   components/
-    Layout.tsx, NavigationMenu.tsx, PixelPageTransition.tsx, transitionRef.ts   Route shell, nav and page transition
+    Layout.tsx, PixelPageTransition.tsx, transitionRef.ts   Route layout and page transition
     LoadingScreen-v2.tsx, calendar-heatmap.tsx
     playground/          The home grid: infinite grid, project card, terminal readout, grid data and void config
     ui/                  Generic primitives: button, image, detail-dialog, chapter-scrubber, typing-animation, ...
+  features/shell/        Logo, dock and search around every page; make-thumbs.mjs makes the search pictures
   features/retro/        Retro intro scene (three.js) and CRT styles; not imported by any page yet
   data/                  projectData.json, designActivities.json
   app/dashboard/data.json   Home-grid project list (read by components/playground/grid-data.ts)

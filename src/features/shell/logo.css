@@ -1,0 +1,33 @@
+/* The logo. On hover solid halves open into stripes and striped halves close, letter by letter. data-on is set while it is
+   hovered or focused, and kept long enough to finish. */
+
+.lg {
+  display: block;
+  width: 94px;
+  height: 24px;
+  overflow: visible;
+  fill: var(--shell-ink);
+}
+
+/* Taller than its row, so solid halves show no seams at any size. */
+.lg-row {
+  transform: scaleY(1.2);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--l) * 45ms + var(--r) * 12ms);
+}
+
+.lg-row[data-striped],
+.lg[data-on] .lg-row {
+  transform: scaleY(0.5);
+}
+
+.lg[data-on] .lg-row[data-striped] {
+  transform: scaleY(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-row {
+    transition: none;
+  }
+}
