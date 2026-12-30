@@ -610,6 +610,17 @@
     min-height: 340px;
   }
 }
+/* tablets: tall enough for full-size squares, 30 in a column below 480px of chart and 15 above (Uptime.tsx) */
+@container (40rem <= width < 47.5rem) {
+  .about-field {
+    min-height: 354px;
+  }
+}
+@container (47.5rem <= width < 64rem) {
+  .about-field {
+    min-height: 220px;
+  }
+}
 @container (64rem <= width < 80rem) {
   .about .about-alphabet button {
     font-size: 14px;

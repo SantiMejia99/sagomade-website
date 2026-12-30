@@ -237,3 +237,10 @@ charts are sliders to a screen reader. What a finger picks there stays until the
 the keyboard gets what hovering shows. The typeface waits for its font instead of showing in another one first.
 **Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone. On touch, a result's "before" state is not
 reachable, as in the prototype.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 023: reviewed
+**Asked:** Owner, on the About prototype: "Yes, build it".
+**Did:** Read the whole diff against the brief. Two fixes: Uptime's squares on tablets (5 px, now 9 to 11) and the "before" of the two "less" results (0%, now 100%).
+**Checked:** Chrome at 320, 375, 700, 768, 820, 1024, 1100, 1440 and 1920 px: no sideways scroll, nothing cut off. Mouse, touch and keyboard pass; 28 tab stops.
+`scripts/check.sh`: `privacy check: clean (560 files, all)`, `all passed (no tests exist)`.
+**Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.

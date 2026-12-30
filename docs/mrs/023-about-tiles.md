@@ -1,6 +1,6 @@
 # MR 023: About page as tiles
 
-**Status:** building · **Branch:** `main-site/about-tiles` · **PR title:** Rebuild About as interactive tiles
+**Status:** built, waiting for the owner to look at it on localhost · **Branch:** `main-site/about-tiles` · **PR title:** Rebuild About as interactive tiles
 **Written by:** orchestrator · **Built by:** `implementer` agent
 **Base:** `main` at `b152248` (has the new logo, dock and search). Replaces MR 020, which the owner turned down; its branch is not merged.
 
@@ -56,3 +56,6 @@ The design log and results are already public on the site. The weather request h
 sees the visitor's IP address.
 
 ## Review notes (filled by /end)
+- Diff read in full by the orchestrator and tested again in Chrome at 320 to 1920 px with mouse, touch and keyboard.
+- Changed in review: on tablets the Uptime squares were 5 px, now 9 to 11; the "before" of the two "less" results read 0%, now 100%.
+- `react-day-picker` has no user left in `src/`; removing the package is a separate step.

@@ -15,7 +15,7 @@ export default memo(function Results() {
 
   // "76% less" leaves 24 of the hundred squares.
   const less = result.after < result.before;
-  const percent = before ? (less ? 0 : result.before) : less ? result.before - result.after : result.after;
+  const percent = before ? result.before : less ? result.before - result.after : result.after;
   const words = before ? 'before the work started' : text;
   const shown = useRunning(percent);
   const filled = before ? result.before : result.after;
