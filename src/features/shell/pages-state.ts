@@ -54,4 +54,4 @@ export function visit(pages: Pages, path: string, known: boolean, leave?: Leave)
 }
 
 /** Where minimising or closing the front page leads: the page that was behind it, or the home. */
-export const behind = ({ front, up }: Pages) => up.filter(p => p !== front).at(-1) ?? HOME;
+export const behind = ({ front, up }: Pages) => without(up, front ?? HOME).pop() ?? HOME;

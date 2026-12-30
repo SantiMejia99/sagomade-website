@@ -1,12 +1,12 @@
 import './App.css';
-import { lazy, useEffect, useState, type ComponentType } from 'react';
-import { BrowserRouter as Router, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { lazy, memo, useEffect, useState, type ComponentType } from 'react';
+import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import Contact from './pages/contact';
 import NotFound from './pages/NotFound';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
-import Layout from './components/Layout';
-import Home from './features/galaxy/galaxy-page'; // its 3D code loads later
+import { projectIdOf } from './features/shell/pages-state';
+import Shell from './features/shell/Shell';
 
 /**
  * Like lazy(), but a page whose code is already here renders at once. lazy() always shows its fallback first, and React
@@ -48,11 +48,14 @@ function usePrefetchRoutes() {
   }, []);
 }
 
-function ProjectPageWrapper() {
-  const params = useParams<{ id: string }>();
-  // Keyed, so going from one project to another starts the second one fresh.
-  return <ProjectPage key={params.id} params={{ id: params.id ?? '' }} />;
-}
+/** The page at an address. The home is not one of them: it is always there, behind them. */
+const SitePage = memo(function SitePage({ path }: { path: string }) {
+  const project = projectIdOf(path);
+  if (project) return <ProjectPage params={{ id: project }} />;
+  if (path === '/about') return <About />;
+  if (path === '/contact') return <Contact />;
+  return <NotFound />;
+});
 
 function App() {
   usePrefetchRoutes();
@@ -63,14 +66,8 @@ function App() {
       <SpeedInsights />
       <Router basename='/'>
         <Routes>
-          <Route element={<Layout />}>
-            <Route path='/' element={<Home />} />
-            <Route path='/about' element={<About />} />
-            <Route path='/contact' element={<Contact />} />
-            <Route path='/projects/:id' element={<ProjectPageWrapper />} />
-            <Route path='/lab/galaxy' element={<Navigate to='/' replace />} />
-            <Route path='*' element={<NotFound />} />
-          </Route>
+          <Route path='/lab/galaxy' element={<Navigate to='/' replace />} />
+          <Route path='*' element={<Shell Page={SitePage} />} />
         </Routes>
       </Router>
     </>

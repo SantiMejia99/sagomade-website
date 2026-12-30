@@ -8,18 +8,35 @@ import {
   type MouseEvent,
   type RefObject,
 } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type Transition } from 'motion/react';
+import {
+  animate,
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type Transition,
+} from 'motion/react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Mail, Minus, Search, X } from 'lucide-react';
+import { projectsArray } from '@/components/playground/grid-data';
 import Logo from './Logo';
 import { pagePath, STRIP } from './bar-path';
 import { BAR, MARK, PHONE_MAX } from './layout';
+import { HOME, projectIdOf, type Leave } from './pages-state';
+import { thumbFor } from './thumbs';
+import { isKnownPage } from './use-pages';
 
 /** How long the logo's hover takes to run through all four letters. */
 const LOGO_MS = 500;
 
 const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
-const HINT = `/ Search ${SHORTCUT}`;
+
+const nameOf = (path: string) => {
+  const id = projectIdOf(path);
+  if (id) return projectsArray.find(p => String(p.id) === id)?.header ?? 'page';
+  return { '/about': 'About', '/contact': 'Contact' }[path] ?? 'page';
+};
 
 const subscribeResize = (notify: () => void) => {
   window.addEventListener('resize', notify);
@@ -30,29 +47,35 @@ const useWindowWidth = () => useSyncExternalStore(subscribeResize, () => window.
 type Props = {
   logoRef: RefObject<HTMLDivElement | null>;
   dockRef: RefObject<HTMLElement | null>;
-  /** The address of the page on screen. */
-  path: string;
+  /** The page in front, or null for the home. */
+  front: string | null;
+  open: readonly string[];
   awake: boolean;
+  onLogo: () => void;
   onGo: (path: string) => void;
+  onPutAway: (how: Leave['how']) => void;
   onSearch: () => void;
 };
 
 /**
- * The logo and the dock, each growing out of its own corner of the screen. They shrink toward their corners at rest and
+ * The logo and the dock with the open pages, each growing out of its own corner of the screen. They shrink toward their corners at rest and
  * never leave. One path cuts both out of the page and draws the hairline around them.
  */
-export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearch }: Props) {
+export default function SystemBar({ logoRef, dockRef, front, open, awake, onLogo, onGo, onPutAway, onSearch }: Props) {
   const width = useWindowWidth();
   const reduced = useReducedMotion();
-  const [widths, setWidths] = useState({ logo: 0, dock: 0 });
+  const [widths, setWidths] = useState({ logo: 0, dock: 0, fixed: 0 });
   const [placed, setPlaced] = useState(false);
   const pressed = useRef<HTMLElement | null>(null);
 
-  // The drawing follows the width of the logo and dock, which changes when the font arrives.
+  // The drawing follows the width of the logo and dock, which changes with the open pages and when the font arrives.
   useLayoutEffect(() => {
     const logo = logoRef.current!;
     const dock = dockRef.current!;
-    const measure = () => setWidths({ logo: logo.offsetWidth, dock: dock.offsetWidth });
+    const measure = () => {
+      const tray = dock.querySelector<HTMLElement>('.shell-tray')?.offsetWidth ?? 0;
+      setWidths({ logo: logo.offsetWidth, dock: dock.offsetWidth, fixed: dock.offsetWidth - tray });
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(logo);
@@ -65,7 +88,11 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
   }, [logoRef, dockRef]);
 
   // One value from resting (0) to in use (1) drives size, position and the drawing, so they cannot drift apart.
-  const { edge, restEdge } = width <= PHONE_MAX ? BAR.phone : BAR.desktop;
+  const phone = width <= PHONE_MAX;
+  const { edge, restEdge } = phone ? BAR.phone : BAR.desktop;
+  // The dock stops short of the logo. Past that the open pages scroll inside it, always whole pictures.
+  const room = width - 2 * edge - widths.logo - BAR.apart - widths.fixed;
+  const trayMax = Math.max(1, Math.floor(room / BAR.step)) * BAR.step;
   const markRest = MARK.rest / (MARK.height * BAR.restScale);
   const use = useMotionValue(1);
   const still = reduced || !placed;
@@ -88,6 +115,36 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
   });
   const surround = useTransform(page, d => `M-1 -1H${width + 1}V${2 * STRIP}H-1Z${d}`);
   const lineOpacity = useTransform(use, u => 0.45 + 0.55 * u);
+
+  // The names of the buttons without text, under the one pointed at.
+  const [hint, setHint] = useState<{ text: string; right: number } | null>(null);
+  const showHint = (text: string, el: Element) => {
+    const dock = dockRef.current!.getBoundingClientRect();
+    setHint({ text: `/ ${text}`, right: (dock.right - el.getBoundingClientRect().right) / scale.get() });
+  };
+  const named = (text: string) => ({
+    onPointerEnter: (e: React.PointerEvent) => e.pointerType !== 'touch' && showHint(text, e.currentTarget),
+    onPointerLeave: () => setHint(null),
+    onFocus: (e: React.FocusEvent) => e.currentTarget.matches(':focus-visible') && showHint(text, e.currentTarget),
+    onBlur: () => setHint(null),
+  });
+  // The button it belonged to may be gone.
+  useEffect(() => setHint(null), [front, open]);
+
+  // Keeps the picture of the page in front in sight, also once a new one has grown to its size.
+  const showFront = useCallback(() => {
+    dockRef.current
+      ?.querySelector('.shell-tray [aria-current]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }, [dockRef]);
+  useEffect(showFront, [front, showFront]);
+
+  const grow = {
+    initial: reduced ? { opacity: 0 } : { opacity: 0, width: 0 },
+    animate: reduced ? { opacity: 1 } : { opacity: 1, width: 'auto' },
+    exit: reduced ? { opacity: 0 } : { opacity: 0, width: 0 },
+    transition: { duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] as const },
+  };
 
   // The logo's effect always gets to finish, however short the hover.
   const [logoOn, setLogoOn] = useState(false);
@@ -119,12 +176,15 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
     },
   };
 
-  // Real links, so that opening in a new tab works; a plain click goes through the page transition.
-  const go = (to: string) => (e: MouseEvent) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    onGo(to);
-  };
+  // Real links, so that opening in a new tab works.
+  const go =
+    (to: string, act: () => void = () => onGo(to)) =>
+    (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      act();
+    };
+  const pictures = phone ? [] : open.filter(path => path !== '/about');
 
   return (
     <header className='shell-root' data-awake={awake || undefined}>
@@ -135,12 +195,12 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
 
       <motion.div ref={logoRef} className='shell-bar shell-logo' style={{ left: 0, x: side, y, scale }} {...pressing}>
         <Link
-          to='/'
+          to={HOME}
           className='shell-btn'
           aria-label='Sago Made, home'
-          aria-current={path === '/' ? 'page' : undefined}
+          aria-current={front === null ? 'page' : undefined}
           draggable={false}
-          onClick={go('/')}
+          onClick={go(HOME, onLogo)}
           onPointerEnter={e => e.pointerType !== 'touch' && logoStart()}
           onPointerLeave={logoStop}
           onFocus={e => e.currentTarget.matches(':focus-visible') && logoStart()}
@@ -159,27 +219,86 @@ export default function SystemBar({ logoRef, dockRef, path, awake, onGo, onSearc
         style={{ right: 0, x: dockX, y, scale }}
         {...pressing}
       >
+        <AnimatePresence initial={false}>
+          {front !== null && (
+            <motion.div key='controls' className='shell-controls' {...grow}>
+              {!phone && isKnownPage(front) && (
+                <button
+                  type='button'
+                  className='shell-btn'
+                  aria-label={`Minimise ${nameOf(front)}`}
+                  onClick={() => onPutAway('minimise')}
+                  {...named('Minimise')}
+                >
+                  <Minus aria-hidden />
+                </button>
+              )}
+              <button
+                type='button'
+                className='shell-btn'
+                aria-label={`Close ${nameOf(front)}`}
+                onClick={() => onPutAway('close')}
+                {...named('Close')}
+              >
+                <X aria-hidden />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <Link
           to='/about'
           className='shell-btn'
-          aria-current={path === '/about' ? 'page' : undefined}
+          data-page='/about'
+          aria-current={front === '/about' ? 'page' : undefined}
           draggable={false}
           onClick={go('/about')}
         >
           About
         </Link>
+        <ul className='shell-tray' aria-label='Open pages' style={{ maxWidth: trayMax }}>
+          <AnimatePresence initial={false}>
+            {pictures.map(path => {
+              const thumb = thumbFor(path);
+              return (
+                <motion.li key={path} {...grow} onAnimationComplete={showFront}>
+                  <Link
+                    to={path}
+                    className='shell-btn shell-thumb'
+                    data-page={path}
+                    aria-label={nameOf(path)}
+                    aria-current={front === path ? 'page' : undefined}
+                    draggable={false}
+                    onClick={go(path)}
+                    {...named(nameOf(path))}
+                  >
+                    {thumb ? <img src={thumb} alt='' width={28} height={28} draggable={false} /> : <Mail aria-hidden />}
+                  </Link>
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
+        </ul>
         <button
           type='button'
           className='shell-btn'
+          data-search
           aria-label='Search projects and pages'
           aria-keyshortcuts='Meta+K Control+K'
           onClick={onSearch}
+          {...named(`Search ${SHORTCUT}`)}
         >
           <Search aria-hidden />
         </button>
-        <span className='shell-hint' style={{ '--n': HINT.length } as React.CSSProperties} aria-hidden>
-          {HINT}
-        </span>
+        {hint && awake && (
+          <span
+            key={hint.text}
+            className='shell-hint'
+            style={{ right: hint.right, '--n': hint.text.length } as React.CSSProperties}
+            aria-hidden
+          >
+            {hint.text}
+          </span>
+        )}
       </motion.nav>
     </header>
   );

@@ -93,7 +93,11 @@ test('one page has one address, whatever its capitals and last slash', () => {
 
 type Step = { pages: Pages; layers: Layer[] };
 const start: Step = { pages: NO_PAGES, layers: [] };
-const step = (s: Step, path: string, { how, instant = false }: { how?: Leave['how']; instant?: boolean } = {}): Step => {
+const step = (
+  s: Step,
+  path: string,
+  { how, instant = false }: { how?: Leave['how']; instant?: boolean } = {}
+): Step => {
   const pages = go(s.pages, path, how && { page: s.pages.front!, how });
   const leaving = how !== undefined || pages.front === null;
   return {
@@ -101,7 +105,10 @@ const step = (s: Step, path: string, { how, instant = false }: { how?: Leave['ho
     layers: arrange(s.layers, { before: s.pages, after: pages, instant, leaving, opening: 'dark' }),
   };
 };
-const done = (s: Step, path: string): Step => ({ ...s, layers: land(s.layers, s.layers.find(l => l.path === path)!.id) });
+const done = (s: Step, path: string): Step => ({
+  ...s,
+  layers: land(s.layers, s.layers.find(l => l.path === path)!.id),
+});
 const at = (s: Step) => Object.fromEntries(s.layers.map(l => [l.path, l.at]));
 
 test('a page comes in over the one before it, which is hidden once covered', () => {
@@ -155,7 +162,7 @@ test('there is never more than one page for the browser to scroll', () => {
       s = step(s, how ? behind(s.pages) : move, { how });
       assert.ok(s.layers.filter(l => l.at === 'base').length <= 1);
       // Some movements finish before the next step, some do not.
-      if ((seed >> (i % 6)) & 1) for (const l of s.layers) s = { ...s, layers: land(s.layers, l.id) };
+      if ((seed >> i % 6) & 1) for (const l of s.layers) s = { ...s, layers: land(s.layers, l.id) };
       assert.ok(s.layers.filter(l => l.at === 'base').length <= 1);
     });
     for (const l of s.layers) s = { ...s, layers: land(s.layers, l.id) };

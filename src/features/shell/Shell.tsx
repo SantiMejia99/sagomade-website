@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { colorMap } from '@/components/playground/grid-data';
-import { transitionRef } from '@/components/transitionRef';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { PageScreen, PageSlot } from '@/components/loading-screen';
+import { isLoadingShown } from '@/components/page-loading';
+import Home from '@/features/galaxy/galaxy-page'; // its 3D code loads later
 import { useIntroShowing } from '@/lib/intro';
+import '@/lib/leaving';
+import { usePageTitle } from '@/lib/use-page-title';
+import { PHONE_MAX } from './layout';
+import { dockButton, watchPresses } from './movement';
+import OpenPages, { type PageContent } from './OpenPages';
+import { HOME } from './pages-state';
+import { useScrollPlaces } from './scroll-places';
 import type { SearchProps } from './SearchPanel';
 import SystemBar from './SystemBar';
 import { useAwake } from './use-awake';
+import { isKnownPage, usePages } from './use-pages';
 import './logo.css';
 import './shell.css';
 
@@ -13,10 +22,28 @@ import './shell.css';
 const loadSearch = () => import('./SearchPanel');
 const preloadSearch = () => void loadSearch().catch(() => {});
 
-/** The logo, the dock and search, around the page on screen. */
-export default function Shell({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+const POPUP = '[role="dialog"]';
+const isTyping = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (t.isContentEditable || t.matches('input, textarea, select'));
+
+/** The whole site: the home, the open pages over it, and above them the logo, the dock and search. */
+export default function Shell({ Page }: { Page: PageContent }) {
+  const { pages, layers, leave, landed, putAway, go } = usePages();
+  const { front } = pages;
+  const path = front ?? HOME;
   const navigate = useNavigate();
+  usePageTitle();
+
+  const base = layers.find(l => l.at === 'base')?.path ?? null;
+  useScrollPlaces(base ?? HOME);
+  useEffect(watchPresses, []);
+
+  // The home starts when it is first seen, and then stays.
+  const [homeStarted, setHomeStarted] = useState(base === null);
+  if (base === null && !homeStarted) setHomeStarted(true);
+  const [homePresses, setHomePresses] = useState(0);
+  const openProject = useCallback((id: number) => navigate(`/projects/${id}`), [navigate]);
+
   const intro = useIntroShowing();
   const logoRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLElement>(null);
@@ -26,17 +53,11 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [Panel, setPanel] = useState<ComponentType<SearchProps> | null>(null);
   const opener = useRef<HTMLElement | null>(null);
 
-  const go = useCallback(
-    (path: string) => {
-      // Already there: no transition. The home answers by zooming back out to all projects.
-      if (path === pathname) return navigate(path, { replace: true });
-      const swap = () => navigate(path);
-      if (transitionRef.current)
-        transitionRef.current.navigate(swap, colorMap[Number(path.split('/projects/')[1])] ?? '#0d0d0d');
-      else swap();
-    },
-    [navigate, pathname]
-  );
+  const onLogo = useCallback(() => {
+    // Already there: the home answers by zooming back out to all projects.
+    if (front === null) setHomePresses(n => n + 1);
+    else go(HOME);
+  }, [front, go]);
 
   const openSearch = useCallback(() => {
     opener.current = document.activeElement as HTMLElement | null;
@@ -58,20 +79,43 @@ export default function Shell({ children }: { children: ReactNode }) {
     opener.current = null;
   }, [searching]);
 
+  // Focus follows the pages: to the one that opens, and to the picture in the dock of the one that is put away.
+  const focused = useRef(front);
+  useEffect(() => {
+    const before = focused.current;
+    if (before === front) return;
+    focused.current = front;
+    const at = document.activeElement;
+    let target: HTMLElement | null = null;
+    if (leave || front === null) {
+      if (!leave && at?.closest('.shell-root')) return; // the logo
+      target =
+        (window.innerWidth > PHONE_MAX && before && leave?.how !== 'close' ? dockButton(before) : null) ??
+        dockRef.current!.querySelector<HTMLElement>('[data-search]');
+    } else target = document.querySelector<HTMLElement>('.shell-page[data-front]');
+    target?.focus({ preventScroll: true });
+  }, [front, leave]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        // Search, a pop-up and the project list close themselves, and only themselves.
+        if (e.defaultPrevented || e.isComposing || searching || intro || front === null) return;
+        if (isTyping(e.target) || document.querySelector(POPUP)) return;
+        putAway(isKnownPage(front) ? 'minimise' : 'close');
+        return;
+      }
       if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
       e.preventDefault();
       if (searching) dismissSearch();
-      else if (!intro && !transitionRef.current?.isShowing() && !document.querySelector('[role="dialog"]'))
-        openSearch();
+      else if (!intro && !isLoadingShown() && !document.querySelector(POPUP)) openSearch();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [searching, intro, openSearch, dismissSearch]);
+  }, [searching, intro, front, putAway, openSearch, dismissSearch]);
 
   // The page behind keeps still while search is open. A phone's keyboard moves it all the same, so put it back after.
-  // A layout effect, so that this comes before a page opened from search scrolls to its top.
+  // A layout effect, so that this comes before a page opened from search scrolls to its place.
   useLayoutEffect(() => {
     if (!searching) return;
     const { style } = document.documentElement;
@@ -84,19 +128,42 @@ export default function Shell({ children }: { children: ReactNode }) {
     };
   }, [searching]);
 
+  /** For search: the open pages that are not in front, the last one used first. */
+  const others = useMemo(() => pages.recent.filter(p => p !== front).reverse(), [pages, front]);
+
   return (
     <>
       <div inert={searching}>
-        <SystemBar logoRef={logoRef} dockRef={dockRef} path={pathname} awake={awake} onGo={go} onSearch={openSearch} />
-        {children}
+        <SystemBar
+          logoRef={logoRef}
+          dockRef={dockRef}
+          front={front}
+          open={pages.open}
+          awake={awake}
+          onLogo={onLogo}
+          onGo={go}
+          onPutAway={putAway}
+          onSearch={openSearch}
+        />
+        {homeStarted && (
+          <div className='shell-home' data-covered={base !== null || undefined} inert={front !== null}>
+            <PageSlot path={HOME}>
+              <Home onOpen={openProject} paused={base !== null} front={front === null} presses={homePresses} />
+            </PageSlot>
+            <PageScreen path={HOME} front={front === null} landed away={base !== null} />
+          </div>
+        )}
+        <OpenPages layers={layers} front={front} onLanded={landed} Page={Page} />
       </div>
       {searching && Panel && (
         <Panel
-          path={pathname}
-          onChoose={path => {
+          path={path}
+          open={others}
+          onChoose={to => {
             opener.current = null;
             dismissSearch();
-            go(path);
+            if (to === HOME) onLogo();
+            else go(to);
           }}
           onDismiss={dismissSearch}
         />

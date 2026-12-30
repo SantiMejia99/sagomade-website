@@ -1,0 +1,124 @@
+import { PHONE_MAX } from './layout';
+
+// How a page comes in and goes out: out of what was pressed and into its picture in the dock, or on a phone up from the
+// bottom and down again. Run by the browser itself (transform and opacity only), so a busy page does not make it stutter.
+
+export const MOVE = {
+  in: { ms: 350, ease: 'cubic-bezier(0.22, 0.8, 0.2, 1)' },
+  minimise: { ms: 400, ease: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+  close: { ms: 180, ease: 'cubic-bezier(0.3, 0, 0.7, 1)' },
+  phoneIn: { ms: 380, ease: 'cubic-bezier(0.22, 0.8, 0.2, 1)' },
+  phoneOut: { ms: 260, ease: 'cubic-bezier(0.4, 0, 0.8, 1)' },
+  fadeMs: 120, // instead of all of these with reduced motion
+  smallest: 0.03, // of the page's size
+  largest: 0.5,
+  closeTo: 0.97,
+};
+
+type Spot = { x: number; y: number; w: number }; // its centre, and how wide
+
+const spotOf = (el: Element): Spot => {
+  const r = el.getBoundingClientRect();
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width };
+};
+
+/** The button in the dock that stands for a page. */
+export const dockButton = (path: string) =>
+  document.querySelector<HTMLElement>(`.shell-dock [data-page="${CSS.escape(path)}"]`);
+
+export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let press: { at: number; spot: Spot } | null = null;
+
+/** Remembers what was pressed last, for a page to grow out of. */
+export function watchPresses() {
+  const note = (spot: Spot) => (press = { at: performance.now(), spot });
+  const onPointer = (e: PointerEvent) => {
+    const el = (e.target as Element).closest?.('a, button, [role="option"]');
+    // A wide row in a list: its picture. Anywhere else, like the home's drawing: the size of a project there.
+    if (el) note(spotOf(el.querySelector('img') ?? el));
+    else note({ x: e.clientX, y: e.clientY, w: 160 });
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = document.querySelector('.shell-option[aria-selected="true"]') ?? document.activeElement;
+    if (el && el !== document.body) note(spotOf(el.querySelector('img') ?? el));
+  };
+  window.addEventListener('pointerdown', onPointer, true);
+  window.addEventListener('pointerup', onPointer, true);
+  window.addEventListener('keydown', onKey, true);
+  return () => {
+    window.removeEventListener('pointerdown', onPointer, true);
+    window.removeEventListener('pointerup', onPointer, true);
+    window.removeEventListener('keydown', onKey, true);
+  };
+}
+
+const shrunkTo = ({ x, y, w }: Spot) => {
+  const { innerWidth: width, innerHeight: height } = window;
+  const scale = Math.min(MOVE.largest, Math.max(MOVE.smallest, w / width));
+  return `translate(${x - (width * scale) / 2}px, ${y - (height * scale) / 2}px) scale(${scale})`;
+};
+
+const closed = () => {
+  const { innerWidth: width, innerHeight: height } = window;
+  const rest = (1 - MOVE.closeTo) / 2;
+  return `translate(${width * rest}px, ${height * rest}px) scale(${MOVE.closeTo})`;
+};
+
+/** Where an interrupted movement was. */
+export type Shot = { transform: string; opacity: string };
+
+/** Moves a page in or out, from where it is if it was moving already. Returns what stops it and tells where it got to. */
+export function movePage(
+  el: HTMLElement,
+  { way, path, from, onDone }: { way: 'in' | 'minimise' | 'close'; path: string; from: Shot | null; onDone: () => void }
+): () => Shot {
+  const running: Animation[] = [];
+  const run = (frames: Keyframe[], ms: number, easing = 'linear') => {
+    const animation = el.animate(frames, { duration: ms, easing, fill: 'both' });
+    running.push(animation);
+    return animation;
+  };
+  const still = prefersStill();
+  const phone = window.innerWidth <= PHONE_MAX;
+  const coming = way === 'in';
+  let main: Animation;
+
+  if (still) {
+    main = run([{ opacity: from?.opacity ?? (coming ? 0 : 1) }, { opacity: coming ? 1 : 0 }], MOVE.fadeMs);
+  } else if (phone) {
+    const below = 'translateY(100%)';
+    const { ms, ease } = coming ? MOVE.phoneIn : MOVE.phoneOut;
+    main = run(
+      [{ transform: from?.transform ?? (coming ? below : 'none') }, { transform: coming ? 'none' : below }],
+      ms,
+      ease
+    );
+  } else {
+    const button = dockButton(path);
+    const pressed = press && performance.now() - press.at < 1500 ? press.spot : null;
+    const { ms, ease } = coming ? MOVE.in : button && way === 'minimise' ? MOVE.minimise : MOVE.close;
+    let away = closed();
+    if (coming && (pressed || button)) away = shrunkTo(pressed ?? spotOf(button!));
+    else if (way === 'minimise' && button) away = shrunkTo(spotOf(button));
+    main = run(
+      [{ transform: from?.transform ?? (coming ? away : 'none') }, { transform: coming ? 'none' : away }],
+      ms,
+      ease
+    );
+    // Solid while it is large enough to see.
+    if (coming) run([{ opacity: from?.opacity ?? 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1 }], ms);
+    else if (ms === MOVE.minimise.ms)
+      run([{ opacity: from?.opacity ?? 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], ms);
+    else run([{ opacity: from?.opacity ?? 1 }, { opacity: 0 }], ms);
+  }
+  main.onfinish = onDone;
+
+  return () => {
+    main.onfinish = null;
+    const { transform, opacity } = getComputedStyle(el);
+    for (const animation of running) animation.cancel();
+    return { transform, opacity };
+  };
+}

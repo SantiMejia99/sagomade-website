@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { transitionRef } from '@/components/transitionRef';
 import {
   gridMotionEnded,
   gridMotionStarted,
@@ -17,7 +16,6 @@ import '@/components/playground/playground.css';
 import {
   CARD_SIZE,
   GRID_GAP,
-  colorMap,
   getProjectMedia,
   getProjectIndex,
   projectsArray,
@@ -617,7 +615,7 @@ export default function InfinitePlaygroundGrid({ onOpen, paused = false }: GridP
   const handleNavigate = useCallback(
     (projectId: number) => {
       if (onOpen) onOpen(projectId);
-      else transitionRef.current?.navigate(() => navigate(`/projects/${projectId}`), colorMap[projectId] ?? '#0d0d0d');
+      else navigate(`/projects/${projectId}`);
     },
     [navigate, onOpen]
   );

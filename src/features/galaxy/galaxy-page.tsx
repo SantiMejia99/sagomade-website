@@ -5,6 +5,7 @@ import './galaxy.css';
 import BootScreen from '@/components/boot-screen';
 import { useBoot } from '@/components/use-boot';
 import GalaxyList from './galaxy-list';
+import type { StageProps } from './galaxy-stage';
 
 // The 3D code is a separate download, requested only when it is going to be used.
 const GalaxyStage = lazy(() => import('./galaxy-stage'));
@@ -34,8 +35,10 @@ function hasWebGL() {
   return webgl;
 }
 
+type HomeProps = Omit<StageProps, 'onFail' | 'lit'>;
+
 /** The home page: an infinite grid of projects floating in a void. Zoom in on one and the rest drift away. */
-export default function Home() {
+export default function Home(props: HomeProps) {
   const reducedMotion = useSyncExternalStore(subscribeMotion, () => motionQuery().matches);
   const [failed, setFailed] = useState(() => !hasWebGL());
   const { booting, lit, open, done } = useBoot();
@@ -51,7 +54,7 @@ export default function Home() {
   return (
     <main className='gx-root' style={COLORS}>
       <Suspense fallback={null}>
-        <GalaxyStage onFail={fail} lit={lit} />
+        <GalaxyStage {...props} onFail={fail} lit={lit} />
       </Suspense>
       {booting && <BootScreen onOpen={open} onDone={done} />}
     </main>

@@ -97,14 +97,9 @@
   touch-action: none; /* the page underneath stays where it is */
 }
 
-.boot-load[data-entering] {
-  animation: boot-dark 120ms linear; /* the time is set in loading-screen.tsx */
-}
-
-@keyframes boot-dark {
-  from {
-    background: transparent;
-  }
+/* On a page that opens over the home. The logo and dock stay above it, so the words start below them. */
+.boot-load[data-in-page] .boot-text {
+  padding-top: 88px;
 }
 
 /* The whole command takes its space from the start, so a long title does not change lines while it is typed. */

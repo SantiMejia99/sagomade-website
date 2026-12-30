@@ -126,6 +126,66 @@
   transform-origin: 100% 0;
 }
 
+/* Minimise and close, and the pictures of the open pages. They grow and shrink sideways, each with the space after it, so
+   that nothing jumps when the last one is gone. */
+.shell-controls,
+.shell-tray {
+  display: flex;
+  flex: none;
+  height: 100%;
+  margin: 0 -8px 0 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.shell-controls > .shell-btn,
+.shell-tray .shell-btn {
+  margin-right: 8px;
+}
+
+.shell-tray {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.shell-tray::-webkit-scrollbar {
+  display: none;
+}
+
+.shell-tray li {
+  flex: none;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+.shell-thumb {
+  width: var(--shell-size);
+  padding: 0;
+}
+
+/* The artwork is a cutout: shown whole, in its own shape. On hover it lifts over half-closed stripes. */
+.shell-thumb img {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 6px;
+  object-fit: contain;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .shell-thumb:has(> img):hover {
+    --shell-stripe: 1px;
+    --shell-stripe-ink: rgb(244 239 233 / 0.45);
+  }
+
+  .shell-thumb:hover > img {
+    transform: scale(1.12);
+  }
+}
+
 /* The page on screen: the square the case studies use between their facts, under its button. */
 .shell-dock .shell-btn[aria-current]::after {
   position: absolute;
@@ -137,12 +197,10 @@
   content: '';
 }
 
-/* The shortcut, written out like the grid's readout. */
+/* A button's name, written out like the grid's readout. */
 .shell-hint {
   position: absolute;
   top: calc(100% + 16px);
-  right: 0;
-  display: none;
   padding: 8px 10px;
   border-radius: 6px;
   background: var(--shell-void);
@@ -154,18 +212,7 @@
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
-}
-
-.shell-root[data-awake] .shell-btn:focus-visible + .shell-hint {
-  display: block;
   animation: shell-type 0.24s steps(var(--n)) both;
-}
-
-@media (hover: hover) {
-  .shell-root[data-awake] .shell-btn:hover + .shell-hint {
-    display: block;
-    animation: shell-type 0.24s steps(var(--n)) both;
-  }
 }
 
 @keyframes shell-type {
@@ -198,4 +245,61 @@
   .shell-dock {
     gap: 4px;
   }
+
+  .shell-controls,
+  .shell-tray {
+    margin-right: -4px;
+  }
+
+  .shell-controls > .shell-btn {
+    margin-right: 4px;
+  }
+}
+
+/* ── The home, and the pages over it ── */
+
+/* Covered: keeps its last picture for when a page uncovers it, and takes no room in the document. */
+.shell-home[data-covered] {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.shell-pages {
+  position: relative;
+  z-index: 1; /* so whatever lies on top in a page stays under the logo and dock */
+}
+
+.shell-page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100lvh;
+  background: #0d0d0d;
+}
+
+.shell-page:focus {
+  outline: none;
+}
+
+.shell-page:is([data-at='in'], [data-at='out']) {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(244 239 233 / 0.16); /* off screen at full size */
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.shell-page[data-at='out'] {
+  pointer-events: none;
+}
+
+.shell-page[data-at='away'] {
+  display: none;
+}
+
+.shell-page-body {
+  position: relative;
 }
