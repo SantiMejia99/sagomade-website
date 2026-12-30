@@ -9,12 +9,14 @@ const ICONS: Record<string, typeof House> = { '/': House, '/contact': Mail };
 export type SearchProps = {
   /** The address of the page on screen. */
   path: string;
+  /** The other open pages, the last one used first. */
+  open: readonly string[];
   onChoose: (path: string) => void;
   onDismiss: () => void;
 };
 
 /** Search for projects and pages. Focus stays in the field; the arrow keys move through the results. */
-export default function SearchPanel({ path, onChoose, onDismiss }: SearchProps) {
+export default function SearchPanel({ path, open, onChoose, onDismiss }: SearchProps) {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const reduced = useReducedMotion();
@@ -25,11 +27,14 @@ export default function SearchPanel({ path, onChoose, onDismiss }: SearchProps) 
 
   const groups = useMemo<{ label: string; items: Page[] }[]>(() => {
     if (typed) return [{ label: 'Results', items: searchPages(typed) }].filter(g => g.items.length > 0);
+    const all = [...PAGES, ...PROJECTS];
+    const isClosed = (page: Page) => !open.includes(page.path);
     return [
-      { label: 'Pages', items: PAGES },
-      { label: 'Projects', items: PROJECTS },
-    ];
-  }, [typed]);
+      { label: 'Open', items: open.flatMap(p => all.find(page => page.path === p) ?? []) },
+      { label: 'Pages', items: PAGES.filter(isClosed) },
+      { label: 'Projects', items: PROJECTS.filter(isClosed) },
+    ].filter(g => g.items.length > 0);
+  }, [typed, open]);
 
   const items = groups.flatMap(g => g.items);
   const current = Math.min(index, items.length - 1);
@@ -116,7 +121,7 @@ export default function SearchPanel({ path, onChoose, onDismiss }: SearchProps) 
                       {item.thumb ? <img src={item.thumb} alt='' /> : <Icon aria-hidden />}
                     </span>
                     <span className='shell-option-title'>{item.title}</span>
-                    <span className='shell-option-meta'>{item.path === path ? 'Open' : item.meta}</span>
+                    <span className='shell-option-meta'>{item.path === path ? 'On screen' : item.meta}</span>
                   </div>
                 );
               })}

@@ -33,15 +33,16 @@ step 5 is merged.
   same two props, so either home fits.
 - **Done when:** screenshots of all pages at 1440, 1068 and 375 px match the version before.
 
-### 2. New logo, dock and search (medium, visible): brief `docs/mrs/018-logo-dock-search.md`
+### 2. New logo, dock and search (merged 2026-12-29, PR 16): brief `docs/mrs/018-logo-dock-search.md`
 - Replaces `NavigationMenu.tsx`: hairline corners, small logo with Swap, dock with About and Search, Cmd/Ctrl + K. Pages still open as they do today.
 - **Done when:** every page is reachable by mouse, touch and keyboard, and nothing hides behind the corners at 375 px.
 
-### 3. One button style (small, visible)
+### 3. One button style (small, visible): after step 4, owner's choice of 2026-12-30
 - Pop-up buttons, "Expand to read more", the catalogue button, the typeface tester and the calendar arrows get the new style in their own
   components. The prototype's overrides in `windows.css` are not copied.
 
-### 4. Pages open over the home (large, visible)
+### 4. Pages open over the home (large, visible): brief `docs/mrs/024-pages-over-home.md`, approved 2026-12-30
+The brief replaces two points below: the front page keeps scrolling the document, and the loading screen (PR 20) is part of how a page opens.
 - `Layout.tsx` becomes the shell: home stays alive behind, pages open full, minimise to the dock, close. Addresses follow the rule above.
 - Home is paused whenever a page covers it. After a shared link, home loads only when the visitor first goes there.
 - After opening, the page's scroll area takes focus. In the prototype the window does, so Page Down and Space do nothing.

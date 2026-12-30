@@ -1,5 +1,6 @@
 import projectData from '@/data/projectData.json';
-import { getProjectMedia, projectsArray } from '@/components/playground/grid-data';
+import { projectsArray } from '@/components/playground/grid-data';
+import { thumbFor } from './thumbs';
 
 // Everything search can open. Projects reuse the grid's short titles and posters; the long title, client, category and
 // tools can be searched too.
@@ -8,7 +9,6 @@ export type Page = {
   path: string;
   title: string;
   meta: string;
-  /** The grid's artwork, cut out of its background (see make-thumbs.mjs). */
   thumb?: string;
   keywords: string;
 };
@@ -17,10 +17,6 @@ const details = projectData as Record<
   string,
   { title: string; subtitle: string; year: string; category: string; technologies: string[] }
 >;
-
-const thumbs = import.meta.glob<string>('./thumbs/*.webp', { eager: true, import: 'default' });
-const thumbFor = (poster?: string) =>
-  poster && thumbs[poster.replace('/videos/grid/', './thumbs/').replace('-poster', '')];
 
 export const PAGES: Page[] = [
   { path: '/', title: 'Home', meta: 'Page', keywords: 'home grid projects work' },
@@ -40,7 +36,7 @@ export const PROJECTS: Page[] = projectsArray.map(({ id, header }) => {
     path: `/projects/${id}`,
     title: header,
     meta: d ? `${d.year} · ${d.category}` : 'Project',
-    thumb: thumbFor(getProjectMedia(id)?.poster),
+    thumb: thumbFor(`/projects/${id}`),
     keywords: d ? [d.title, d.subtitle, d.category, d.year, ...d.technologies].join(' ') : '',
   };
 });

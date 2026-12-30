@@ -9,6 +9,8 @@ export const BAR = {
   restScale: 7 / 8, // 13px text: readable, and close enough to full size that growing stays a small movement
   desktop: { edge: 8, restEdge: 6 }, // space left and right of the logo and dock, the same on both sides
   phone: { edge: 4, restEdge: 4 },
+  step: 48, // a picture in the dock and the space after it, as in shell.css
+  apart: 112, // always left free between the logo and the dock: what the outline needs to reach the top there
 };
 
 /** The logo's drawing, as in logo.css. At rest it shrinks further than its button, until it looks as tall as the search icon. */

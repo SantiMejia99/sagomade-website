@@ -4,6 +4,7 @@ import { angleToRadius, focalLength, radiusToAngle } from './lens';
 
 /** 0 = the grid, 1 = one project. */
 export type Level = 0 | 1;
+export type Place = { level: Level; x: number; y: number };
 export type Vec3 = { x: number; y: number; z: number };
 export type Projected = { x: number; y: number; depth: number; scale: number };
 
@@ -295,6 +296,22 @@ export class Rig {
         level,
         this.placeFor(level, cell ? cellX(cell.col) : this.focus.x, cell ? cellY(cell.row) : this.focus.y)
       );
+  }
+
+  /** Where the view is, or is on its way to. */
+  get place(): Place {
+    const { x, y } = this.mode === 'anchor' ? this.focus : this.focusTarget;
+    return { level: this.level, x, y };
+  }
+
+  /** Back to such a place: flying there, or at once. */
+  returnTo({ level, x, y }: Place, atOnce: boolean) {
+    this.go(level, { x, y });
+    if (!atOnce) return;
+    this.focus.x = x;
+    this.focus.y = y;
+    this.zoom = level;
+    this.zoomV = this.focusV.x = this.focusV.y = 0;
   }
 
   /** Move by whole cells (arrow keys). */

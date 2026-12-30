@@ -1,6 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { transitionRef } from '@/components/transitionRef';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GalaxyEngine, type View } from './engine';
 import GalaxyList from './galaxy-list';
 import GalaxyReadout from './galaxy-readout';
@@ -9,10 +7,23 @@ import { galaxyProjects } from './projects';
 const START: View = { level: 0, active: null, activeKey: '', touch: false };
 const coarse = () => window.matchMedia('(pointer: coarse)').matches;
 
+/** A drawing the browser took away is built again, unless that keeps happening. */
+const LOST = { times: 3, withinMs: 30_000 };
+
+export type StageProps = {
+  onOpen: (projectId: number) => void;
+  onFail: () => void;
+  lit: boolean;
+  /** A page covers all of it: nothing is drawn or played. */
+  paused: boolean;
+  /** No page is in front of it. */
+  front: boolean;
+  /** Goes up each time the logo is pressed while the home is in front already. */
+  presses: number;
+};
+
 /** The canvas and the few controls around it. React renders only when the view changes, never per frame. */
-export default function GalaxyStage({ onFail, lit }: { onFail: () => void; lit: boolean }) {
-  const navigate = useNavigate();
-  const visit = useLocation().key;
+export default function GalaxyStage({ onOpen, onFail, lit, paused, front, presses }: StageProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GalaxyEngine | null>(null);
   const [view, setView] = useState(START);
@@ -20,18 +31,34 @@ export default function GalaxyStage({ onFail, lit }: { onFail: () => void; lit: 
   const [listOpen, setListOpen] = useState(false);
   const listButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  // Built again after a loss, but not before it is seen: what took it away may be a page that needs the memory.
+  const [build, setBuild] = useState(0);
+  const [lost, setLost] = useState(false);
+  const losses = useRef<number[]>([]);
+  if (lost && !paused) {
+    setLost(false);
+    setBuild(build + 1);
+  }
+
+  // Not a reason to build it again: the router hands out a new one with every address.
+  const open = useRef(onOpen);
+  useLayoutEffect(() => {
+    open.current = onOpen;
+  }, [onOpen]);
+
+  useLayoutEffect(() => {
     let engine: GalaxyEngine;
     try {
       engine = new GalaxyEngine(hostRef.current!, {
         onView: setView,
         onTravel: () => setHint(false),
-        onFail,
-        onOpen: id => {
-          const go = () => navigate(`/projects/${id}`);
-          if (transitionRef.current) transitionRef.current.navigate(go, '#0d0d0d');
-          else go();
+        onLost: () => {
+          const now = performance.now();
+          losses.current = [...losses.current.filter(at => now - at < LOST.withinMs), now];
+          if (losses.current.length >= LOST.times) onFail();
+          else setLost(true);
         },
+        onOpen: id => open.current(id),
       });
     } catch {
       onFail();
@@ -46,20 +73,23 @@ export default function GalaxyStage({ onFail, lit }: { onFail: () => void; lit: 
       delete w.__galaxy;
       engine.dispose();
     };
-  }, [navigate, onFail]);
+  }, [onFail, build]);
 
   // Dark while the site boots; the projects come up as the boot screen opens.
   useEffect(() => {
     if (lit) engineRef.current?.wake();
-  }, [lit]);
+  }, [lit, build]);
+
+  useLayoutEffect(() => engineRef.current?.setPaused(paused), [paused, build]);
+  useLayoutEffect(() => engineRef.current?.setFront(front), [front, build]);
 
   // The logo, pressed while already home: back out to all projects.
-  const arrived = useRef(visit);
+  const answered = useRef(presses);
   useEffect(() => {
-    if (visit === arrived.current) return;
-    arrived.current = visit;
+    if (presses === answered.current) return;
+    answered.current = presses;
     engineRef.current?.out();
-  }, [visit]);
+  }, [presses]);
 
   const attachReadout = useCallback((el: HTMLElement | null) => engineRef.current?.setReadout(el), []);
 

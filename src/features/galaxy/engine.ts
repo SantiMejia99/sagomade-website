@@ -4,7 +4,7 @@ import { ClipPool } from './clips';
 import { GALAXY } from './config';
 import { CELL_H, CELL_W, cellX, cellY, CLIP_ASPECT, nearestCopy, projectAt, type Cell } from './layout';
 import { galaxyProjects } from './projects';
-import { Rig, type Level, type Projected } from './rig';
+import { Rig, type Level, type Place, type Projected } from './rig';
 import { clipFragment, clipVertex } from './shaders';
 
 export type View = {
@@ -19,7 +19,8 @@ type Callbacks = {
   onView: (view: View) => void;
   onOpen: (projectId: number) => void;
   onTravel: () => void;
-  onFail: () => void;
+  /** The browser took the 3D drawing away. */
+  onLost: () => void;
 };
 
 /** Many copies of one card, drawn in one go. */
@@ -46,8 +47,8 @@ type Item = {
 
 const CAPACITY = 40; // copies of one project on screen at once
 
-/** The last project opened, so coming back from its page returns you to where you left. */
-let lastPlace: { level: Level; cell: Cell } | null = null;
+/** Where the view was before a project was opened, or before the drawing was lost: where it is when you come back. */
+let lastPlace: Place | null = null;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => clamp01(v) ** 2 * (3 - 2 * clamp01(v));
@@ -113,7 +114,10 @@ export class GalaxyEngine {
   private pressAt = { x: 0, y: 0 };
   private moved = false;
   private pinchDistance = 0;
+  /** A project was opened: the view flies toward it while its page comes in, and is put back once it is covered. */
   private opening = false;
+  private front = true;
+  private paused = false;
 
   private readonly cleanups: (() => void)[] = [];
   private readout: HTMLElement | null = null;
@@ -148,7 +152,7 @@ export class GalaxyEngine {
     this.resize();
 
     const { focus, focusTarget } = this.rig;
-    if (lastPlace) this.rig.flyTo(lastPlace.level, lastPlace.cell);
+    if (lastPlace) this.rig.returnTo(lastPlace, true);
     // Start between projects, so whole ones fill the screen.
     else {
       focusTarget.x = this.phone ? 0 : CELL_W / 2;
@@ -276,7 +280,7 @@ export class GalaxyEngine {
   /* ── Frame ────────────────────────────────────────────────────────────── */
 
   private start() {
-    if (this.raf || document.hidden) return;
+    if (this.raf || this.paused || document.hidden) return;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -284,6 +288,46 @@ export class GalaxyEngine {
   private stop() {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+  }
+
+  /** A page covers the drawing: no frames and no videos until it is uncovered again. */
+  setPaused(paused: boolean) {
+    if (paused === this.paused) return;
+    this.paused = paused;
+    if (paused) {
+      this.stop();
+      this.stopVideos();
+      this.comeBack(true);
+      return;
+    }
+    // Before it is seen: its size may have changed, which empties it.
+    this.start();
+    if (this.raf) {
+      this.stop();
+      this.frame(performance.now());
+    }
+  }
+
+  /** Whether it is the home's turn, or a page is in front. */
+  setFront(front: boolean) {
+    if (front === this.front) return;
+    this.front = front;
+    if (front) return this.comeBack(false); // the page did not get as far as covering it
+    this.pointer = null;
+    this.pressed.clear();
+    this.moved = false;
+    this.rig.lean(0, 0);
+  }
+
+  private comeBack(atOnce: boolean) {
+    if (!this.opening) return;
+    this.opening = false;
+    if (lastPlace) this.rig.returnTo(lastPlace, atOnce);
+  }
+
+  private stopVideos() {
+    this.wanted.clear();
+    this.clips.play(this.wanted);
   }
 
   private readonly frame = (now: number) => {
@@ -554,6 +598,7 @@ export class GalaxyEngine {
 
     // Moves only record where the pointer is; the next frame reads it once.
     add<PointerEvent>(window, 'pointermove', e => {
+      if (!this.front) return;
       this.pointer = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
       if (e.pointerType !== 'touch')
         this.rig.lean((e.clientX / this.rig.width) * 2 - 1, (e.clientY / this.rig.height) * 2 - 1);
@@ -634,7 +679,7 @@ export class GalaxyEngine {
     add(host, 'gestureend', e => e.preventDefault());
 
     add<KeyboardEvent>(window, 'keydown', e => {
-      if (this.host.closest('[inert]')) return; // search is open on top, and the keys are its
+      if (this.host.closest('[inert]')) return; // search or a page is on top, and the keys are its
       if (e.key === 'Escape') this.out();
       // Arrow keys step through the grid, unless they belong to something else on the page.
       const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -646,13 +691,13 @@ export class GalaxyEngine {
     add(document, 'visibilitychange', () => {
       if (document.hidden) {
         this.stop();
-        this.wanted.clear();
-        this.clips.play(this.wanted);
+        this.stopVideos();
       } else this.start();
     });
     add(this.canvas, 'webglcontextlost', e => {
       e.preventDefault();
-      this.on.onFail();
+      lastPlace = this.opening ? lastPlace : this.rig.place;
+      this.on.onLost();
     });
     const observer = new ResizeObserver(() => this.resize());
     observer.observe(host);
@@ -678,7 +723,7 @@ export class GalaxyEngine {
   private open(cell: Cell, index: number) {
     if (this.opening) return;
     this.opening = true;
-    lastPlace = { level: this.rig.level, cell };
+    lastPlace = this.rig.place;
     this.rig.flyTo(1, cell);
     this.on.onOpen(galaxyProjects[index].id);
   }

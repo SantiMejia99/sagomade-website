@@ -144,7 +144,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   const chapters = useMemo(() => (project ? buildProjectChapters(project) : []), [project]);
 
   // The loading screen stays up until the first picture is there.
-  useLayoutEffect(() => watchPicture(pageRef.current?.querySelector('img') ?? null), [project]);
+  useLayoutEffect(() => watchPicture(`/projects/${id}`, pageRef.current?.querySelector('img') ?? null), [id]);
 
   // The tick marked "current" is whichever section title has crossed the
   // reading line. Resize covers late-loading images shifting those titles.

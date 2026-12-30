@@ -144,6 +144,7 @@ export default function Arcade({ product, onProduct }: Props) {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
       if (!means && !ready && e.target !== box.current) return;
       if (e.key === 'Escape' && means) {
+        e.preventDefault(); // or it puts the whole page away
         pointer.current.way = 0;
         setReady(false);
         return letGo();

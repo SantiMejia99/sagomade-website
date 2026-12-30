@@ -1,16 +1,7 @@
-import {
-  Component,
-  Suspense,
-  useEffect,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type Ref,
-} from 'react';
+import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { projectsArray } from '@/components/playground/grid-data';
+import type { Opening } from '@/features/shell/layers';
 import '@/components/playground/playground.css';
 import { BootCursor, BootDisplay, BootLine, BootLogo } from './boot-screen';
 import './boot-screen.css';
@@ -23,13 +14,12 @@ import {
   visitStartsHere,
   wasOpened,
 } from './page-loading';
-import { BOOT, pad, shouldBoot } from './use-boot';
+import { BOOT, pad } from './use-boot';
 
 // Timing and words are the owner's call; change them here. All times in ms. The opening (BOOT.leaveMs), the first lines
 // on a shared link (BOOT.darkMs, BOOT.headMs) and the longest wait for a picture (BOOT.waitMs) are the boot screen's.
 const LOAD = {
-  darkMs: 120, // the dark comes in; the page changes as soon as it is opaque
-  letterMs: 30, // per letter of the command
+  letterMs: 30, // per letter of the command, which types itself while the page grows
   typeMs: 260, // but the whole command never takes longer than this
   lineMs: 60, // between the lines
   holdMs: 120, // after the last line, before the dark lifts
@@ -53,7 +43,7 @@ const LOAD = {
 // --- The page ------------------------------------------------------------------------------------------------------
 
 function Waiting({ path }: { path: string }) {
-  useLayoutEffect(() => reportPage({ path, page: 'loading' }), [path]);
+  useLayoutEffect(() => reportPage(path, { page: 'loading' }), [path]);
   return <div className='min-h-screen' />;
 }
 
@@ -62,12 +52,12 @@ function Arrived({ path }: { path: string }) {
   useLayoutEffect(() => {
     const project = projectAt(path);
     if (project) markOpened(project.id);
-    reportPage({ path, page: 'ready' });
+    reportPage(path, { page: 'ready' });
   }, [path]);
   return null;
 }
 
-/** Where the current page goes. Give it the address as `key` too: a new page then loads here, not behind the old one. */
+/** Where a page goes: reports when it is there, and when it cannot be loaded. */
 export class PageSlot extends Component<{ path: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
@@ -76,7 +66,7 @@ export class PageSlot extends Component<{ path: string; children: ReactNode }, {
   }
 
   componentDidCatch() {
-    reportPage({ path: this.props.path, page: 'failed' });
+    reportPage(this.props.path, { page: 'failed' });
   }
 
   render() {
@@ -93,16 +83,10 @@ export class PageSlot extends Component<{ path: string; children: ReactNode }, {
 
 // --- The screen ----------------------------------------------------------------------------------------------------
 
-/**
- * dark: over the page that was clicked. first: the site just opened on this page. quiet: only if the page keeps us waiting.
- */
-type Opening = 'dark' | 'first' | 'quiet';
-
 type Line = { name: string; value: string };
 
 type Shown = {
   up: boolean;
-  entering: boolean;
   head: number; // the boot screen's logo and Display line
   command: string;
   typeMs: number;
@@ -114,13 +98,12 @@ type Shown = {
 const PICTURE_WORD = { none: '', loading: '', ready: LOAD.ok, failed: LOAD.failed };
 
 const isStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pageIs = (state: 'ready' | 'failed') => {
-  const { path, page } = getPageStatus();
-  return page === state && path === window.location.pathname;
-};
-const settled = () => pageIs('ready') || pageIs('failed');
 
-const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Fn']);
+/** Keys pressed on the logo and dock are theirs: they stay in reach while a page loads. */
+const inBar = (e: Event) => e.target instanceof Element && e.target.closest('.shell-root') !== null;
+
+// Escape puts the page away.
+const NOT_FOR_US = new Set(['Escape', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Fn']);
 const SCROLLS_OR_CLICKS = /^( |Enter|Home|End|Arrow.+|Page.+)$/;
 
 /** The page underneath keeps its place while the screen covers it. */
@@ -162,13 +145,23 @@ function Command({ text, ms, spaced, cursor }: { text: string; ms: number; space
   );
 }
 
-type ScreenProps = { opening: Opening; go?: () => void | Promise<void>; onLeave: () => void; onDone: () => void };
+type ScreenProps = {
+  path: string;
+  /**
+   * dark: on the page that comes in, and part of it. first: the site just opened on this page. quiet: only if the page keeps
+   * us waiting. The last two cover the whole screen.
+   */
+  opening: Opening;
+  /** The page is in front, and in place. */
+  front: boolean;
+  landed: boolean;
+  onDone: () => void;
+};
 
-/** One transition, from the dark coming in to the dark lifting. */
-function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
+/** One opening, from the first letter to the dark lifting. */
+function Screen({ path, opening, front, landed, onDone }: ScreenProps) {
   const [at, setAt] = useState<Shown>(() => ({
     up: opening !== 'quiet',
-    entering: opening === 'dark',
     head: 0,
     command: '',
     typeMs: 0,
@@ -176,17 +169,22 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
     failed: false,
     leaving: false,
   }));
-  const callbacks = useRef({ go, onLeave, onDone });
-  useEffect(() => {
-    callbacks.current = { go, onLeave, onDone };
+  // Asked before the page is there, which counts it as opened.
+  const [isNew] = useState(() => {
+    const project = projectAt(path);
+    return project !== undefined && !wasOpened(project.id);
   });
-  const events = useRef<{ opaque?: () => void; tap?: (e: React.MouseEvent) => void }>({});
+  const now = useRef({ front, landed, onDone });
+  const events = useRef<{ changed?: () => void; tap?: (e: React.MouseEvent) => void }>({});
+  useEffect(() => {
+    now.current = { front, landed, onDone };
+    events.current.changed?.();
+  });
 
   useEffect(() => {
     const still = isStill();
     const began = performance.now();
     let over = false;
-    let opaque = false;
     let hurry = false;
     let visible = opening !== 'quiet';
     let failed = false;
@@ -194,6 +192,9 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
     const show = (change: Partial<Shown>) => {
       if (!over) setAt(shown => ({ ...shown, ...change }));
     };
+
+    const pageIs = (state: 'ready' | 'failed') => getPageStatus(path).page === state;
+    const settled = () => pageIs('ready') || pageIs('failed');
 
     // Everything below waits with these two: for something to become true, for a time, or for whichever is first.
     const checks = new Set<() => void>();
@@ -217,55 +218,28 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
 
     const leave = async () => {
       show({ leaving: true });
-      callbacks.current.onLeave();
       if (!still) await until(() => false, BOOT.leaveMs);
-      callbacks.current.onDone();
+      now.current.onDone();
     };
 
     const play = async () => {
-      if (opening === 'dark') await until(() => opaque, LOAD.darkMs * 3);
-      // Once only, also when React runs this effect twice in development.
-      const change = callbacks.current.go;
-      callbacks.current.go = undefined;
-      try {
-        await change?.();
-      } catch (error) {
-        console.error(error); // still on the old page, which is a usable one
-      }
-      if (over) return;
-
-      const path = window.location.pathname;
       const project = projectAt(path);
-      const isNew = project !== undefined && !wasOpened(project.id);
       const name = project ? `${LOAD.open} ${project.header}` : LOAD.pages[path];
       const command = name ?? (path.startsWith('/projects/') ? LOAD.otherProject : LOAD.otherPage);
-      const facts: Line[] = isNew
-        ? [
-            { name: LOAD.project, value: `${pad(project.id)}/${pad(projectsArray.length)}` },
-            { name: LOAD.year, value: project.type },
-          ]
-        : [];
+      const facts: Line[] =
+        isNew && project
+          ? [
+              { name: LOAD.project, value: `${pad(project.id)}/${pad(projectsArray.length)}` },
+              { name: LOAD.year, value: project.type },
+            ]
+          : [];
       const typeMs = Math.min(isNew ? LOAD.typeMs : LOAD.againTypeMs, command.length * LOAD.letterMs);
 
       if (opening === 'quiet') {
         await until(settled, LOAD.quietMs);
-        if (pageIs('ready')) {
-          callbacks.current.onLeave();
-          return callbacks.current.onDone();
-        }
+        if (pageIs('ready')) return now.current.onDone();
         visible = true;
         show({ up: true });
-      }
-
-      if (path === '/' && !still && shouldBoot()) {
-        // The boot screen is about to take over, so no words here.
-        show({ entering: false });
-        await until(settled);
-        if (document.querySelectorAll('.boot').length > 1) {
-          callbacks.current.onLeave();
-          return callbacks.current.onDone();
-        }
-        if (pageIs('ready')) return leave();
       }
 
       if (opening === 'first' && isNew && visitStartsHere) {
@@ -276,7 +250,7 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
         await pause(BOOT.headMs);
       }
 
-      show({ entering: false, command, typeMs: still || hurry ? 0 : typeMs });
+      show({ command, typeMs: still || hurry ? 0 : typeMs });
       await pause(typeMs);
       if (isNew) {
         show({ lines: facts.slice(0, 1) });
@@ -294,12 +268,12 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
         show({ lines: [...facts, { name: LOAD.page, value: LOAD.failed }], failed: true });
         await until(() => retry || pageIs('ready'));
         if (retry) return window.location.reload();
-        return leave(); // the visitor went back
+        return leave();
       }
 
       if (isNew) {
         const mounted = [...facts, { name: LOAD.page, value: LOAD.ok }];
-        const picture = () => getPageStatus().picture;
+        const picture = () => getPageStatus(path).picture;
         const withPicture = () => [...mounted, { name: LOAD.picture, value: PICTURE_WORD[picture()] }];
         if (!still) show({ lines: mounted });
         await pause(LOAD.lineMs);
@@ -310,6 +284,7 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
         }
       }
       await pause(isNew ? LOAD.holdMs : LOAD.againHoldMs);
+      await until(() => now.current.landed);
       return leave();
     };
 
@@ -322,7 +297,8 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
       recheck();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (!visible || e.ctrlKey || e.metaKey || e.altKey || MODIFIERS.has(e.key)) return;
+      if (!visible || !now.current.front || inBar(e)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || NOT_FOR_US.has(e.key)) return;
       // The key is for the screen, not for whatever has focus under it.
       if (SCROLLS_OR_CLICKS.test(e.key)) e.preventDefault();
       if (!e.repeat && e.timeStamp > began) press();
@@ -332,10 +308,7 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
       recheck();
     };
     events.current = {
-      opaque: () => {
-        opaque = true;
-        recheck();
-      },
+      changed: recheck,
       tap: e => {
         // The second half of a double click is not a wish to skip.
         const early = opening === 'dark' && performance.now() - began < LOAD.tapMs;
@@ -353,22 +326,18 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('popstate', onBack);
     };
-  }, [opening]);
+  }, [path, opening, isNew]);
 
   if (!at.up) return null;
 
-  return createPortal(
+  const screen = (
     <div
       className='boot boot-load'
-      data-entering={at.entering ? '' : undefined}
+      data-in-page={opening === 'dark' ? '' : undefined}
       data-leaving={at.leaving ? '' : undefined}
-      style={at.entering ? { animationDuration: `${LOAD.darkMs}ms` } : undefined}
       role='status'
       aria-label={at.failed ? `${LOAD.failed}. ${LOAD.retry}` : 'Loading'}
       ref={holdPage}
-      onAnimationEnd={e => {
-        if (e.target === e.currentTarget) events.current.opaque?.();
-      }}
       onClick={e => events.current.tap?.(e)}
     >
       <div className='boot-text' aria-hidden='true'>
@@ -394,57 +363,39 @@ function Screen({ opening, go, onLeave, onDone }: ScreenProps) {
           </p>
         )}
       </div>
-    </div>,
-    document.body
+    </div>
   );
+  return opening === 'dark' ? screen : createPortal(screen, document.body);
 }
 
-export interface LoadingScreenHandle {
-  /** Opens a page under the dark: `fn` changes the address. Ignored while another page is still opening. */
-  navigate: (fn: () => void | Promise<void>, color?: string) => void;
-  /** Whether the screen is up, until it has fully lifted. */
-  isShowing: () => boolean;
-}
+type PageScreenProps = Omit<ScreenProps, 'opening' | 'onDone'> & { opening?: Opening; away: boolean };
 
-/** Runs one screen at a time: when a page is opened through the handle, and when a page's code keeps us waiting. */
-export default function LoadingScreen({ ref }: { ref: Ref<LoadingScreenHandle> }) {
-  const [screen, setScreen] = useState<{ n: number; opening: Opening; go?: () => void | Promise<void> } | null>(null);
-  const stage = useRef<'idle' | 'busy' | 'lifting'>('idle');
-  const start = useRef((opening: Opening, go?: () => void | Promise<void>) => {
-    if (stage.current === 'busy') return;
-    stage.current = 'busy';
-    setScreen(last => ({ n: (last?.n ?? 0) + 1, opening, go }));
-  }).current;
-
-  useImperativeHandle(
-    ref,
-    () => ({
-      navigate: go => start(isStill() ? 'quiet' : 'dark', go),
-      isShowing: () => stage.current !== 'idle',
-    }),
-    [start]
+/** The loading screen of one page: when it opens, and later whenever its code keeps us waiting while it is in front. */
+export function PageScreen({ path, front, landed, away, opening }: PageScreenProps) {
+  const [screen, setScreen] = useState<{ n: number; opening: Opening } | null>(() =>
+    opening ? { n: 0, opening } : null
   );
+  const count = useRef(0);
+  if (away && screen) setScreen(null);
 
-  // A page that is not there yet, or never will be: the site just opened on it, or back, forward or a plain link led to it.
   useLayoutEffect(() => {
-    const check = (opening: Opening) => {
-      if (getPageStatus().page !== 'ready') start(opening);
+    if (!front) return;
+    const check = () => {
+      if (getPageStatus(path).page !== 'ready') setScreen(s => s ?? { n: ++count.current, opening: 'quiet' });
     };
-    check(isStill() ? 'quiet' : 'first');
-    return onPageStatus(() => check('quiet'));
-  }, [start]);
+    check();
+    return onPageStatus(check);
+  }, [front, path]);
 
   if (!screen) return null;
   return (
     <Screen
       key={screen.n}
+      path={path}
       opening={screen.opening}
-      go={screen.go}
-      onLeave={() => (stage.current = 'lifting')}
-      onDone={() => {
-        stage.current = 'idle';
-        setScreen(null);
-      }}
+      front={front}
+      landed={landed}
+      onDone={() => setScreen(null)}
     />
   );
 }

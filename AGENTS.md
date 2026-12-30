@@ -57,6 +57,6 @@ they are listed in `scripts/privacy_allow.txt`. In logs and handoffs report coun
 npm run dev            # Vite dev server
 npm run lint           # eslint
 npm run build          # tsc -b (type-check) && vite build
-scripts/check.sh       # lint + build + privacy scan. There are NO automated tests in this repo.
+scripts/check.sh       # lint + tests + build + privacy scan. Tests cover only the page addresses (src/features/shell/pages-state.test.ts).
 python3 scripts/privacy_check.py --all
 ```
