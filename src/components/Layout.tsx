@@ -1,11 +1,13 @@
 import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Shell from '@/features/shell/Shell';
+import { usePageTitle } from '@/lib/use-page-title';
 import PixelPageTransition, { type PixelPageTransitionHandle } from './PixelPageTransition';
 import { transitionRef } from './transitionRef';
 
 export default function Layout() {
   const ref = useRef<PixelPageTransitionHandle>(null);
+  usePageTitle();
 
   useEffect(() => {
     transitionRef.current = ref.current;

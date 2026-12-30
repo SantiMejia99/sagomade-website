@@ -213,6 +213,16 @@ of `main`: same tick gap (14 px), label cover (133 px at 1280, 53 at 1440, 5 at 
 layout and tick names on project 7 identical to `main`; click, arrow keys, Enter, Home and End work.
 **Open:** Not checked in Safari or Firefox, nor inside a container smaller than the screen. PR 15 (new home) is open and separate.
 
+## 2026-12-29 · Claude Code (orchestrator, implementer agent) · MR 021: search and sharing
+**Asked:** Owner: "go ahead with this plan"; this is its SEO and sharing step.
+**Did:** Brief `docs/mrs/021-seo-sharing.md`, built on `main-site/seo-sharing`. `src/lib/page-meta.ts` holds the facts of all 17 addresses; the build
+(`scripts/page_files.ts`) writes an HTML file for each with title, description, canonical and share tags, plus `404.html`, `robots.txt` and
+`sitemap.xml`. `scripts/share_images.py` made 15 share pictures (28 to 198 KB). `vercel.json` lost its catch-all rewrite.
+**Checked:** On a local server that follows `vercel.json`: 17 addresses answer 200 with unique titles; unknown pages, unknown projects and missing media
+answer 404; `/about/` goes to `/about`. All pages open directly and by clicking without console errors. Against a build of `main` at 1440 px, 0 elements moved.
+**Decisions:** Project text is the owner's own, unedited. Titles of projects carry no site name. The `/lab/galaxy` redirect is temporary (307).
+**Open:** Not pushed. The owner approves the wording listed in the brief. Real 404s need the Vercel preview. A new page now needs an entry in
+`page-meta.ts`, or its address answers 404.
 ## 2026-12-29 · builder (Claude Code) · MR 018: main merged in, smaller resting logo
 **Asked:** Owner: "Merge step 2", then: "the logo when unhovered looks a bit large in comparison to the items on the right side, they need to be consistent".
 **Did:** PR 12 had merged first, so PR 16 conflicted, in this log only; `main` merged into the branch, both sides' entries kept. The resting logo is now
@@ -244,3 +254,12 @@ reachable, as in the prototype.
 **Checked:** Chrome at 320, 375, 700, 768, 820, 1024, 1100, 1440 and 1920 px: no sideways scroll, nothing cut off. Mouse, touch and keyboard pass; 28 tab stops.
 `scripts/check.sh`: `privacy check: clean (560 files, all)`, `all passed (no tests exist)`.
 **Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 021: brought up to date, shown to the owner
+**Asked:** Owner: "Show me", on seeing the search and sharing update on localhost.
+**Did:** Merged `main` (new shell, MR 023) into the branch; one conflict, the imports in `Layout.tsx`. New wording in `src/lib/page-meta.ts`: the home title and description name the owner, and
+About uses its page's intro line.
+**Checked:** Local server that follows `vercel.json`: 17 addresses with a unique title, description, canonical address and share picture, 0 failures; unknown pages, project ids and media answer 404.
+The tab title follows tiles, search, the dock, Back and Forward. With motion reduced, every element on 17 addresses sits where it does on `main`.
+`scripts/check.sh`: `privacy check: clean (580 files, all)`, `all passed (no tests exist)`.
+**Open:** Not pushed; the owner has to approve the wording. The Vercel preview has to prove the real 404s. Addresses are case sensitive now: `/About` answers 404.
