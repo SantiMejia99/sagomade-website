@@ -254,3 +254,12 @@ reachable, as in the prototype.
 **Checked:** Chrome at 320, 375, 700, 768, 820, 1024, 1100, 1440 and 1920 px: no sideways scroll, nothing cut off. Mouse, touch and keyboard pass; 28 tab stops.
 `scripts/check.sh`: `privacy check: clean (560 files, all)`, `all passed (no tests exist)`.
 **Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.
+
+## 2026-12-29 · orchestrator (Claude Code) · MR 021: brought up to date, shown to the owner
+**Asked:** Owner: "Show me", on seeing the search and sharing update on localhost.
+**Did:** Merged `main` (new shell, MR 023) into the branch; one conflict, the imports in `Layout.tsx`. New wording in `src/lib/page-meta.ts`: the home title and description name the owner, and
+About uses its page's intro line.
+**Checked:** Local server that follows `vercel.json`: 17 addresses with a unique title, description, canonical address and share picture, 0 failures; unknown pages, project ids and media answer 404.
+The tab title follows tiles, search, the dock, Back and Forward. With motion reduced, every element on 17 addresses sits where it does on `main`.
+`scripts/check.sh`: `privacy check: clean (580 files, all)`, `all passed (no tests exist)`.
+**Open:** Not pushed; the owner has to approve the wording. The Vercel preview has to prove the real 404s. Addresses are case sensitive now: `/About` answers 404.

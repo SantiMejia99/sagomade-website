@@ -38,9 +38,10 @@ Any visible change to a page. Structured data. Analytics. New dependencies.
 
 ## Review notes (filled by /end)
 - Diff read in full; statuses, tags and share pictures checked again by the orchestrator on the local server.
-- Words the owner has to approve, all in `src/lib/page-meta.ts`: the descriptions of home, about and contact, and the titles "About | Sago Made",
+- Words the owner has to approve, all in `src/lib/page-meta.ts`: the descriptions of home, about and contact, the home title "Sago Made | Santiago Mejia, designer in Toronto", and the titles "About | Sago Made",
   "Contact | Sago Made" and "404 | Sago Made". Projects use his own title and first sentences.
 - Six project descriptions (1, 4, 5, 7, 9, 12) are longer than 160 characters because their first sentence is. Project 3's own text has a slip that
   previews will now show: "felt intentional and beautifully".
 - Only the Vercel preview can prove the real 404s and that `/projects` does not list files.
 - The cache rules also cover 404 answers, so a browser may remember a missing picture for up to a day. Vercel's `headers` cannot tell them apart.
+- 2026-12-29: `main` merged in after MR 018 and MR 023. The home title and description now carry the owner's name; About uses the intro line of the new page.
