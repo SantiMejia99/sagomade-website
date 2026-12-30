@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useRef, type ComponentType } from 'react';
 // import { ArrowLeft } from 'lucide-react';
 // import { Link } from 'react-router-dom';
 import PageFrame from '@/components/PageFrame';
@@ -12,6 +12,7 @@ import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button
 import { DetailDialog } from '@/components/ui/detail-dialog';
 import { ChapterScrubber, type Chapter } from '@/components/ui/chapter-scrubber';
 import { usePageScroller, usePageWidthStep } from '@/lib/page-scroller';
+import type { StoryProject } from '@/features/story/types';
 
 // Define the TypeScript type
 type ProjectData = Record<
@@ -66,6 +67,11 @@ type ProjectData = Record<
 
 // imported data to type
 const typedProjectData = projectData as ProjectData;
+
+/** Projects that are told as an article. Each is a chunk of its own; its first screen, up to the picture, is here. */
+const STORIES: Record<string, ComponentType<{ project: StoryProject }> | undefined> = {
+  '2': lazy(() => import('@/features/story/espacio-ideal')),
+};
 
 /** Section titles, in the order they appear down the case study. */
 const PROJECT_SECTIONS: { id: string; title: string }[] = [
@@ -212,6 +218,38 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   const isTypographyProject =
     project.category?.toLowerCase().includes('type') || project.title?.toLowerCase().includes('typography');
 
+  const Story = STORIES[id];
+  const hero = (
+    <section className='mb-16'>
+      <div className='space-y-4 mb-40'>
+        <div className='space-y-2 text-center mb-16'>
+          <h1 className='text-4xl font-bold tracking-tighter leading-tight'>{project.title}</h1>
+          <div className='inline-flex items-center space-x-3 text-muted-foreground mt-2'>
+            <span>{project.subtitle}</span>
+            <span className='text-sm'>■</span>
+            <span>{project.year}</span>
+            <span className='text-sm'>■</span>
+            <span>{project.category}</span>
+          </div>
+        </div>
+
+        {/* Hero Image */}
+        {project.heroImage !== undefined && project.images[project.heroImage] && (
+          <div className='mt-8'>
+            <Image
+              src={project.images[project.heroImage]}
+              alt={`${project.title} hero image`}
+              aspectRatio='natural'
+              className='w-full h-200 object-cover rounded-none'
+              loading='eager'
+              fetchPriority='high'
+            />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+
   return (
     <div className='bg-background'>
       {/* Fixed, so the rail stays put while the case study scrolls.
@@ -225,15 +263,25 @@ export default function ProjectPage({ params }: ProjectPageProps) {
             rowHeight={14}
             restLength={10}
             peakLength={22}
-            contentRef={detailsRef}
+            contentRef={Story ? pageRef : detailsRef}
             label='Project sections'
             onSelect={scrollToChapter}
           />
         </aside>
       )}
-      <PageFrame ref={pageRef}>
-        <main className='page-column pt-22 @min-[48rem]:pt-30 pb-16 px-4'>
-          {/* Back Navigation
+      {Story ? (
+        <main ref={pageRef} className='@container'>
+          <PageFrame>
+            <div className='page-column pt-22 @min-[48rem]:pt-30 px-4'>{hero}</div>
+          </PageFrame>
+          <Suspense fallback={<div className='min-h-screen' />}>
+            <Story project={project} />
+          </Suspense>
+        </main>
+      ) : (
+        <PageFrame ref={pageRef}>
+          <main className='page-column pt-22 @min-[48rem]:pt-30 pb-16 px-4'>
+            {/* Back Navigation
         <div className='mb-4 flex justify-center'>
           <Link
             to='/'
@@ -244,399 +292,372 @@ export default function ProjectPage({ params }: ProjectPageProps) {
           </Link>
         </div> */}
 
-          {/* Hero Section */}
-          <section className='mb-16'>
-            <div className='space-y-4 mb-40'>
-              <div className='space-y-2 text-center mb-16'>
-                <h1 className='text-4xl font-bold tracking-tighter leading-tight'>{project.title}</h1>
-                <div className='inline-flex items-center space-x-3 text-muted-foreground mt-2'>
-                  <span>{project.subtitle}</span>
-                  <span className='text-sm'>■</span>
-                  <span>{project.year}</span>
-                  <span className='text-sm'>■</span>
-                  <span>{project.category}</span>
-                </div>
-              </div>
+            {hero}
 
-              {/* Hero Image */}
-              {project.heroImage !== undefined && project.images[project.heroImage] && (
-                <div className='mt-8'>
-                  <Image
-                    src={project.images[project.heroImage]}
-                    alt={`${project.title} hero image`}
-                    aspectRatio='natural'
-                    className='w-full h-200 object-cover rounded-none'
-                    loading='eager'
-                    fetchPriority='high'
-                  />
-                </div>
-              )}
-            </div>
-          </section>
+            {/* Project Details - 2 COLUMNS */}
+            <section ref={detailsRef} className='mb-1 text-left'>
+              <div className='grid @min-[48rem]:grid-cols-2 gap-12'>
+                {/* Left Column: Project Metadata */}
+                <div className='space-y-8'>
+                  <div>
+                    <h3
+                      data-section='project-details'
+                      className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
+                    >
+                      Project Details
+                    </h3>
+                    <div className='space-y-4'>
+                      <div>
+                        <div className='font-bold mb-2 tracking-tight text-muted-foreground'>Role</div>
+                        <div className='text-muted-foreground/60'>{project.role}</div>
+                      </div>
+                      <div>
+                        <div className='font-bold mb-2 tracking-tight text-muted-foreground'>Team</div>
+                        <div className='text-muted-foreground/60'>{project.team}</div>
+                      </div>
+                      <div>
+                        <div className='font-bold mb-2 tracking-tight text-muted-foreground'>Duration</div>
+                        <div className='text-muted-foreground/60'>{project.duration}</div>
+                      </div>
+                      <div>
+                        <div className='font-bold mb-2 tracking-tight text-muted-foreground'>Tools & Technologies</div>
 
-          {/* Project Details - 2 COLUMNS */}
-          <section ref={detailsRef} className='mb-1 text-left'>
-            <div className='grid @min-[48rem]:grid-cols-2 gap-12'>
-              {/* Left Column: Project Metadata */}
-              <div className='space-y-8'>
-                <div>
-                  <h3
-                    data-section='project-details'
-                    className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
-                  >
-                    Project Details
-                  </h3>
-                  <div className='space-y-4'>
-                    <div>
-                      <div className='font-bold mb-2 tracking-tight text-muted-foreground'>Role</div>
-                      <div className='text-muted-foreground/60'>{project.role}</div>
-                    </div>
-                    <div>
-                      <div className='font-bold mb-2 tracking-tight text-muted-foreground'>Team</div>
-                      <div className='text-muted-foreground/60'>{project.team}</div>
-                    </div>
-                    <div>
-                      <div className='font-bold mb-2 tracking-tight text-muted-foreground'>Duration</div>
-                      <div className='text-muted-foreground/60'>{project.duration}</div>
-                    </div>
-                    <div>
-                      <div className='font-bold mb-2 tracking-tight text-muted-foreground'>Tools & Technologies</div>
-
-                      <div className='text-muted-foreground/60 space-y-2'>
-                        {project.technologies.map((tech, index) => {
-                          const [category, ...details] = tech.split(':');
-                          return (
-                            <div key={index}>
-                              <span className='font-semibold text-muted-foreground'>{category}:</span>{' '}
-                              {details.join(':').trim()}
-                            </div>
-                          );
-                        })}
+                        <div className='text-muted-foreground/60 space-y-2'>
+                          {project.technologies.map((tech, index) => {
+                            const [category, ...details] = tech.split(':');
+                            return (
+                              <div key={index}>
+                                <span className='font-semibold text-muted-foreground'>{category}:</span>{' '}
+                                {details.join(':').trim()}
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Right Column: Overview */}
+                {/* Right Column: Overview */}
 
-              <div className='space-y-6'>
-                <div>
-                  <h2
-                    data-section='overview'
-                    className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
-                  >
-                    Overview
-                  </h2>
-                  <p className='text-muted-foreground/60 mb-6 leading-relaxed whitespace-pre-line'>
-                    {project.overview}
-                  </p>
+                <div className='space-y-6'>
+                  <div>
+                    <h2
+                      data-section='overview'
+                      className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
+                    >
+                      Overview
+                    </h2>
+                    <p className='text-muted-foreground/60 mb-6 leading-relaxed whitespace-pre-line'>
+                      {project.overview}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
-
-          {/* Typography Playground for Typography Projects */}
-          {isTypographyProject && (
-            <section className='mb-16'>
-              <TypographyPlayground fontWeight='400' />
             </section>
-          )}
 
-          {/* FULL WIDTH SECTIONS */}
-          <section className='space-y-40 text-left'>
-            <div>
-              {/* Overview Image */}
-              {project.overviewImage !== undefined && project.images[project.overviewImage] && (
-                <Image
-                  src={project.images[project.overviewImage]}
-                  alt={`${project.title} overview`}
-                  aspectRatio='natural'
-                  className='w-full h-200 object-cover rounded-none mt-10'
-                />
-              )}
-            </div>
-            {/* Context */}
-            <div>
-              <div className='flex items-center justify-between w-full'>
-                <h2
-                  data-section='vision'
-                  className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
-                >
-                  The Vision
-                </h2>
-                {/* Dialog Context Section */}
-                {project.accordionContextData && (
-                  <div className='mb-4 space-y-2'>
-                    {project.accordionContextData.map((item, index) => (
-                      <DetailDialog key={index} item={item} />
-                    ))}
-                  </div>
-                )}
-              </div>
-              <ul className='space-y-6 mb-8 list-none mt-6 text-base'>
-                {project.context.map((point, index) => (
-                  <li key={index} className='flex items-start gap-3'>
-                    <span className='text-xs text-muted-foreground/40 shrink-0 flex items-center justify-center h-6 w-4'>
-                      ■
-                    </span>
-                    <div
-                      className='text-muted-foreground/60 leading-relaxed [&>strong]:text-foreground [&>strong]:font-bold'
-                      dangerouslySetInnerHTML={{ __html: point }}
-                    />{' '}
-                  </li>
-                ))}
-              </ul>
-              {/* Context Image */}
-              {project.contextImage !== undefined && project.images[project.contextImage] && (
-                <div className='mt-6'>
+            {/* Typography Playground for Typography Projects */}
+            {isTypographyProject && (
+              <section className='mb-16'>
+                <TypographyPlayground fontWeight='400' />
+              </section>
+            )}
+
+            {/* FULL WIDTH SECTIONS */}
+            <section className='space-y-40 text-left'>
+              <div>
+                {/* Overview Image */}
+                {project.overviewImage !== undefined && project.images[project.overviewImage] && (
                   <Image
-                    src={project.images[project.contextImage]}
-                    alt={`${project.title} context`}
+                    src={project.images[project.overviewImage]}
+                    alt={`${project.title} overview`}
                     aspectRatio='natural'
                     className='w-full h-200 object-cover rounded-none mt-10'
                   />
-                </div>
-              )}
-            </div>
-            {/* Problem */}
-            <div>
-              <h2
-                data-section='problem'
-                className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
-              >
-                Problem
-              </h2>
-              <p className='text-muted-foreground/60'>{project.problem}</p>
-
-              {/* Problem Image */}
-              {project.problemImage !== undefined && project.images[project.problemImage] && (
-                <div className='mt-2'>
-                  <Image
-                    src={project.images[project.problemImage]}
-                    alt={`${project.title} problem`}
-                    aspectRatio='natural'
-                    className='w-full h-200 object-cover rounded-none'
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Research & Insights*/}
-            <div>
-              <div className='flex items-center justify-between w-full'>
-                <h2
-                  data-section='research'
-                  className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
-                >
-                  Research & Insights
-                </h2>
-                {/* Dialog Context Section */}
-                {project.accordionResearchData && (
-                  <div className='mb-4 space-y-2'>
-                    {project.accordionResearchData.map((item, index) => (
-                      <DetailDialog key={index} item={item} />
-                    ))}
-                  </div>
                 )}
               </div>
-              <ul className='space-y-6 mb-8 list-none mt-6 text-base'>
-                {project.research.map((point, index) => (
-                  <li key={index} className='flex items-start gap-3'>
-                    <span className='text-xs text-muted-foreground/40 shrink-0 flex items-center justify-center h-6 w-4'>
-                      ■
-                    </span>
-                    <div
-                      className='text-muted-foreground/60 leading-relaxed [&>strong]:text-foreground [&>strong]:font-bold'
-                      dangerouslySetInnerHTML={{ __html: point }}
-                    />{' '}
-                  </li>
-                ))}
-              </ul>
-              {/* Research Image */}
-              {project.researchImage !== undefined && project.researchImage.length > 0 && (
-                <div className='mt-10'>
-                  {project.researchImage.map(
-                    (imageIndex, idx) =>
-                      project.images[imageIndex] && (
-                        <Image
-                          key={idx}
-                          src={project.images[imageIndex]}
-                          alt={`${project.title} solution ${idx + 1}`}
-                          aspectRatio='natural'
-                          className='w-full h-full object-cover rounded-none mt-4'
-                        />
-                      )
+              {/* Context */}
+              <div>
+                <div className='flex items-center justify-between w-full'>
+                  <h2
+                    data-section='vision'
+                    className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
+                  >
+                    The Vision
+                  </h2>
+                  {/* Dialog Context Section */}
+                  {project.accordionContextData && (
+                    <div className='mb-4 space-y-2'>
+                      {project.accordionContextData.map((item, index) => (
+                        <DetailDialog key={index} item={item} />
+                      ))}
+                    </div>
                   )}
                 </div>
-              )}
-            </div>
-
-            {/* Process */}
-            <div>
-              <h2
-                data-section='process'
-                className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
-              >
-                Process
-              </h2>
-              <p className='text-muted-foreground/60'>{project.process}</p>
-
-              {/* Process Image */}
-              {project.processImage !== undefined && project.images[project.processImage] && (
-                <div className='mt-2'>
-                  <Image
-                    src={project.images[project.processImage]}
-                    alt={`${project.title} process`}
-                    aspectRatio='natural'
-                    className='w-full h-200 object-cover rounded-none mt-10'
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Solution */}
-            <div>
-              <div className='flex items-center justify-between w-full'>
-                <h2
-                  data-section='solution'
-                  className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
-                >
-                  Solution
-                </h2>
-                {/* Dialog Context Section */}
-                {project.accordionSolutionData && (
-                  <div className='mb-4 space-y-2'>
-                    {project.accordionSolutionData.map((item, index) => (
-                      <DetailDialog key={index} item={item} />
-                    ))}
-                  </div>
-                )}
-              </div>
-              <ul className='space-y-6 mb-8 list-none mt-6 text-base'>
-                {project.solution.map((point, index) => (
-                  <li key={index} className='flex items-start gap-3'>
-                    <span className='text-xs text-muted-foreground/40 shrink-0 flex items-center justify-center h-6 w-4'>
-                      ■
-                    </span>
-                    <div
-                      className='text-muted-foreground/60 leading-relaxed [&>strong]:text-foreground [&>strong]:font-bold'
-                      dangerouslySetInnerHTML={{ __html: point }}
-                    />{' '}
-                  </li>
-                ))}
-              </ul>
-              {/* Solution Image */}
-              {project.solutionImage !== undefined && project.solutionImage.length > 0 && (
-                <div className='mt-2'>
-                  {project.solutionImage.map(
-                    (imageIndex, idx) =>
-                      project.images[imageIndex] && (
-                        <Image
-                          key={idx}
-                          src={project.images[imageIndex]}
-                          alt={`${project.title} solution ${idx + 1}`}
-                          aspectRatio='natural'
-                          className='w-full h-full object-cover rounded-none mt-4'
-                        />
-                      )
-                  )}
-                </div>
-              )}
-
-              {/* Code Snippet, rendered if codeSnippet exists */}
-              {project.codeSnippet && (
-                <div className='mt-12'>
-                  {(() => {
-                    const maxHeight = isCodeExpanded ? 'max-h-none' : 'max-h-120';
-
-                    return (
-                      <div className='relative'>
-                        <div
-                          className={`relative rounded-lg border bg-muted/50 overflow-hidden ${maxHeight} transition-all duration-300`}
-                        >
-                          <div className='px-4 py-2 border-b text-xs font-mono text-muted-foreground'>python</div>
-                          <pre className='overflow-x-auto p-4'>
-                            <code className='font-mono text-sm text-foreground whitespace-pre'>
-                              {project.codeSnippet}
-                            </code>
-                          </pre>
-                        </div>
-
-                        {/* Gradient overlay when collapsed */}
-                        {!isCodeExpanded && (
-                          <div className='absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent pointer-events-none' />
-                        )}
-
-                        {/* Expand/Collapse button */}
-                        <div className='mt-4'>
-                          <Button
-                            variant='outline'
-                            className='justify-start'
-                            onClick={() => setIsCodeExpanded(!isCodeExpanded)}
-                          >
-                            {isCodeExpanded ? 'Show less' : 'Expand to read more'}
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </div>
-              )}
-            </div>
-
-            {/* Impact */}
-            <div>
-              <div className='flex items-center justify-between w-full'>
-                <h2
-                  data-section='impact'
-                  className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
-                >
-                  Impact & Reflection
-                </h2>
-                {/* Dialog Context Section */}
-                {project.accordionImpactData && (
-                  <div className='mb-4 space-y-2'>
-                    {project.accordionImpactData.map((item, index) => (
-                      <DetailDialog key={index} item={item} />
-                    ))}
-                  </div>
-                )}
-              </div>
-              <ul className='space-y-6 mb-8 list-none mt-6 text-base'>
-                {project.impact.map((point, index) => (
-                  <li key={index} className='flex items-start gap-3'>
-                    <span className='text-xs text-muted-foreground/40 shrink-0 flex items-center justify-center h-6 w-4'>
-                      ■
-                    </span>
-                    <div
-                      className='text-muted-foreground/60 leading-relaxed [&>strong]:text-foreground [&>strong]:font-bold'
-                      dangerouslySetInnerHTML={{ __html: point }}
+                <ul className='space-y-6 mb-8 list-none mt-6 text-base'>
+                  {project.context.map((point, index) => (
+                    <li key={index} className='flex items-start gap-3'>
+                      <span className='text-xs text-muted-foreground/40 shrink-0 flex items-center justify-center h-6 w-4'>
+                        ■
+                      </span>
+                      <div
+                        className='text-muted-foreground/60 leading-relaxed [&>strong]:text-foreground [&>strong]:font-bold'
+                        dangerouslySetInnerHTML={{ __html: point }}
+                      />{' '}
+                    </li>
+                  ))}
+                </ul>
+                {/* Context Image */}
+                {project.contextImage !== undefined && project.images[project.contextImage] && (
+                  <div className='mt-6'>
+                    <Image
+                      src={project.images[project.contextImage]}
+                      alt={`${project.title} context`}
+                      aspectRatio='natural'
+                      className='w-full h-200 object-cover rounded-none mt-10'
                     />
-                  </li>
-                ))}
-              </ul>
-              {/* Impact Image */}
-              {project.impactImage !== undefined && project.images[project.impactImage] && (
-                <div className='mt-6'>
-                  <Image
-                    src={project.images[project.impactImage]}
-                    alt={`${project.title} impact`}
-                    aspectRatio='4/3'
-                    className='w-full h-full object-cover rounded-none mt-20'
-                  />
+                  </div>
+                )}
+              </div>
+              {/* Problem */}
+              <div>
+                <h2
+                  data-section='problem'
+                  className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
+                >
+                  Problem
+                </h2>
+                <p className='text-muted-foreground/60'>{project.problem}</p>
+
+                {/* Problem Image */}
+                {project.problemImage !== undefined && project.images[project.problemImage] && (
+                  <div className='mt-2'>
+                    <Image
+                      src={project.images[project.problemImage]}
+                      alt={`${project.title} problem`}
+                      aspectRatio='natural'
+                      className='w-full h-200 object-cover rounded-none'
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Research & Insights*/}
+              <div>
+                <div className='flex items-center justify-between w-full'>
+                  <h2
+                    data-section='research'
+                    className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
+                  >
+                    Research & Insights
+                  </h2>
+                  {/* Dialog Context Section */}
+                  {project.accordionResearchData && (
+                    <div className='mb-4 space-y-2'>
+                      {project.accordionResearchData.map((item, index) => (
+                        <DetailDialog key={index} item={item} />
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-            {/* Link to Portfolio */}
-            <div className='space-y-3 flex justify-center mb-6'>
-              {project.liveUrl && (
-                <InteractiveHoverButton href={project.liveUrl}>Download My Catalogue</InteractiveHoverButton>
-              )}
-            </div>
-          </section>
-        </main>
-      </PageFrame>
+                <ul className='space-y-6 mb-8 list-none mt-6 text-base'>
+                  {project.research.map((point, index) => (
+                    <li key={index} className='flex items-start gap-3'>
+                      <span className='text-xs text-muted-foreground/40 shrink-0 flex items-center justify-center h-6 w-4'>
+                        ■
+                      </span>
+                      <div
+                        className='text-muted-foreground/60 leading-relaxed [&>strong]:text-foreground [&>strong]:font-bold'
+                        dangerouslySetInnerHTML={{ __html: point }}
+                      />{' '}
+                    </li>
+                  ))}
+                </ul>
+                {/* Research Image */}
+                {project.researchImage !== undefined && project.researchImage.length > 0 && (
+                  <div className='mt-10'>
+                    {project.researchImage.map(
+                      (imageIndex, idx) =>
+                        project.images[imageIndex] && (
+                          <Image
+                            key={idx}
+                            src={project.images[imageIndex]}
+                            alt={`${project.title} solution ${idx + 1}`}
+                            aspectRatio='natural'
+                            className='w-full h-full object-cover rounded-none mt-4'
+                          />
+                        )
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Process */}
+              <div>
+                <h2
+                  data-section='process'
+                  className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
+                >
+                  Process
+                </h2>
+                <p className='text-muted-foreground/60'>{project.process}</p>
+
+                {/* Process Image */}
+                {project.processImage !== undefined && project.images[project.processImage] && (
+                  <div className='mt-2'>
+                    <Image
+                      src={project.images[project.processImage]}
+                      alt={`${project.title} process`}
+                      aspectRatio='natural'
+                      className='w-full h-200 object-cover rounded-none mt-10'
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Solution */}
+              <div>
+                <div className='flex items-center justify-between w-full'>
+                  <h2
+                    data-section='solution'
+                    className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
+                  >
+                    Solution
+                  </h2>
+                  {/* Dialog Context Section */}
+                  {project.accordionSolutionData && (
+                    <div className='mb-4 space-y-2'>
+                      {project.accordionSolutionData.map((item, index) => (
+                        <DetailDialog key={index} item={item} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <ul className='space-y-6 mb-8 list-none mt-6 text-base'>
+                  {project.solution.map((point, index) => (
+                    <li key={index} className='flex items-start gap-3'>
+                      <span className='text-xs text-muted-foreground/40 shrink-0 flex items-center justify-center h-6 w-4'>
+                        ■
+                      </span>
+                      <div
+                        className='text-muted-foreground/60 leading-relaxed [&>strong]:text-foreground [&>strong]:font-bold'
+                        dangerouslySetInnerHTML={{ __html: point }}
+                      />{' '}
+                    </li>
+                  ))}
+                </ul>
+                {/* Solution Image */}
+                {project.solutionImage !== undefined && project.solutionImage.length > 0 && (
+                  <div className='mt-2'>
+                    {project.solutionImage.map(
+                      (imageIndex, idx) =>
+                        project.images[imageIndex] && (
+                          <Image
+                            key={idx}
+                            src={project.images[imageIndex]}
+                            alt={`${project.title} solution ${idx + 1}`}
+                            aspectRatio='natural'
+                            className='w-full h-full object-cover rounded-none mt-4'
+                          />
+                        )
+                    )}
+                  </div>
+                )}
+
+                {/* Code Snippet, rendered if codeSnippet exists */}
+                {project.codeSnippet && (
+                  <div className='mt-12'>
+                    {(() => {
+                      const maxHeight = isCodeExpanded ? 'max-h-none' : 'max-h-120';
+
+                      return (
+                        <div className='relative'>
+                          <div
+                            className={`relative rounded-lg border bg-muted/50 overflow-hidden ${maxHeight} transition-all duration-300`}
+                          >
+                            <div className='px-4 py-2 border-b text-xs font-mono text-muted-foreground'>python</div>
+                            <pre className='overflow-x-auto p-4'>
+                              <code className='font-mono text-sm text-foreground whitespace-pre'>
+                                {project.codeSnippet}
+                              </code>
+                            </pre>
+                          </div>
+
+                          {/* Gradient overlay when collapsed */}
+                          {!isCodeExpanded && (
+                            <div className='absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent pointer-events-none' />
+                          )}
+
+                          {/* Expand/Collapse button */}
+                          <div className='mt-4'>
+                            <Button
+                              variant='outline'
+                              className='justify-start'
+                              onClick={() => setIsCodeExpanded(!isCodeExpanded)}
+                            >
+                              {isCodeExpanded ? 'Show less' : 'Expand to read more'}
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+              </div>
+
+              {/* Impact */}
+              <div>
+                <div className='flex items-center justify-between w-full'>
+                  <h2
+                    data-section='impact'
+                    className='scroll-mt-32 text-2xl font-bold mb-4 tracking-tight text-muted-foreground'
+                  >
+                    Impact & Reflection
+                  </h2>
+                  {/* Dialog Context Section */}
+                  {project.accordionImpactData && (
+                    <div className='mb-4 space-y-2'>
+                      {project.accordionImpactData.map((item, index) => (
+                        <DetailDialog key={index} item={item} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <ul className='space-y-6 mb-8 list-none mt-6 text-base'>
+                  {project.impact.map((point, index) => (
+                    <li key={index} className='flex items-start gap-3'>
+                      <span className='text-xs text-muted-foreground/40 shrink-0 flex items-center justify-center h-6 w-4'>
+                        ■
+                      </span>
+                      <div
+                        className='text-muted-foreground/60 leading-relaxed [&>strong]:text-foreground [&>strong]:font-bold'
+                        dangerouslySetInnerHTML={{ __html: point }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                {/* Impact Image */}
+                {project.impactImage !== undefined && project.images[project.impactImage] && (
+                  <div className='mt-6'>
+                    <Image
+                      src={project.images[project.impactImage]}
+                      alt={`${project.title} impact`}
+                      aspectRatio='4/3'
+                      className='w-full h-full object-cover rounded-none mt-20'
+                    />
+                  </div>
+                )}
+              </div>
+              {/* Link to Portfolio */}
+              <div className='space-y-3 flex justify-center mb-6'>
+                {project.liveUrl && (
+                  <InteractiveHoverButton href={project.liveUrl}>Download My Catalogue</InteractiveHoverButton>
+                )}
+              </div>
+            </section>
+          </main>
+        </PageFrame>
+      )}
       {/* Blur overlay */}
       {showRail && (
         <ProgressiveBlur position='bottom' height='10%' className='fixed bottom-0 left-0 right-0 pointer-events-none' />

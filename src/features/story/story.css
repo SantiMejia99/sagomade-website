@@ -1,0 +1,157 @@
+/*
+ * A project told as an article: one column to read, and figures that are wider than it. Everything is measured by container
+ * queries, so a story fits any window.
+ */
+.story {
+  --ink: #fff;
+  --dim: #b3b3b3;
+  --faint: #808080;
+  --hair: rgb(156 163 175 / 0.3);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --side: clamp(20px, 5cqw, 72px);
+  container-type: inline-size;
+  padding-bottom: 96px;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.story-text {
+  width: min(680px, 100cqw - 2 * var(--side));
+  margin-inline: auto;
+}
+.story-figure {
+  width: min(1440px, 100cqw - 2 * var(--side));
+  margin: 56px auto 0;
+  container-type: inline-size;
+}
+.story-text:not(:first-child) {
+  margin-top: clamp(96px, 13cqw, 176px);
+}
+.story-name {
+  margin: 0 0 12px;
+  scroll-margin-top: 112px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--faint);
+}
+.story-text h2:not(.sr-only) {
+  margin: 0 0 28px;
+  font-size: clamp(28px, 4.4cqw, 40px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.story-text p:not(.story-name) {
+  margin: 0 0 1.35em;
+  font-size: clamp(17px, 1.9cqw, 19px);
+  line-height: 1.65;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+.story-text p.story-lead {
+  color: #dedede;
+}
+.story-text strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.story-text blockquote {
+  margin: 72px 0;
+  font-size: clamp(26px, 4cqw, 38px);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.story-end {
+  display: flex;
+  justify-content: center;
+}
+
+/* who, how long, with what */
+.story-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 20px;
+  margin: 0;
+  padding-block: 28px;
+  border-block: 1px solid var(--hair);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.story-facts [data-wide] {
+  grid-column: 1 / -1;
+}
+.story-facts dt {
+  color: var(--faint);
+}
+.story-facts dd {
+  margin: 0;
+  color: #dedede;
+}
+@container (width >= 40rem) {
+  .story-facts [data-wide] {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  .story-facts [data-wide] dd {
+    grid-column: 2 / -1;
+  }
+}
+
+/* the longer telling, opened in place */
+.story-dive button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border: 0;
+  border-bottom: 1px solid rgb(209 213 219 / 0.2);
+  border-radius: 32px;
+  background: #1a1a1a;
+  color: #cfcfcf;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.story-dive button:hover {
+  border-color: rgb(209 213 219 / 0.6);
+}
+.story-dive button span {
+  color: var(--faint);
+}
+.story-dive-room {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.55s var(--ease),
+    opacity 0.35s;
+}
+.story-dive-room[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.story-dive-room > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.story :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.story-pair {
+  display: grid;
+  gap: 16px;
+}
+.story-figure + .story-figure {
+  margin-top: 16px;
+}
+@container (width >= 48rem) {
+  .story-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
