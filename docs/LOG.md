@@ -484,7 +484,7 @@ no image reveals, Deep Dives back in their own chapters as the small button, mor
 **Did:** New in `src/features/story/`: the shared parts (`Chapter`, `Telling`, `story.css`) and `espacio-ideal/`. `projects-page.tsx` shows a story for the projects in `STORIES`, so far only 2. Merged `main` with PR 24
 and used `PageButton` throughout. Raised the text in the Process calendar from 13 to 15 px, with more room between the cards than the design. Brief: `docs/mrs/028-story-espacio-ideal.md`.
 **Checked:** Headless Chrome on the built site, 340 to 1920 px: 24 phrases, pop-up, rail, Tab, touch, reduced motion, 60 frames a second. The other 13 projects are the same as on `main` at 390 and 1440 px.
-Safari on an iPhone simulator (iOS 18.6): opening, phrases, pop-up, rail.
+Safari on an iPhone simulator (iOS 18.6): opening, phrases, pop-up, rail, playground.
 **Decisions:** The rail's anchors sit on the chapter, not on its title: a sticky title moves, and jumping up landed at the end of the chapter. In Safari the rail kept its label over the text after a tap, so after a
 touch it now lets go by itself. One phrase stirs now and then, only while on screen, to show that the underlined words react.
 **Open:** Not pushed; the owner looks at the finished branch first. Not checked in Safari on a Mac, in Firefox or on a real phone. The old tester `font-playground.tsx` is no longer shown anywhere and can go if the owner agrees.

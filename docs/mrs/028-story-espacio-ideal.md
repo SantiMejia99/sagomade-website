@@ -47,7 +47,7 @@ owner's Figma file and are rebuilt as live SVG instead of pictures of them.
 - [x] Scrolling the whole page keeps 60 frames a second; nothing runs while out of sight.
 - [x] Reduced motion: nothing moves by itself; the pictures still appear.
 - [x] The other 13 projects are the same as on `main` at 390 and 1440 px.
-- [x] Safari on an iPhone (simulator, iOS 18.6): opening, phrases, pop-up, rail.
+- [x] Safari on an iPhone (simulator, iOS 18.6): opening, phrases, pop-up, rail, playground (drag, styles, typing).
 - [ ] Safari on a Mac, Firefox, a real phone.
 - [ ] The owner has seen the finished branch before anything is pushed.
 
