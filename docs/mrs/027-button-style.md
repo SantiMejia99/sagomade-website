@@ -1,6 +1,6 @@
 # MR 027: One button style
 
-**Status:** approved by the owner on 2026-12-31, after four rounds on localhost; built, not pushed · **Branch:** `main-site/button-style`
+**Status:** approved by the owner on 2026-12-31, after four rounds on localhost; built, in review · **Branch:** `main-site/button-style`
 **PR title:** Give the page buttons one style, built from pixels
 **Written and built by:** builder session (Claude Code), for the owner · **Base:** `main` at `6add5c8` (PR 23)
 
@@ -56,7 +56,7 @@ text instead of pills. Download My Catalogue looks like the other buttons and no
 - [x] Reduced motion: the fill changes at once, no lift or lean. Touch: no hover stays after a tap. A page put away while a button is hovered comes back at rest.
 - [x] First load at most 0.5 kB larger, compressed. Console clean. `scripts/check.sh` passes.
 - [x] The owner has seen the hover on localhost.
-- [ ] The owner has seen the finished branch before anything is pushed.
+- [x] The owner has seen the finished branch before anything is pushed.
 
 ## Commands to run (paste final lines into the PR)
 ```bash
