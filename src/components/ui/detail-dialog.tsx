@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
-import { X } from 'lucide-react';
+import { PageButton } from '@/components/ui/page-button';
+import { CloseIcon, OpenIcon } from '@/components/ui/page-button-icons';
 import { closeBeforeLeaving } from '@/lib/leaving';
 
 interface DetailDialogProps {
@@ -26,16 +27,15 @@ export function DetailDialog({ item, children }: DetailDialogProps) {
 
   return (
     <>
-      <button
+      <PageButton
         onClick={() => {
           setCut(false);
           setIsOpen(true);
         }}
-        className='w-auto bg-[#1A1A1A] gap-4 px-6 py-4 rounded-4xl flex items-center text-muted-foreground cursor-pointer text-md font-bold transition-colors duration-200 border-b border-gray-300/20 hover:border-gray-300/60'
       >
         {item.title}
-        <span className='text-sm text-muted-foreground/40'>↗</span>
-      </button>
+        <OpenIcon />
+      </PageButton>
 
       {!cut && (
         <Dialog open={isOpen} onClose={() => setIsOpen(false)} className='relative z-50' transition>
@@ -50,12 +50,9 @@ export function DetailDialog({ item, children }: DetailDialogProps) {
             >
               <div className='flex items-start justify-between mb-6'>
                 <DialogTitle className='text-lg font-bold text-foreground pr-4'>{item.title}</DialogTitle>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className='text-muted-foreground/40 hover:text-foreground transition-colors shrink-0'
-                >
-                  <X className='h-5 w-5' />
-                </button>
+                <PageButton icon label='Close' onClick={() => setIsOpen(false)}>
+                  <CloseIcon />
+                </PageButton>
               </div>
               {children ?? (
                 <div

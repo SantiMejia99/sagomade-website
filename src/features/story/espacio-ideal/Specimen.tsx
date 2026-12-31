@@ -12,6 +12,8 @@ import {
 } from 'react';
 import { prefersStill, useSize } from '@/features/about/hooks';
 import { useInView } from '@/components/playground/use-in-view';
+import { PageButton } from '@/components/ui/page-button';
+import { ResetIcon } from '@/components/ui/page-button-icons';
 import { within } from '../hooks';
 import Glyph, { GlyphPaths, LINE, SHAPES, TALL, TOP } from './Glyph';
 
@@ -224,17 +226,16 @@ export default function Specimen() {
         </p>
         <div className='sp-styles' role='group' aria-label='Styles'>
           {STYLES.map(({ name, set }) => (
-            <button
+            <PageButton
               key={name}
-              type='button'
-              aria-pressed={chosen?.name === name}
+              chosen={chosen?.name === name}
               onClick={() => {
                 setGoal(set);
                 setTouched(true);
               }}
             >
               {name}
-            </button>
+            </PageButton>
           ))}
         </div>
       </header>
@@ -351,11 +352,8 @@ export default function Specimen() {
 
       <footer>
         <p>{empty ? 'Type a word' : 'Click the letters and type'}</p>
-        <button type='button' aria-pressed={paper} onClick={() => setPaper(!paper)}>
-          {paper ? 'On black' : 'On paper'}
-        </button>
-        <button
-          type='button'
+        <PageButton onClick={() => setPaper(!paper)}>{paper ? 'On black' : 'On paper'}</PageButton>
+        <PageButton
           onClick={() => {
             setText('ESPACIO IDEAL');
             setPaper(false);
@@ -364,7 +362,8 @@ export default function Specimen() {
           }}
         >
           Reset
-        </button>
+          <ResetIcon />
+        </PageButton>
       </footer>
     </div>
   );

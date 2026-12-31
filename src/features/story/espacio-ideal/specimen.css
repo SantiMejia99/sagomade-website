@@ -1,7 +1,6 @@
 /* The place to try the typeface. After the "Variable Type Specimen" by Emirhan Albayrak on 21st.dev, for a font whose lines move. */
 .sp {
   --sheet: #161616;
-  --well: #0d0d0d;
   --rule: rgb(255 255 255 / 0.14);
   --text: #fff;
   --soft: #9a9a9a;
@@ -20,30 +19,15 @@
 }
 .sp[data-paper] {
   --sheet: #f0eee9;
-  --well: #e4e1da;
   --rule: rgb(0 0 0 / 0.16);
   --text: #0d0d0d;
   --soft: #66635d;
   --thumb: #0d0d0d;
   --on-thumb: #fff;
 }
-.sp button {
-  padding: 0 14px;
-  height: 38px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--soft);
-  font: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.25s,
-    color 0.2s;
-}
-.sp button:hover {
-  color: var(--text);
+/* The page's own buttons are light; on paper they are the same thing in negative. */
+.sp[data-paper] .pb {
+  filter: invert(1);
 }
 
 .sp header {
@@ -81,16 +65,8 @@
 }
 .sp-styles {
   display: flex;
-  max-width: 100%;
-  padding: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-radius: 14px;
-  background: var(--well);
-}
-.sp-styles button[aria-pressed='true'] {
-  background: var(--thumb);
-  color: var(--on-thumb);
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* the sheet */
@@ -259,14 +235,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 20px;
+  padding: 20px;
 }
 .sp footer p {
   flex: 1;
   margin: 0;
-}
-.sp footer button {
-  border: 1px solid var(--rule);
 }
 @container (width >= 52rem) {
   .sp-tools {

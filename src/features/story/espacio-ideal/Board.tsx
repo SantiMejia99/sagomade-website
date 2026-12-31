@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { PageButton } from '@/components/ui/page-button';
 import { usePlays } from '../hooks';
 import Letter from './Letter';
 
@@ -80,16 +80,9 @@ export default function Board() {
       <figcaption className='ei-caption'>
         <span className='ei-modes' role='group' aria-label='Color mode'>
           {(['dark', 'light'] as const).map(name => (
-            <Button
-              key={name}
-              variant={mode === name ? 'default' : 'ghost'}
-              size='sm'
-              aria-pressed={mode === name}
-              onClick={() => setMode(name)}
-              className={`h-6 px-3 text-xs transition-all duration-200 ${mode === name ? 'bg-white text-black hover:bg-white/90' : 'hover:bg-white hover:text-black'}`}
-            >
+            <PageButton key={name} chosen={mode === name} onClick={() => setMode(name)}>
               {name === 'dark' ? 'Dark' : 'Light'}
-            </Button>
+            </PageButton>
           ))}
         </span>
       </figcaption>

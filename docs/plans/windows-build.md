@@ -37,11 +37,11 @@ step 5 is merged.
 - Replaces `NavigationMenu.tsx`: hairline corners, small logo with Swap, dock with About and Search, Cmd/Ctrl + K. Pages still open as they do today.
 - **Done when:** every page is reachable by mouse, touch and keyboard, and nothing hides behind the corners at 375 px.
 
-### 3. One button style (small, visible): after step 4, owner's choice of 2026-12-30
-- Pop-up buttons, "Expand to read more", the catalogue button, the typeface tester and the calendar arrows get the new style in their own
-  components. The prototype's overrides in `windows.css` are not copied.
+### 3. One button style (small, visible): brief `docs/mrs/027-button-style.md`, approved 2026-12-31
+- The buttons in the project pages, their pop-ups and the typeface tester share one component. The owner replaced the prototype's stripes: a thin outline at
+  rest, and pixels that come from it and build the button on hover.
 
-### 4. Pages open over the home (large, visible): brief `docs/mrs/024-pages-over-home.md`, approved 2026-12-30
+### 4. Pages open over the home (merged 2026-12-30, PR 23): brief `docs/mrs/024-pages-over-home.md`
 The brief replaces two points below: the front page keeps scrolling the document, and the loading screen (PR 20) is part of how a page opens.
 - `Layout.tsx` becomes the shell: home stays alive behind, pages open full, minimise to the dock, close. Addresses follow the rule above.
 - Home is paused whenever a page covers it. After a shared link, home loads only when the visitor first goes there.

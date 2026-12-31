@@ -3,7 +3,8 @@ import './glyph.css';
 import './problems.css';
 import './espacio-ideal.css';
 import { Image } from '@/components/ui/image';
-import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button';
+import { PageButton } from '@/components/ui/page-button';
+import { DownloadIcon } from '@/components/ui/page-button-icons';
 import { DetailDialog } from '@/components/ui/detail-dialog';
 import Chapter from '../Chapter';
 import Telling from '../Telling';
@@ -96,7 +97,10 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
 
       {project.liveUrl && (
         <div className='story-end'>
-          <InteractiveHoverButton href={project.liveUrl}>Download My Catalogue</InteractiveHoverButton>
+          <PageButton href={project.liveUrl}>
+            Download My Catalogue
+            <DownloadIcon />
+          </PageButton>
         </div>
       )}
     </article>
