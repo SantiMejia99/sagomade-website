@@ -51,7 +51,7 @@ The brief replaces two points below: the front page keeps scrolling the document
 - **Done when:** every row of the address table works, also on a real iPhone and Android phone, where pages now scroll inside the shell
   (check the address bar, back swipe and pull to refresh).
 
-### 5. Small windows (medium, visible, desktop only): brief `docs/mrs/029-small-windows.md`, waiting for approval
+### 5. Small windows (medium, visible, desktop only): brief `docs/mrs/029-small-windows.md`, approved 2026-12-31
 - Shrink, drag, resize, stacking and the keyboard controls from the prototype. Then delete `/lab/windows` and what is unused.
 
 Steps 1 to 3 are useful even if the rest is never built. Steps 4 and 5 can each be undone by reverting one PR.

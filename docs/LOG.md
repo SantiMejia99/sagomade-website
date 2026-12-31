@@ -485,3 +485,18 @@ branches `claude/button-style-sample` and `claude/relaxed-mclean-dbd9d4`.
 The section rail and the reading effects of MR 028's article already follow the page; the article's picture sizes do not.
 **Decisions:** None by the owner yet. The number is 029 because 028 is the Espacio Ideal article on `main-site/story-espacio-ideal`.
 **Open:** The owner approves the brief and its three decisions. The pages part waits for MR 028, which changes the same file.
+
+## 2026-12-31 · Claude Code (builder) · Step 5, first version: one page as a small window
+
+**Asked:** "Approve and build" for brief 029, all three decisions as written. Show a first version on localhost before adding several windows.
+**Did:** Parts 1 and 2 of the brief, on `main-site/small-windows`, local only.
+- State: `pages-state.ts` keeps which open pages are small, `layers.ts` can show several at once, `window-rects.ts` has sizes and places. 13 new tests.
+- `use-window-frame.ts`: shrink, full again, drag, resize from eight sides, arrow keys. `reading-place.ts` holds the paragraph at the top. One element for both shapes, so nothing
+  is rebuilt. `Shell.tsx`, `OpenPages.tsx`, `SystemBar.tsx` (the middle button), `movement.ts`, `shell.css` follow.
+- The home stays alive around a window and rests while one moves (`engine.ts`: the pointer over a window points at nothing in the home).
+**Checked:** 30 tests. In headless Chrome against a build: every action by mouse and keyboard, tablet by touch, phone, 404, reduced motion, shared link, Deep Dive, typed text, back,
+too small a screen and back; console clean. Frames at 1440 px on projects 1 and 2 and About, one window: none over 20 ms for shrink, drag, resize and grow. The 14 project pages
+have every part in the same place as on `main` at 1440 and 375 px. First load +3.6 KB script, +0.4 KB styles, compressed.
+**Decisions:** The home waits to start until a page from a shared link has finished shrinking. After shrinking, a mouse user's keys scroll the page; a keyboard user lands on the title bar.
+**Open:** Part 3: several windows with care (two work already), pages at small widths, Tab order; waits for MR 028. Safari and a real tablet not tried. The dock grows under a resting pointer:
+after about 0.2 s the middle button has moved and Close lies there; the live dock moves the same way.

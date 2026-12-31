@@ -1,6 +1,6 @@
 # MR 029: Pages as small windows
 
-**Status:** planned, waiting for the owner's approval of the three decisions below · **Branch:** `main-site/small-windows` · **PR title:** Let open pages shrink to windows you can move and resize
+**Status:** approved by the owner on 2026-12-31, all three decisions as written · **Branch:** `main-site/small-windows` · **PR title:** Let open pages shrink to windows you can move and resize
 **Written by:** builder session, for the owner · **Built by:** builder session (Claude Code)
 **Base:** `main` at `edf80de` (PR 24). Parts 1 and 2 of the order of work can start at once. Part 3 waits for MR 028 (the Espacio Ideal article): both change
 `projects-page.tsx`, and the article has to work inside a small window too.
@@ -18,7 +18,7 @@ Windows can be dragged, resized and stacked, as in the approved prototype (`/lab
 - **Phones** and other screens under 768 px wide or 600 px high: no middle button, pages stay full. If a browser window gets that small, its windows are shown
   full, and are windows again when there is room.
 
-## Decisions for the owner
+## Decisions (approved by the owner, 2026-12-31)
 | # | Question | Written into this brief |
 |---|---|---|
 | 1 | The home shows around the windows. Does it stay alive there, or stand still? | Alive: it moves, zooms and opens projects, as on a desktop. It rests while a window is dragged or resized, and whenever a full page covers it |

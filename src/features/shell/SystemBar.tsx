@@ -18,12 +18,12 @@ import {
   type Transition,
 } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { Mail, Minus, Search, X } from 'lucide-react';
-import { projectsArray } from '@/components/playground/grid-data';
+import { Mail, Minimize2, Minus, Search, X } from 'lucide-react';
 import Logo from './Logo';
 import { pagePath, STRIP } from './bar-path';
 import { BAR, MARK, PHONE_MAX } from './layout';
-import { HOME, projectIdOf, type Leave } from './pages-state';
+import { nameOf } from './names';
+import { HOME, type Leave } from './pages-state';
 import { thumbFor } from './thumbs';
 import { isKnownPage } from './use-pages';
 
@@ -31,12 +31,6 @@ import { isKnownPage } from './use-pages';
 const LOGO_MS = 500;
 
 const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
-
-const nameOf = (path: string) => {
-  const id = projectIdOf(path);
-  if (id) return projectsArray.find(p => String(p.id) === id)?.header ?? 'page';
-  return { '/about': 'About', '/contact': 'Contact' }[path] ?? 'page';
-};
 
 const subscribeResize = (notify: () => void) => {
   window.addEventListener('resize', notify);
@@ -54,6 +48,10 @@ type Props = {
   onLogo: () => void;
   onGo: (path: string) => void;
   onPutAway: (how: Leave['how']) => void;
+  /** Makes the front page a small window. Undefined where there is no room for one. */
+  onShrink?: () => void;
+  /** The page in front is a small window, with its own buttons. */
+  windowed: boolean;
   onSearch: () => void;
 };
 
@@ -61,7 +59,19 @@ type Props = {
  * The logo and the dock with the open pages, each growing out of its own corner of the screen. They shrink toward their corners at rest and
  * never leave. One path cuts both out of the page and draws the hairline around them.
  */
-export default function SystemBar({ logoRef, dockRef, front, open, awake, onLogo, onGo, onPutAway, onSearch }: Props) {
+export default function SystemBar({
+  logoRef,
+  dockRef,
+  front,
+  open,
+  awake,
+  onLogo,
+  onGo,
+  onPutAway,
+  onShrink,
+  windowed,
+  onSearch,
+}: Props) {
   const width = useWindowWidth();
   const reduced = useReducedMotion();
   const [widths, setWidths] = useState({ logo: 0, dock: 0, fixed: 0 });
@@ -129,7 +139,7 @@ export default function SystemBar({ logoRef, dockRef, front, open, awake, onLogo
     onBlur: () => setHint(null),
   });
   // The button it belonged to may be gone.
-  useEffect(() => setHint(null), [front, open]);
+  useEffect(() => setHint(null), [front, open, windowed]);
 
   // Keeps the picture of the page in front in sight, also once a new one has grown to its size.
   const showFront = useCallback(() => {
@@ -220,7 +230,7 @@ export default function SystemBar({ logoRef, dockRef, front, open, awake, onLogo
         {...pressing}
       >
         <AnimatePresence initial={false}>
-          {front !== null && (
+          {front !== null && !windowed && (
             <motion.div key='controls' className='shell-controls' {...grow}>
               {!phone && isKnownPage(front) && (
                 <button
@@ -231,6 +241,17 @@ export default function SystemBar({ logoRef, dockRef, front, open, awake, onLogo
                   {...named('Minimise')}
                 >
                   <Minus aria-hidden />
+                </button>
+              )}
+              {onShrink && isKnownPage(front) && (
+                <button
+                  type='button'
+                  className='shell-btn'
+                  aria-label={`Make ${nameOf(front)} smaller`}
+                  onClick={onShrink}
+                  {...named('Make smaller')}
+                >
+                  <Minimize2 aria-hidden />
                 </button>
               )}
               <button

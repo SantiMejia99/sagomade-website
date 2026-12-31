@@ -10,6 +10,7 @@
 }
 
 .shell-root,
+.shell-titlebar,
 .shell-search {
   --shell-ink: #f4efe9;
   --shell-void: #0d0d0d;
@@ -20,7 +21,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.shell-root :focus-visible {
+:is(.shell-root, .shell-titlebar) :focus-visible {
   outline: 2px solid var(--shell-ink);
   outline-offset: -2px;
 }
@@ -302,4 +303,140 @@
 
 .shell-page-body {
   position: relative;
+}
+
+/* ── A page as a small window ──
+   --window goes from 0, the whole screen, to 1. Place and size come from use-window-frame.ts. */
+
+.shell-page[data-framed] {
+  --corner: calc(var(--window, 1) * 16px);
+
+  position: fixed;
+  inset: 0 auto auto 0;
+  min-height: 0;
+  overflow: visible; /* the edges to resize it by reach a little outside */
+  border-radius: var(--corner);
+  box-shadow:
+    0 0 0 1px rgb(244 239 233 / 0.14),
+    0 24px 64px -12px rgb(0 0 0 / 0.9);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.shell-titlebar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: calc(var(--window, 1) * 48px);
+  padding-right: 4px;
+  overflow: hidden;
+  border-radius: var(--corner) var(--corner) 0 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shell-page:not([data-front]) > .shell-titlebar {
+  opacity: 0.5;
+}
+
+.shell-handle {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: transparent;
+  color: var(--shell-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+}
+
+.shell-handle:active {
+  cursor: grabbing;
+}
+
+/* The transform makes this what the page's fixed parts (section rail, blur) hold to. It is outside of what scrolls, so
+   they stay where they are. */
+.shell-page[data-framed] > .shell-page-view {
+  position: absolute;
+  inset: calc(var(--window, 1) * 48px) 0 0;
+  overflow: clip;
+  border-radius: 0 0 var(--corner) var(--corner);
+  transform: translateZ(0);
+}
+
+.shell-page[data-framed] .shell-page-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(244 239 233 / 0.25) transparent;
+}
+
+/* A window needs no room at its top for the logo and dock. */
+.shell-page[data-framed] .shell-page-body {
+  margin-top: calc(var(--window, 1) * -56px);
+}
+
+.shell-page[data-framed] .boot-load[data-in-page] .boot-text {
+  padding-top: 32px;
+}
+
+.shell-edge {
+  --long: 14px; /* leaves the corners free */
+
+  position: absolute;
+  touch-action: none;
+}
+
+.shell-edge:is([data-side='n'], [data-side='s']) {
+  right: var(--long);
+  left: var(--long);
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.shell-edge:is([data-side='e'], [data-side='w']) {
+  top: var(--long);
+  bottom: var(--long);
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.shell-edge:is([data-side='ne'], [data-side='sw']) {
+  width: 20px;
+  height: 20px;
+  cursor: nesw-resize;
+}
+
+.shell-edge:is([data-side='nw'], [data-side='se']) {
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+}
+
+.shell-edge[data-side*='n'] {
+  top: -6px;
+}
+
+.shell-edge[data-side*='s'] {
+  bottom: -6px;
+}
+
+.shell-edge[data-side$='e'] {
+  right: -6px;
+}
+
+.shell-edge[data-side$='w'] {
+  left: -6px;
 }

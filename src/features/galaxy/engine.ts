@@ -599,7 +599,9 @@ export class GalaxyEngine {
     // Moves only record where the pointer is; the next frame reads it once.
     add<PointerEvent>(window, 'pointermove', e => {
       if (!this.front) return;
-      this.pointer = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
+      // Over a window it points at nothing here, but a drag that started here goes on.
+      const here = this.pressed.size > 0 || host.contains(e.target as Node);
+      this.pointer = e.pointerType === 'touch' || !here ? null : { x: e.clientX, y: e.clientY };
       if (e.pointerType !== 'touch')
         this.rig.lean((e.clientX / this.rig.width) * 2 - 1, (e.clientY / this.rig.height) * 2 - 1);
       const p = this.pressed.get(e.pointerId);
