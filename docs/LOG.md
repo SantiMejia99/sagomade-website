@@ -477,3 +477,11 @@ contact and 404 are identical; project pages only move up or down. No frame over
 first frames; without that the whole button flashes. The canvas is emptied at rest.
 **Open:** Not pushed; the owner looks at the finished branch first. Not checked in Safari, Firefox or on a real phone. Download My Catalogue no longer stands out as the main button. The samples stay on the local
 branches `claude/button-style-sample` and `claude/relaxed-mclean-dbd9d4`.
+
+## 2026-12-31 · builder (Claude Code) · Brief 029: pages as small windows
+**Asked:** Owner missed the third window button in the dock (make smaller), then: "Write the brief".
+**Did:** Wrote `docs/mrs/029-small-windows.md` (step 5 of the windows plan) from the prototype, today's shell and the pages. Plan: step 3 marked merged, step 5 points to the brief.
+**Checked:** Read what the site does now: only one page can show at a time (`layers.ts`), the home is `inert` behind any page, and contact, 404, the loading screen and `about.css` still measure the screen.
+The section rail and the reading effects of MR 028's article already follow the page; the article's picture sizes do not.
+**Decisions:** None by the owner yet. The number is 029 because 028 is the Espacio Ideal article on `main-site/story-espacio-ideal`.
+**Open:** The owner approves the brief and its three decisions. The pages part waits for MR 028, which changes the same file.
