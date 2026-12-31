@@ -10,7 +10,7 @@ type DeepDiveProps = {
   children: ReactNode;
 };
 
-/** The longer telling of a chapter. It opens in the article itself, so the reader keeps their place. */
+/** The longer telling. It opens in the article itself, so the reader keeps their place. */
 export default function DeepDive({ open, onToggle, hint, sign, children }: DeepDiveProps) {
   const id = useId();
   return (
@@ -24,15 +24,5 @@ export default function DeepDive({ open, onToggle, hint, sign, children }: DeepD
         <div>{children}</div>
       </div>
     </div>
-  );
-}
-
-/** Splits a longer telling, stored as HTML, into its sentences. */
-export function sentencesOf(items: { content: string }[]): string[] {
-  return items.flatMap(item =>
-    item.content
-      .split(/\n+/)
-      .flatMap(paragraph => paragraph.trim().split(/(?<=[.!?])\s+(?=[A-Z])/))
-      .filter(Boolean)
   );
 }

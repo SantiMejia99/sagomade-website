@@ -220,8 +220,9 @@ export default function ProjectPage({ params }: ProjectPageProps) {
 
   const Story = STORIES[id];
   const hero = (
-    <section className='mb-16'>
-      <div className='space-y-4 mb-40'>
+    // A story sets its own distances (story.css).
+    <section className={Story ? undefined : 'mb-16'}>
+      <div className={Story ? 'space-y-4' : 'space-y-4 mb-40'}>
         <div className='space-y-2 text-center mb-16'>
           <h1 className='text-4xl font-bold tracking-tighter leading-tight'>{project.title}</h1>
           <div className='inline-flex items-center space-x-3 text-muted-foreground mt-2'>

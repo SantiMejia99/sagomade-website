@@ -25,13 +25,6 @@ const SCENE = {
       <img src={`${FOLDER}/espacio-sketch.webp`} alt='' />
     </div>
   ),
-  // Somebody else's E, wiped away by their own.
-  own: (
-    <div className='sc-own'>
-      <span>E</span>
-      <Glyph char='E' />
-    </div>
-  ),
   signature: (
     <div className='sc-signature'>
       <Word text='ESPACIO' />
@@ -95,7 +88,7 @@ type SceneName = keyof typeof SCENE;
 export const SCENES: Record<string, SceneName | undefined> = {
   'Architect’s Hand': 'hand',
   "Architect's Hand": 'hand',
-  own: 'own',
+  own: 'initiative',
   'Visual Signature': 'signature',
   rhythm: 'rhythm',
   'living grid system': 'grid',

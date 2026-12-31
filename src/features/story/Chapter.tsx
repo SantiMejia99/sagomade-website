@@ -4,15 +4,13 @@ type ChapterProps = {
   /** The section's id on the rail at the side of the page. */
   id: string;
   title: string;
-  /** `side` keeps the title beside the words while they pass; `columns` sets them under it, side by side. */
-  layout?: 'side' | 'columns';
   children?: ReactNode;
 };
 
-/** A chapter's title and words. They start and end where the figures do. */
-export default function Chapter({ id, title, layout = 'side', children }: ChapterProps) {
+/** A chapter's title, which stays beside its words while they pass. Without words it stands above the figure after it. */
+export default function Chapter({ id, title, children }: ChapterProps) {
   return (
-    <div className='story-chapter' data-layout={children ? layout : undefined}>
+    <div className='story-chapter' data-words={children ? true : undefined}>
       <h2 data-section={id}>{title}</h2>
       {children && <div className='story-body'>{children}</div>}
     </div>

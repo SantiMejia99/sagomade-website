@@ -1,142 +1,90 @@
-/* What is behind the Deep Dive strips. */
-.ei-word {
-  display: flex;
-  height: 1em;
-}
-.ei-word .eg {
-  height: 100%;
-}
-
-/* ── A walk through the drawing ── */
-.dd {
-  --x: 0.5;
-  --y: 0.5;
-  position: relative;
-  height: clamp(520px, 56cqw, min(760px, 86vh));
-  margin-top: 12px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #0a0a0a;
-  cursor: pointer;
-  user-select: none;
-  touch-action: pan-y;
-}
-.dd-camera {
-  position: absolute;
-  inset: 0;
-  transition: opacity 1.2s;
-  /* a little toward the pointer, as if the head moved */
-  transform: translate(calc((0.5 - var(--x)) * 26px), calc((0.5 - var(--y)) * 18px));
-}
-.dd-camera img {
-  position: absolute;
-  inset: -14px -18px;
-  width: calc(100% + 36px);
-  max-width: none;
-  height: calc(100% + 28px);
-  object-fit: cover;
-  transform-origin: 0 0;
-  /* the point it looks at goes to the middle, a bit above the text */
-  transform: translate(
-      clamp((1 - var(--zoom)) * 100%, (0.5 - var(--vx) * var(--zoom)) * 100%, 0%),
-      clamp((1 - var(--zoom)) * 100%, (0.42 - var(--vy) * var(--zoom)) * 100%, 0%)
-    )
-    scale(var(--zoom));
-  transition: transform 1.9s cubic-bezier(0.6, 0, 0.15, 1);
-}
-.dd[data-letters] .dd-camera {
-  opacity: 0.22;
-}
-.dd::after {
-  content: '';
-  position: absolute;
-  inset: 40% 0 0;
-  background: linear-gradient(transparent, rgb(10 10 10 / 0.94) 62%);
-  pointer-events: none;
-}
-.dd-letter {
-  position: absolute;
-  inset: 9% 0 41%;
-}
-.dd-letter .eg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  animation: dd-build 1.5s 0.25s cubic-bezier(0.3, 0, 0.3, 1) backwards;
-}
-.dd-letter .eg-solid {
-  animation: ei-uncover 0.9s 0.1s var(--ease) backwards;
-}
-@keyframes dd-build {
-  from {
-    --lines: 0;
-  }
-}
-@keyframes ei-uncover {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-.dd-text {
-  position: absolute;
-  z-index: 1;
-  inset: auto clamp(20px, 3cqw, 40px) 64px;
-}
-.dd-text p {
-  max-width: 38em;
-  margin: 0;
-  font-size: clamp(17px, 1.9cqw, 25px);
-  line-height: 1.4;
-  color: #e6e6e6;
-  text-wrap: pretty;
-  animation: dd-say 0.7s 0.25s var(--ease) backwards;
-}
-@keyframes dd-say {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-.dd-steps {
-  position: absolute;
-  z-index: 1;
-  inset: auto clamp(20px, 3cqw, 40px) 12px;
-  display: flex;
-  gap: 6px;
-}
-.dd-steps button {
-  flex: 1;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  background:
-    linear-gradient(#fff 0 0) 0 50% / var(--fill, 0%) 2px no-repeat,
-    linear-gradient(rgb(255 255 255 / 0.25) 0 0) 0 50% / 100% 2px no-repeat;
-  cursor: pointer;
-  transition: background-size 0.6s var(--ease);
-}
-.dd-steps button[data-past] {
-  --fill: 100%;
-}
-
-/* ── Words that show what they mean ── */
-.dw {
+/* What is behind the Deep Dive strip: the chapters to pick from, their text, and a picture of the word that is picked. */
+.fs {
   display: grid;
   gap: 24px;
   padding-top: 32px;
 }
-.dw-text {
-  font-size: clamp(19px, 2cqw, 27px);
-  line-height: 1.55;
-  color: #a6a6a6;
-  text-wrap: pretty;
+.fs-side {
+  display: contents;
 }
-.dw-text button {
+.fs-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fs-parts button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--card);
+  color: #a6a6a6;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.fs-parts button[aria-selected='true'] {
+  background: #fff;
+  color: #0d0d0d;
+}
+@media (hover: hover) {
+  .fs-parts button:not([aria-selected='true']):hover {
+    color: #fff;
+  }
+}
+/* On a small screen the picture stays in sight above the words that change it. */
+.fs-stage {
+  position: sticky;
+  z-index: 1;
+  top: 64px;
+  display: grid;
+  height: min(34vh, 80cqw);
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--card);
+}
+.fs-stage p {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 12px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--card);
+  font-size: 14px;
+  color: #b3b3b3;
+}
+.fs-stage p::first-letter {
+  text-transform: uppercase;
+}
+.fs-text {
+  font-size: clamp(18px, 1.75cqw, 23px);
+  line-height: 1.6;
+  color: #b3b3b3;
+  text-wrap: pretty;
+  animation: fs-in 0.6s var(--ease);
+}
+.fs-text p {
+  margin: 0;
+}
+.fs-text p + p {
+  margin-top: 1.2em;
+}
+@keyframes fs-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.fs-text button {
   display: inline;
+  max-width: 100%;
   padding: 0.02em 0.14em 0.06em;
   margin-inline: -0.14em;
   border: 0;
@@ -155,56 +103,68 @@
     --story-line 0.4s var(--ease),
     color 0.2s;
 }
-.dw-text button[aria-pressed='true'] {
+.fs-text button[aria-pressed='true'] {
   --story-line: 5px;
 
   color: #0d0d0d;
   text-decoration-color: transparent;
 }
-.dw-stage {
-  position: sticky;
-  top: 64px;
-  order: -1;
-  display: grid;
-  height: min(46vh, 80cqw);
-  overflow: hidden;
-  border-radius: 8px;
-  background: #161616;
-}
-.dw-stage p {
-  position: absolute;
-  z-index: 1;
-  bottom: 16px;
-  left: 18px;
-  margin: 0;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: #161616;
-  font-size: 14px;
-  color: #b3b3b3;
-}
-.dw-stage p::first-letter {
-  text-transform: uppercase;
-}
-@container (width >= 52rem) {
-  .dw {
-    grid-template-columns: 7fr 5fr;
-    gap: 48px;
-    align-items: start;
-  }
-  .dw-stage {
-    top: 112px;
-    order: 0;
-    height: auto;
-    aspect-ratio: 1;
-    max-height: calc(100vh - 160px);
-  }
-}
-
-.story .dw-text button:focus-visible {
+.story .fs-text button:focus-visible {
   outline: none; /* it turns white itself */
 }
+/* The same two columns as every chapter. */
+@container (width >= 52rem) {
+  .fs {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    padding-top: 48px;
+  }
+  .fs-side {
+    position: sticky;
+    top: 112px;
+    grid-column: 1 / 5;
+    display: grid;
+    gap: 24px;
+  }
+  .fs-parts {
+    display: grid;
+    gap: 4px;
+  }
+  .fs-stage {
+    position: relative;
+    top: 0;
+    height: auto;
+    aspect-ratio: 1;
+    max-height: calc(100vh - 380px);
+    min-height: 220px;
+    width: 100%;
+  }
+  .fs-text {
+    grid-column: 5 / -1;
+  }
+}
 
+.ei-word {
+  display: flex;
+  height: 1em;
+}
+.ei-word .eg {
+  height: 100%;
+}
+
+@keyframes ei-build {
+  from {
+    --lines: 0;
+  }
+}
+@keyframes ei-uncover {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 /* the pictures */
 .sc {
   display: grid;
@@ -225,7 +185,7 @@
 @container (width >= 52rem) {
   .sc .eg,
   .sc-letter {
-    height: min(38vh, 21cqw);
+    height: min(26vh, 17cqw);
   }
 }
 .sc-hand,
@@ -266,45 +226,6 @@
     mask-position: 0% 60%;
   }
 }
-.sc-own {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.sc-own > * {
-  grid-area: 1 / 1;
-}
-.sc-own span {
-  font:
-    400 min(36vh, 56cqw, 410px) / 0.72 Arial,
-    Helvetica,
-    sans-serif;
-  color: #6d6d6d;
-  animation: sc-wipe 5s cubic-bezier(0.6, 0, 0.2, 1) infinite alternate;
-}
-.sc-own .eg {
-  animation: sc-wipe-in 5s cubic-bezier(0.6, 0, 0.2, 1) infinite alternate;
-}
-@keyframes sc-wipe {
-  0%,
-  20% {
-    clip-path: inset(-20% 0 -20% 0);
-  }
-  60%,
-  100% {
-    clip-path: inset(-20% 0 -20% 100%);
-  }
-}
-@keyframes sc-wipe-in {
-  0%,
-  20% {
-    clip-path: inset(0 100% 0 0);
-  }
-  60%,
-  100% {
-    clip-path: inset(0);
-  }
-}
 .sc-signature {
   display: grid;
   justify-items: center;
@@ -313,7 +234,7 @@
 }
 .sc .sc-signature .eg {
   height: 1em;
-  animation: dd-build 1.1s cubic-bezier(0.3, 0, 0.3, 1) backwards;
+  animation: ei-build 1.1s cubic-bezier(0.3, 0, 0.3, 1) backwards;
   animation-delay: calc(var(--at) * 110ms);
 }
 .sc-signature .eg-solid {
@@ -511,78 +432,8 @@
   }
 }
 .sc-initiative .eg {
-  animation: dd-build 1.8s 1.1s cubic-bezier(0.3, 0, 0.3, 1) backwards;
+  animation: ei-build 1.8s 1.1s cubic-bezier(0.3, 0, 0.3, 1) backwards;
 }
 .sc-initiative .eg-solid {
   animation: ei-uncover 1s 1s var(--ease) backwards;
-}
-
-/* ── Read, and the letter gets built ── */
-.db {
-  display: grid;
-  gap: 32px;
-  padding-top: 16px;
-}
-.db-stage {
-  --lines: 0;
-  position: sticky;
-  z-index: 1;
-  top: 56px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 20px;
-  height: min(34vh, 300px);
-  border-radius: 8px;
-  background: #161616;
-}
-.db-stage p {
-  margin: 0;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  color: #8f8f8f;
-}
-.db-stage .eg {
-  height: min(20vh, 170px);
-}
-.db ol {
-  position: relative;
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.db li {
-  padding-block: 0.7em;
-  font-size: clamp(19px, 2.1cqw, 28px);
-  line-height: 1.42;
-  letter-spacing: -0.01em;
-  color: #5c5c5c;
-  text-wrap: pretty;
-  transition: color 0.5s;
-}
-.db li[data-read] {
-  color: #dedede;
-}
-.db li[data-read] strong {
-  color: #fff;
-}
-@container (width >= 52rem) {
-  .db {
-    grid-template-columns: 5fr 7fr;
-    gap: 48px;
-    align-items: start;
-  }
-  .db-stage {
-    top: 112px;
-    height: min(68vh, 44cqw);
-  }
-  .db-stage .eg {
-    height: min(42vh, 27cqw);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dd-camera {
-    transform: none;
-  }
 }
