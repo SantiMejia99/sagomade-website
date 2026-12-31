@@ -477,3 +477,14 @@ contact and 404 are identical; project pages only move up or down. No frame over
 first frames; without that the whole button flashes. The canvas is emptied at rest.
 **Open:** Not pushed; the owner looks at the finished branch first. Not checked in Safari, Firefox or on a real phone. Download My Catalogue no longer stands out as the main button. The samples stay on the local
 branches `claude/button-style-sample` and `claude/relaxed-mclean-dbd9d4`.
+
+## 2026-12-31 · orchestrator (Claude Code) · MR 028: Espacio Ideal told as an article
+**Asked:** Owner, over four rounds on localhost: project pages that read like an article and feel "alive and interactive but with a purpose", each one unique, with the graphics of the Figma file as code. Last round:
+no image reveals, Deep Dives back in their own chapters as the small button, more interactions in the text. Then: "Yes, keep going".
+**Did:** New in `src/features/story/`: the shared parts (`Chapter`, `Telling`, `story.css`) and `espacio-ideal/`. `projects-page.tsx` shows a story for the projects in `STORIES`, so far only 2. Merged `main` with PR 24
+and used `PageButton` throughout. Raised the text in the Process calendar from 13 to 15 px, with more room between the cards than the design. Brief: `docs/mrs/028-story-espacio-ideal.md`.
+**Checked:** Headless Chrome on the built site, 340 to 1920 px: 24 phrases, pop-up, rail, Tab, touch, reduced motion, 60 frames a second. The other 13 projects are the same as on `main` at 390 and 1440 px.
+Safari on an iPhone simulator (iOS 18.6): opening, phrases, pop-up, rail.
+**Decisions:** The rail's anchors sit on the chapter, not on its title: a sticky title moves, and jumping up landed at the end of the chapter. In Safari the rail kept its label over the text after a tap, so after a
+touch it now lets go by itself. One phrase stirs now and then, only while on screen, to show that the underlined words react.
+**Open:** Not pushed; the owner looks at the finished branch first. Not checked in Safari on a Mac, in Firefox or on a real phone. The old tester `font-playground.tsx` is no longer shown anywhere and can go if the owner agrees.

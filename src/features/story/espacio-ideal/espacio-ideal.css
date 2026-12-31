@@ -258,7 +258,9 @@
 @container (width >= 72rem) {
   .ei-time {
     --u: calc(100cqw / 1700);
-    height: calc(850 * var(--u));
+    /* down the calendar; a little roomier than the design, so that the text can be read */
+    --v: max(1px, 1.12 * var(--u));
+    height: calc(850 * var(--v));
     touch-action: pan-y pinch-zoom;
   }
   .ei-months {
@@ -351,11 +353,11 @@
   .ei-step {
     position: absolute;
     left: calc(var(--x) * var(--u));
-    top: calc(var(--y) * var(--u));
+    top: calc(var(--y) * var(--v));
     width: calc(var(--w) * var(--u));
     display: grid;
-    grid-template-columns: calc(var(--label) * var(--u)) 1fr;
-    column-gap: calc(14 * var(--u));
+    grid-template-columns: minmax(min-content, calc(var(--label) * var(--u))) 1fr;
+    column-gap: max(14px, 14 * var(--u));
     align-content: start;
     padding: calc(16 * var(--u));
     background: #111;
@@ -363,8 +365,8 @@
   .ei-step h3,
   .ei-step p {
     margin: 0;
-    font-size: max(13px, 19 * var(--u));
-    line-height: 1.12;
+    font-size: max(15px, 19 * var(--u));
+    line-height: 1.32;
   }
   .ei-span {
     display: none;
