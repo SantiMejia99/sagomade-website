@@ -5,15 +5,17 @@
   position: relative;
   display: grid;
   gap: clamp(28px, 2.8cqw, 40px);
+  font-size: var(--read, 18px);
 }
 .tl p,
 .tl h3 {
   margin: 0;
-  font-size: clamp(18px, 1.5cqw, 21px);
+  font-size: inherit;
 }
 .tl p {
-  line-height: 1.65;
-  color: #bdbdbd;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  color: #c4c4c4;
   text-wrap: pretty;
   transition: color 0.3s;
 }
@@ -40,8 +42,13 @@
     color 0.3s,
     background-size 0.3s var(--out);
 }
-.tl-whole {
+.tl-whole,
+.tl-tail {
   white-space: nowrap;
+}
+/* a phrase that begins before the tail may break until there */
+.tl-tail > .tl-key:has(> .tl-tail) {
+  white-space: normal;
 }
 .tl-key i {
   display: inline-block;
@@ -216,9 +223,6 @@
 [role='dialog'] .tl {
   --paper: #1a1a1a;
   gap: 20px;
-}
-[role='dialog'] .tl p {
-  font-size: 17px;
 }
 @media (prefers-reduced-motion: reduce) {
   .tl *,

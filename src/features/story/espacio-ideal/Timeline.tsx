@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { prefersStill } from '@/features/about/hooks';
 import { useSeen } from '../hooks';
+import { tie } from '../tie';
 
 const MONTHS = 6;
 /** The design's calendar: its width, and where each month starts and how wide it is. */
 const WIDTH = 1700;
 const MONTH = { w: 220, starts: [0, 303, 596, 889, 1182, 1475] };
 
-type Step = { title: string; text: string; x: number; y: number; w: number; label: number; months: [number, number] };
+type Step = { title: string; text: string; x: number; y: number; w: number; months: [number, number] };
 const STEPS: Step[] = [
   {
     title: 'Analysis & Framework',
@@ -15,7 +16,6 @@ const STEPS: Step[] = [
     x: 0,
     y: 172,
     w: 516,
-    label: 116,
     months: [1, 2],
   },
   {
@@ -24,7 +24,6 @@ const STEPS: Step[] = [
     x: 304,
     y: 345,
     w: 518,
-    label: 130,
     months: [2, 3],
   },
   {
@@ -33,7 +32,6 @@ const STEPS: Step[] = [
     x: 599,
     y: 170,
     w: 432,
-    label: 116,
     months: [3, 4],
   },
   {
@@ -42,7 +40,6 @@ const STEPS: Step[] = [
     x: 822,
     y: 512,
     w: 592,
-    label: 134,
     months: [4, 5],
   },
   {
@@ -51,7 +48,6 @@ const STEPS: Step[] = [
     x: 1107,
     y: 677,
     w: 593,
-    label: 140,
     months: [5, 6],
   },
 ];
@@ -135,13 +131,13 @@ export default function Timeline() {
       />
       <div className='ei-now' aria-hidden='true' />
       <ol>
-        {STEPS.map(({ title, text, x, y, w, label, months: [from, to] }) => (
+        {STEPS.map(({ title, text, x, y, w, months: [from, to] }) => (
           <li
             key={title}
             className='ei-card ei-step'
             data-told={told >= x || undefined}
             data-on={(at !== null && at >= x && at <= x + w) || undefined}
-            style={{ '--x': x, '--y': y, '--w': w, '--label': label } as CSSProperties}
+            style={{ '--x': x, '--y': y, '--w': w } as CSSProperties}
           >
             <span className='ei-span'>
               <span aria-hidden='true'>
@@ -156,7 +152,7 @@ export default function Timeline() {
               <circle cx='8' cy='8' r='3' fill='#fff' />
             </svg>
             <h3>{title}</h3>
-            <p>{text}</p>
+            <p>{tie(text, 16)}</p>
           </li>
         ))}
       </ol>

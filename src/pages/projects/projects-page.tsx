@@ -12,6 +12,7 @@ import { DownloadIcon, ExpandIcon } from '@/components/ui/page-button-icons';
 import { DetailDialog } from '@/components/ui/detail-dialog';
 import { ChapterScrubber, type Chapter } from '@/components/ui/chapter-scrubber';
 import { usePageScroller, usePageWidthStep } from '@/lib/page-scroller';
+import Opening from '@/features/story/Opening';
 import type { StoryProject } from '@/features/story/types';
 
 // Define the TypeScript type
@@ -220,9 +221,8 @@ export default function ProjectPage({ params }: ProjectPageProps) {
 
   const Story = STORIES[id];
   const hero = (
-    // A story sets its own distances (story.css).
-    <section className={Story ? undefined : 'mb-16'}>
-      <div className={Story ? 'space-y-4' : 'space-y-4 mb-40'}>
+    <section className='mb-16'>
+      <div className='space-y-4 mb-40'>
         <div className='space-y-2 text-center mb-16'>
           <h1 className='text-4xl font-bold tracking-tighter leading-tight'>{project.title}</h1>
           <div className='inline-flex items-center space-x-3 text-muted-foreground mt-2'>
@@ -270,8 +270,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
       </aside>
       {Story ? (
         <main ref={pageRef} className='@container'>
-          {/* As wide as the story below it (story.css) */}
-          <div className='mx-auto w-[min(1440px,100cqw-2*clamp(32px,5cqw,72px))] pt-30 @min-[48rem]:pt-38'>{hero}</div>
+          <Opening project={project} />
           <Suspense fallback={<div className='min-h-screen' />}>
             <Story project={project} />
           </Suspense>

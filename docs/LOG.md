@@ -488,3 +488,11 @@ Safari on an iPhone simulator (iOS 18.6): opening, phrases, pop-up, rail, playgr
 **Decisions:** The rail's anchors sit on the chapter, not on its title: a sticky title moves, and jumping up landed at the end of the chapter. In Safari the rail kept its label over the text after a tap, so after a
 touch it now lets go by itself. One phrase stirs now and then, only while on screen, to show that the underlined words react.
 **Open:** Not pushed; the owner looks at the finished branch first. Not checked in Safari on a Mac, in Firefox or on a real phone. The old tester `font-playground.tsx` is no longer shown anywhere and can go if the owner agrees.
+
+## 2026-12-31 · orchestrator (Claude Code) · MR 028: even text, no widows, a new opening
+**Asked:** Owner: "ensure widows are not a thing", body text of one size that uses the full width, a page that is not heavy on the left, less room above the title, and an opening whose picture is not cut off.
+**Did:** Two text sizes instead of six (`--read`, `--note` in `story.css`). The article runs to the right edge. `tie.ts` with tests: the last words of every text stay on one line. In Problem and Process the names stand
+above their text, not beside it as in the design, because there they broke into single words. New `Opening.tsx`: title and categories in the chapters' left columns, the whole picture in the others.
+**Checked:** Headless Chrome, nine widths from 340 to 1920 px: no widows on the page or in the pop-ups, no sideways scroll, all 24 phrases, rail, motion, reduced motion. The other 13 projects are the same as on `main`.
+**Decisions:** `text-wrap: pretty` alone left widows and is not known everywhere, so the tail is tied in the text itself. The picture keeps its proportions: a wide crop would cut into the font window in it.
+**Open:** Not pushed. The other project pages still have widows; each gets this with its own story.

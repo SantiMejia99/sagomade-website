@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { useInView } from '@/components/playground/use-in-view';
 import { useSeen } from '../hooks';
+import { tie } from '../tie';
 
 /** `idle` never stops; `act` is played once more on top of it whenever the sign is pointed at. */
 type Part = { d: string; idle: string; act: string };
@@ -131,8 +132,8 @@ export default function Problems() {
                 </g>
               ))}
             </svg>
-            <h3>{label}</h3>
-            <p>{text}</p>
+            <h3>{tie(label)}</h3>
+            <p>{tie(text)}</p>
           </li>
         ))}
       </ul>

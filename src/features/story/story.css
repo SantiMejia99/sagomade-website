@@ -15,6 +15,9 @@
   --chapter: clamp(128px, 14cqw, 200px);
   --part: clamp(64px, 6.4cqw, 96px);
   --title: clamp(32px, 3.4cqw, 48px);
+  /* The only two sizes of text under the titles: what is read, and what goes with a figure. */
+  --read: clamp(18px, 1.7cqw, 24px);
+  --note: 16px;
   container-type: inline-size;
   padding-bottom: var(--part);
   color: var(--ink);
@@ -57,13 +60,6 @@
 .story-more {
   margin-top: 20px;
 }
-/* A measure that reads well: some 65 letters to a line. */
-.story-body {
-  max-width: 43rem;
-}
-.story-body:has(.op-read) {
-  max-width: none;
-}
 @container (width >= 52rem) {
   .story-chapter[data-words] {
     display: grid;
@@ -85,14 +81,10 @@
 /* ── Who, how long, with what ── */
 .story-facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px 24px;
   margin-bottom: 0;
-  font-size: 15px;
+  font-size: var(--note);
   line-height: 1.5;
-}
-.story-facts [data-wide] {
-  grid-column: 1 / -1;
 }
 .story-facts dt {
   margin-bottom: 8px;
@@ -101,14 +93,27 @@
 .story-facts dd {
   margin: 0;
   color: #dedede;
+  text-wrap: balance;
 }
-@container (width >= 52rem) {
+@container (24rem <= width < 52rem) {
   .story-facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 56px 24px;
+    grid-template-columns: auto auto;
   }
   .story-facts [data-wide] {
-    grid-column: auto;
+    grid-column: 1 / -1;
+  }
+}
+/* four and then three: both rows reach from edge to edge */
+@container (width >= 52rem) {
+  .story-facts {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 56px 24px;
+  }
+  .story-facts > * {
+    grid-column: span 3;
+  }
+  .story-facts > :nth-child(n + 5) {
+    grid-column: span 4;
   }
 }
 

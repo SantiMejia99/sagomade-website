@@ -1,6 +1,6 @@
 # MR 028: Espacio Ideal told as an article
 
-**Status:** direction approved by the owner on 2026-12-31, after four rounds on localhost; built, not pushed · **Branch:** `main-site/story-espacio-ideal`
+**Status:** direction approved by the owner on 2026-12-31, after five rounds on localhost; built, not pushed · **Branch:** `main-site/story-espacio-ideal`
 **PR title:** Tell Espacio Ideal as an article you can play with
 **Written and built by:** orchestrator (Claude Code), with the owner · **Base:** `main` at `edf80de` (PR 24)
 
@@ -11,7 +11,8 @@ owner's Figma file and are rebuilt as live SVG instead of pictures of them.
 ## The page
 | Part | What it does |
 |---|---|
-| Overview | Large text that lights up word by word as you read on |
+| Opening | Title and categories beside the whole first picture, on the grid of the chapters; it fits one screen |
+| Overview | Text that lights up word by word as you read on |
 | Chapters | Title beside the text, sticky while you read; the owner's own chapter names and text |
 | Key phrases | 24 underlined phrases in the running text. Pointing at one, tapping it or reaching it with Tab moves its letters and shows a small moving picture of what it means |
 | Deep Dive | One small `PageButton` under the title of The Vision, Research & Insights, Solution and Impact; the bold words in the pop-up react too |
@@ -27,7 +28,8 @@ owner's Figma file and are rebuilt as live SVG instead of pictures of them.
 | Opening | "Read". No big initial, no picture reveals |
 | Deep Dives | Small buttons in their own chapters, not one block at the end |
 | Renting against owning, as a graphic | No |
-| Width and spacing | One width for the whole page; three vertical distances, everywhere the same |
+| Width and spacing | One width for the whole page, and the text uses all of it, so that both sides weigh the same; three vertical distances, everywhere the same |
+| Text | One size to read (18 to 24 px) and one beside the figures (16 px). No widows |
 | Playground | After the "Variable Type Specimen" sample on 21st.dev that the owner chose; written from scratch, nothing copied in |
 
 ## In scope
@@ -37,12 +39,16 @@ owner's Figma file and are rebuilt as live SVG instead of pictures of them.
 4. `detail-dialog.tsx`: optional `children` in place of the item's text.
 5. One typo in the text of project 2: "it's" to "its".
 
+6. `tie.ts` keeps the last words of a text together in every browser; `text-wrap` does the rest where it is known.
+
 ## Out of scope
 - The other 13 projects, wording, new dependencies.
 
 ## Acceptance criteria (each one checkable)
 - [x] 340 to 1920 px: no sideways scroll, no text cut off.
 - [x] Every phrase shows its picture fully on screen at 390 and 1440 px, by mouse, tap and Tab; in the pop-up the pictures stay inside it.
+- [x] No text ends in a line with one word, or with less than a fifth of the width: page and pop-ups, nine widths from 340 to 1920 px.
+- [x] The first picture is whole on the first screen, from 340 x 640 to 1920 x 1000 px.
 - [x] Every chapter in the rail lands at its beginning, from above and from below.
 - [x] Scrolling the whole page keeps 60 frames a second; nothing runs while out of sight.
 - [x] Reduced motion: nothing moves by itself; the pictures still appear.

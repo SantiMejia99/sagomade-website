@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useInView } from '@/components/playground/use-in-view';
 import { prefersStill, usePicked } from '@/features/about/hooks';
+import { tailOf } from './tie';
 
 /** How the letters of a word move while its picture is out (telling.css). */
 export type Move = 'wave' | 'shake' | 'stretch' | 'settle' | 'tip' | 'heavy' | 'flip' | 'type' | 'light';
@@ -19,8 +20,9 @@ export type Picture = { move: Move; show: ReactNode };
 export type Pictures = Record<string, Picture>;
 
 /** A stretch of the text: plain, bold, or a phrase with a picture. */
-type Piece = { text: string; bold: boolean; key?: number };
-type Part = { name: string; pieces: Piece[] };
+type Piece = { text: string; bold: boolean; key?: number; tail?: number };
+/** `tail` are the pieces at the end that stay on one line; a phrase that is only partly in it says from which letter. */
+type Part = { name: string; pieces: Piece[]; tail: Piece[] };
 
 const NAMED = /^<strong>(.*?):?<\/strong>:?\s*(.*)$/s;
 /** Every so many ms one of the phrases stirs by itself, so it shows that there is something in them. */
@@ -55,26 +57,51 @@ function cut(texts: string[], named: boolean, phrases: string[]) {
       }
       return found;
     });
-    return { name, pieces };
+    return { name, ...endOf(pieces) };
   });
   return { parts, keys };
 }
 
-/** A phrase, cut into letters that can move. It still breaks between its words. */
-function Letters({ text }: { text: string }) {
+function endOf(all: Piece[]): Pick<Part, 'pieces' | 'tail'> {
+  let from = tailOf(all.map(({ text }) => text).join(''));
+  const pieces: Piece[] = [];
+  const tail: Piece[] = [];
+  for (const piece of all) {
+    const { length } = piece.text;
+    if (from >= length) pieces.push(piece);
+    else if (from <= 0) tail.push(piece);
+    else if (piece.key !== undefined) tail.push({ ...piece, tail: from });
+    else {
+      pieces.push({ ...piece, text: piece.text.slice(0, from) });
+      tail.push({ ...piece, text: piece.text.slice(from) });
+    }
+    from -= length;
+  }
+  return { pieces, tail };
+}
+
+/** A phrase, cut into letters that can move. It still breaks between its words, up to where the tail begins. */
+function Letters({ text, tail = 0 }: { text: string; tail?: number }) {
   let n = 0;
-  return text.split(' ').map((word, w) => (
-    <Fragment key={w}>
-      {w > 0 && ' '}
-      <span className='tl-whole'>
-        {[...word].map(letter => (
-          <i key={n} style={{ '--i': n++ } as CSSProperties}>
-            {letter}
-          </i>
-        ))}
-      </span>
-    </Fragment>
-  ));
+  const write = (part: string) =>
+    part.split(' ').map((word, w) => (
+      <Fragment key={w}>
+        {w > 0 && ' '}
+        <span className='tl-whole'>
+          {[...word].map(letter => (
+            <i key={n} style={{ '--i': n++ } as CSSProperties}>
+              {letter}
+            </i>
+          ))}
+        </span>
+      </Fragment>
+    ));
+  return (
+    <>
+      {tail > 0 && <>{write(text.slice(0, tail).trimEnd())} </>}
+      <span className={tail ? 'tl-tail' : undefined}>{write(text.slice(tail))}</span>
+    </>
+  );
 }
 
 type TellingProps = {
@@ -134,7 +161,7 @@ export default function Telling({ texts, named = false, pictures, counted = fals
 
   let w = 0;
   const count = () => ({ '--w': w++ }) as CSSProperties;
-  const write = ({ text, bold, key }: Piece, i: number) => {
+  const write = ({ text, bold, key, tail }: Piece, i: number) => {
     if (key !== undefined)
       return (
         <span
@@ -153,7 +180,7 @@ export default function Telling({ texts, named = false, pictures, counted = fals
           onFocus={e => e.currentTarget.matches(':focus-visible') && setOn(key)}
           onBlur={letGo.onBlur}
         >
-          <Letters text={text} />
+          <Letters text={text} tail={tail} />
         </span>
       );
     const words = counted
@@ -173,10 +200,13 @@ export default function Telling({ texts, named = false, pictures, counted = fals
       data-on={on !== null || undefined}
       onPointerDown={e => !(e.target as Element).closest('.tl-key') && setOn(null)}
     >
-      {parts.map(({ name, pieces }, p) => (
+      {parts.map(({ name, pieces, tail }, p) => (
         <div key={p} className='tl-part'>
           {name && <h3>{name}</h3>}
-          <p>{pieces.map(write)}</p>
+          <p>
+            {pieces.map(write)}
+            <span className='tl-tail'>{tail.map(write)}</span>
+          </p>
         </div>
       ))}
       {out !== null && (

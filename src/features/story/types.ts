@@ -2,6 +2,11 @@ export type Detail = { title: string; content: string };
 
 /** What a story needs of its project in projectData.json. */
 export type StoryProject = {
+  title: string;
+  subtitle: string;
+  year: string;
+  category: string;
+  heroImage?: number;
   overview?: string;
   context: string[];
   research: string[];

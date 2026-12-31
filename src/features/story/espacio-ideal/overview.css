@@ -2,22 +2,10 @@
 .op-read {
   --p: 0;
 }
-.op-read .tl {
-  gap: 1.2em;
-  font-size: clamp(21px, 2.35cqw, 32px);
-}
-.op-read .tl p {
-  font-size: inherit;
-  line-height: 1.42;
-  letter-spacing: -0.015em;
-}
-.op-read .tl:not([data-on]) p {
-  color: #fff;
-}
-.op-read p > span {
+.op-read p span[style*='--w'] {
   opacity: clamp(0.18, (var(--p) * (var(--total) + 8) - var(--w)) / 8, 1);
 }
-.op-read p > .tl-key[data-on] {
+.op-read p .tl-key[data-on] {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {

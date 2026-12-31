@@ -8,6 +8,7 @@ import { DownloadIcon } from '@/components/ui/page-button-icons';
 import { DetailDialog } from '@/components/ui/detail-dialog';
 import Chapter from '../Chapter';
 import Telling from '../Telling';
+import { tie } from '../tie';
 import type { Detail, StoryProject } from '../types';
 import Alphabet from './Alphabet';
 import Board from './Board';
@@ -45,7 +46,7 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
           return (
             <div key={name} data-wide={i >= facts.length || undefined}>
               <dt>{name}</dt>
-              <dd>{value.join(':').trim()}</dd>
+              <dd>{tie(value.join(':').trim().replace(' /', '\u00a0/'))}</dd>
             </div>
           );
         })}
