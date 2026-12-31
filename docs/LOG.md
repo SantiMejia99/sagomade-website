@@ -504,3 +504,8 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 **Checked:** As in the entry above, also at 1100 px: no widows, no sideways scroll, all 24 phrases, rail, motion. `scripts/check.sh: all passed`.
 **Decisions:** Columns, because 16 px over the full width is some 115 letters to a line. The chapter title no longer follows the reader on a laptop: the columns are too short for it.
 **Open:** Not pushed; the owner looks first.
+
+## 2026-12-31 · orchestrator (Claude Code) · MR 028: pushed for review
+**Asked:** Owner: "Push it".
+**Did:** `scripts/check.sh: all passed` on top of `edf80de`; pushed `main-site/story-espacio-ideal` and opened the pull request.
+**Open:** The owner tries the preview on a phone and says when to merge. Then: remove `font-playground.tsx` if the owner agrees, and choose the next project.

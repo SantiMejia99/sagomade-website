@@ -1,6 +1,6 @@
 # MR 028: Espacio Ideal told as an article
 
-**Status:** direction approved by the owner on 2026-12-31, after six rounds on localhost; built, not pushed · **Branch:** `main-site/story-espacio-ideal`
+**Status:** direction approved by the owner on 2026-12-31, after six rounds on localhost; in review · **Branch:** `main-site/story-espacio-ideal`
 **PR title:** Tell Espacio Ideal as an article you can play with
 **Written and built by:** orchestrator (Claude Code), with the owner · **Base:** `main` at `edf80de` (PR 24)
 
@@ -56,7 +56,7 @@ owner's Figma file and are rebuilt as live SVG instead of pictures of them.
 - [x] The other 13 projects are the same as on `main` at 390 and 1440 px.
 - [x] Safari on an iPhone (simulator, iOS 18.6): opening, phrases, pop-up, rail, playground (drag, styles, typing).
 - [ ] Safari on a Mac, Firefox, a real phone.
-- [ ] The owner has seen the finished branch before anything is pushed.
+- [x] The owner has seen the finished branch before anything is pushed.
 
 ## Commands to run (paste final lines into the PR)
 ```bash
