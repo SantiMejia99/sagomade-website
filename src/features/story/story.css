@@ -1,0 +1,158 @@
+/*
+ * A project told as an article. Words and figures share one width, the frame, so every edge of the page lines up. Everything
+ * is measured by container queries, so a story fits any window.
+ */
+.story {
+  --ink: #fff;
+  --dim: #b3b3b3;
+  --faint: #808080;
+  --hair: rgb(156 163 175 / 0.3);
+  --card: #161616;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --side: clamp(32px, 5cqw, 72px);
+  --frame: min(1440px, 100cqw - 2 * var(--side));
+  /* The only three distances down the page: between chapters, between the parts of one, and from a title to its figure. */
+  --chapter: clamp(144px, 18cqw, 280px);
+  --part: clamp(80px, 8.4cqw, 136px);
+  --title: clamp(40px, 4.4cqw, 72px);
+  /* One size of text, for all that is read. */
+  --body: 16px;
+  container-type: inline-size;
+  padding-bottom: var(--part);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.story :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.story-chapter,
+.story-figure,
+.story-facts,
+.story-end {
+  width: var(--frame);
+  margin-inline: auto;
+  margin-top: var(--part);
+}
+.story-figure {
+  container-type: inline-size;
+}
+
+/* ── A chapter: its title, and its words beside or under it ── */
+.story-chapter {
+  margin-top: var(--chapter);
+  scroll-margin-top: 112px;
+}
+.story-chapter:not([data-words]) + .story-figure {
+  margin-top: var(--title);
+}
+.story-chapter h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.1cqw, 32px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.story-body {
+  margin-top: var(--title);
+}
+.story-more {
+  margin-top: 20px;
+}
+@container (width >= 52rem) {
+  .story-chapter[data-words] {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 32px;
+    align-items: baseline;
+  }
+  .story-chapter[data-words] header {
+    position: sticky;
+    top: 112px;
+    grid-column: 1 / 5;
+  }
+  .story-body {
+    grid-column: 5 / -1;
+    margin: 0;
+  }
+}
+/* From here a line across would be too long to read: the parts of a chapter stand side by side, on the four columns of the facts. */
+@container (width >= 68rem) {
+  .story-chapter[data-words] header {
+    position: static;
+    grid-column: 1 / 4;
+  }
+  .story-body {
+    grid-column: 4 / -1;
+  }
+  .story-body .tl {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 32px;
+  }
+}
+
+/* ── Who, how long, with what ── */
+.story-facts {
+  display: grid;
+  gap: 40px 32px;
+  margin-bottom: 0;
+  font-size: var(--body);
+  line-height: 1.5;
+}
+.story-facts dt {
+  margin-bottom: 10px;
+  color: var(--faint);
+}
+.story-facts dd {
+  margin: 0;
+  color: #dedede;
+  text-wrap: balance;
+}
+@container (24rem <= width < 52rem) {
+  .story-facts {
+    grid-template-columns: max-content 1fr;
+  }
+  .story-facts [data-wide] {
+    grid-column: 1 / -1;
+  }
+}
+@container (40rem <= width < 52rem) {
+  .story-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* four and then three: both rows reach from edge to edge */
+@container (width >= 52rem) {
+  .story-facts {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 72px 32px;
+  }
+  .story-facts > * {
+    grid-column: span 3;
+  }
+  .story-facts > :nth-child(n + 5) {
+    grid-column: span 4;
+  }
+}
+
+.story-end {
+  display: flex;
+  justify-content: center;
+}
+.story-pair {
+  display: grid;
+  gap: 16px;
+}
+@container (width >= 48rem) {
+  .story-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story *,
+  .story *::before {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}

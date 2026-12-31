@@ -1,0 +1,251 @@
+/* The place to try the typeface. After the "Variable Type Specimen" by Emirhan Albayrak on 21st.dev, for a font whose lines move. */
+.sp {
+  --sheet: #161616;
+  --rule: rgb(255 255 255 / 0.14);
+  --text: #fff;
+  --soft: #9a9a9a;
+  --thumb: #fff;
+  --on-thumb: #0d0d0d;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 28px;
+  background: var(--sheet);
+  color: var(--text);
+  font-size: var(--body);
+  user-select: none;
+  transition:
+    background-color 0.4s,
+    color 0.4s;
+}
+.sp[data-paper] {
+  --sheet: #f0eee9;
+  --rule: rgb(0 0 0 / 0.16);
+  --text: #0d0d0d;
+  --soft: #66635d;
+  --thumb: #0d0d0d;
+  --on-thumb: #fff;
+}
+/* The page's own buttons are light; on paper they are the same thing in negative. */
+.sp[data-paper] .pb {
+  filter: invert(1);
+}
+
+.sp header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+}
+.sp-tile {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+.sp-tile svg {
+  height: 24px;
+}
+.sp header p {
+  display: grid;
+  flex: 1;
+  min-width: 11em;
+  margin: 0;
+  line-height: 1.35;
+}
+.sp header strong {
+  font-size: 18px;
+}
+.sp header p span,
+.sp footer p,
+.sp-ways {
+  color: var(--soft);
+}
+.sp-styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* the sheet */
+.sp-stage {
+  position: relative;
+  height: clamp(260px, 44cqw, 560px);
+}
+.sp-stage svg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sp-guide {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 6px 20px 0 0;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 1;
+  text-align: right;
+  color: var(--soft);
+  transition: transform 0.35s var(--ease);
+}
+.sp-guide[data-base] {
+  border-color: var(--text);
+  color: var(--text);
+}
+.sp-letter {
+  transition:
+    transform 0.35s var(--ease),
+    --boost 0.3s ease-out;
+}
+.sp-letter .eg-line {
+  animation: sp-lay 0.5s var(--ease) backwards;
+  animation-delay: calc(var(--i) * 10ms);
+}
+@keyframes sp-lay {
+  from {
+    transform: scale(0, var(--line));
+  }
+}
+.sp-caret {
+  fill: var(--text);
+  animation: sp-blink 1.1s steps(1) infinite;
+}
+@keyframes sp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+/* What is typed is shown by the letters; the field itself is only there to be clicked and typed in. */
+.sp-stage input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  user-select: text;
+  cursor: text;
+}
+.sp-stage input::selection {
+  background: none;
+}
+.sp .sp-stage input:focus-visible {
+  outline: none;
+}
+
+/* the pad and the sliders */
+.sp-tools {
+  display: grid;
+  border-block: 1px solid var(--rule);
+}
+.sp-side,
+.sp-axes {
+  padding: 20px;
+}
+.sp-pad {
+  padding: 34px 36px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  cursor: grab;
+  touch-action: none;
+}
+.sp-pad:active {
+  cursor: grabbing;
+}
+.sp-field {
+  position: relative;
+  height: clamp(150px, 17cqw, 210px);
+}
+.sp-field span {
+  position: absolute;
+  translate: -50% -50%;
+}
+.sp-field svg {
+  height: 18px;
+}
+.sp-field .sp-thumb {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: var(--thumb);
+  color: var(--on-thumb);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.sp-thumb svg {
+  height: 28px;
+}
+.sp-ways {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 2px 0;
+}
+.sp-axes {
+  display: grid;
+  gap: 18px;
+  align-content: space-between;
+}
+.sp-axes label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  color: var(--soft);
+}
+.sp-axes output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.sp-axes input {
+  --knob: 20px;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background:
+    linear-gradient(var(--text) 0 0) 0 50% / calc(var(--at) * (100% - var(--knob)) + var(--knob) / 2) 4px no-repeat,
+    linear-gradient(var(--rule) 0 0) 50% / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.sp-axes input::-webkit-slider-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  appearance: none;
+  border: 4px solid var(--text);
+  border-radius: 50%;
+  background: var(--sheet);
+}
+.sp-axes input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--knob);
+  height: var(--knob);
+  border: 4px solid var(--text);
+  border-radius: 50%;
+  background: var(--sheet);
+}
+.sp footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+}
+.sp footer p {
+  flex: 1 0 15rem;
+  margin: 0;
+}
+@container (width >= 52rem) {
+  .sp-tools {
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .sp-axes {
+    border-left: 1px solid var(--rule);
+  }
+}
