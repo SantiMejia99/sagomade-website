@@ -1,15 +1,15 @@
 /* As wide as the story under it (story.css); it fits one screen, so that the picture is never cut off by its edge. */
 .story-opening {
   display: grid;
-  gap: 24px;
+  gap: 32px;
   width: min(1440px, 100cqw - 2 * clamp(32px, 5cqw, 72px));
   margin-inline: auto;
-  padding-top: 88px;
+  padding-top: 96px;
 }
 .story-opening h1 {
   margin: 0;
-  font-size: clamp(32px, 9.2cqw, 48px);
-  line-height: 1.08;
+  font-size: clamp(30px, 8.4cqw, 40px);
+  line-height: 1.12;
   font-weight: 700;
   letter-spacing: -0.04em;
   text-wrap: balance;
@@ -30,12 +30,12 @@
 @container (width >= 52rem) {
   .story-opening {
     grid-template: 1fr auto / repeat(12, minmax(0, 1fr));
-    padding-top: 96px;
+    padding-top: 104px;
   }
   .story-opening h1 {
     grid-area: 1 / 1 / 2 / 5;
     margin-top: -0.14em;
-    font-size: clamp(26px, 3.2cqw, 52px);
+    font-size: clamp(26px, 3cqw, 32px);
   }
   .story-opening ul {
     grid-area: 2 / 1 / 3 / 5;
@@ -44,5 +44,17 @@
   }
   .story-opening > div {
     grid-area: 1 / 5 / 3 / -1;
+  }
+}
+@container (width >= 68rem) {
+  .story-opening h1 {
+    grid-column: 1 / 4;
+    font-size: clamp(25px, 2.35cqw, 38px);
+  }
+  .story-opening ul {
+    grid-column: 1 / 4;
+  }
+  .story-opening > div {
+    grid-column: 4 / -1;
   }
 }

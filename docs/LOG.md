@@ -496,3 +496,11 @@ above their text, not beside it as in the design, because there they broke into 
 **Checked:** Headless Chrome, nine widths from 340 to 1920 px: no widows on the page or in the pop-ups, no sideways scroll, all 24 phrases, rail, motion, reduced motion. The other 13 projects are the same as on `main`.
 **Decisions:** `text-wrap: pretty` alone left widows and is not known everywhere, so the tail is tied in the text itself. The picture keeps its proportions: a wide crop would cut into the font window in it.
 **Open:** Not pushed. The other project pages still have widows; each gets this with its own story.
+
+## 2026-12-31 · orchestrator (Claude Code) · MR 028: smaller text, more room
+**Asked:** Owner: "a bit more vertical space, feels too tight", the fonts "too large, at least on my laptop"; the size of the project details under the first picture "looks good".
+**Did:** All text is 16 px (`--body`), with smaller titles. From 68rem the parts of a chapter stand side by side on the four columns of the details; between 52 and 68rem beside the title in one column; under that below it.
+The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), and the Process calendar with them.
+**Checked:** As in the entry above, also at 1100 px: no widows, no sideways scroll, all 24 phrases, rail, motion. `scripts/check.sh: all passed`.
+**Decisions:** Columns, because 16 px over the full width is some 115 letters to a line. The chapter title no longer follows the reader on a laptop: the columns are too short for it.
+**Open:** Not pushed; the owner looks first.

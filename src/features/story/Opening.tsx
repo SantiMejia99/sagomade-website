@@ -19,7 +19,7 @@ export default function Opening({ project }: { project: StoryProject }) {
           src={images[heroImage]}
           alt={`${title} hero image`}
           aspectRatio='natural'
-          sizes='(min-width: 900px) 62vw, 92vw'
+          sizes='(min-width: 900px) 68vw, 92vw'
           loading='eager'
           fetchPriority='high'
         />

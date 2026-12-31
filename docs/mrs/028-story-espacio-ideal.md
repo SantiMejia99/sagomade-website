@@ -1,6 +1,6 @@
 # MR 028: Espacio Ideal told as an article
 
-**Status:** direction approved by the owner on 2026-12-31, after five rounds on localhost; built, not pushed · **Branch:** `main-site/story-espacio-ideal`
+**Status:** direction approved by the owner on 2026-12-31, after six rounds on localhost; built, not pushed · **Branch:** `main-site/story-espacio-ideal`
 **PR title:** Tell Espacio Ideal as an article you can play with
 **Written and built by:** orchestrator (Claude Code), with the owner · **Base:** `main` at `edf80de` (PR 24)
 
@@ -13,7 +13,7 @@ owner's Figma file and are rebuilt as live SVG instead of pictures of them.
 |---|---|
 | Opening | Title and categories beside the whole first picture, on the grid of the chapters; it fits one screen |
 | Overview | Text that lights up word by word as you read on |
-| Chapters | Title beside the text, sticky while you read; the owner's own chapter names and text |
+| Chapters | Title beside the text; the owner's own chapter names and text |
 | Key phrases | 24 underlined phrases in the running text. Pointing at one, tapping it or reaching it with Tab moves its letters and shows a small moving picture of what it means |
 | Deep Dive | One small `PageButton` under the title of The Vision, Research & Insights, Solution and Impact; the bold words in the pop-up react too |
 | Problem | Six icons that always move, and do something more when pointed at |
@@ -29,7 +29,8 @@ owner's Figma file and are rebuilt as live SVG instead of pictures of them.
 | Deep Dives | Small buttons in their own chapters, not one block at the end |
 | Renting against owning, as a graphic | No |
 | Width and spacing | One width for the whole page, and the text uses all of it, so that both sides weigh the same; three vertical distances, everywhere the same |
-| Text | One size to read (18 to 24 px) and one beside the figures (16 px). No widows |
+| Text | 16 px everywhere, the size of the project details. No widows |
+| Chapters on a laptop | On the four columns of the project details: the title, and the points side by side. One column would be 115 letters across at this size |
 | Playground | After the "Variable Type Specimen" sample on 21st.dev that the owner chose; written from scratch, nothing copied in |
 
 ## In scope

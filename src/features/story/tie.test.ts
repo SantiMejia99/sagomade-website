@@ -4,7 +4,7 @@ import { tailOf, tie } from './tie.ts';
 
 test('the tail has at least two words and the asked number of letters', () => {
   const text = 'carrying forward the same clarity that define their architectural work.';
-  assert.equal(text.slice(tailOf(text)), 'their architectural work.');
+  assert.equal(text.slice(tailOf(text)), 'architectural work.');
   assert.equal('a legible system at a glance'.slice(tailOf('a legible system at a glance', 10)), 'at a glance');
 });
 

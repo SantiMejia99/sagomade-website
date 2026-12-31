@@ -1,5 +1,5 @@
 /** The last words of a text stay together, so that no line ends it with a word alone: at least two, and so many letters. */
-export const TAIL = 20;
+export const TAIL = 17;
 
 /** Where that tail begins. */
 export function tailOf(text: string, least = TAIL) {

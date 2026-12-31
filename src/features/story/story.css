@@ -12,12 +12,11 @@
   --side: clamp(32px, 5cqw, 72px);
   --frame: min(1440px, 100cqw - 2 * var(--side));
   /* The only three distances down the page: between chapters, between the parts of one, and from a title to its figure. */
-  --chapter: clamp(128px, 14cqw, 200px);
-  --part: clamp(64px, 6.4cqw, 96px);
-  --title: clamp(32px, 3.4cqw, 48px);
-  /* The only two sizes of text under the titles: what is read, and what goes with a figure. */
-  --read: clamp(18px, 1.7cqw, 24px);
-  --note: 16px;
+  --chapter: clamp(144px, 18cqw, 280px);
+  --part: clamp(80px, 8.4cqw, 136px);
+  --title: clamp(40px, 4.4cqw, 72px);
+  /* One size of text, for all that is read. */
+  --body: 16px;
   container-type: inline-size;
   padding-bottom: var(--part);
   color: var(--ink);
@@ -49,8 +48,8 @@
 }
 .story-chapter h2 {
   margin: 0;
-  font-size: clamp(26px, 2.9cqw, 38px);
-  line-height: 1.1;
+  font-size: clamp(24px, 2.1cqw, 32px);
+  line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.03em;
 }
@@ -64,7 +63,7 @@
   .story-chapter[data-words] {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
+    column-gap: 32px;
     align-items: baseline;
   }
   .story-chapter[data-words] header {
@@ -77,17 +76,32 @@
     margin: 0;
   }
 }
+/* From here a line across would be too long to read: the parts of a chapter stand side by side, on the four columns of the facts. */
+@container (width >= 68rem) {
+  .story-chapter[data-words] header {
+    position: static;
+    grid-column: 1 / 4;
+  }
+  .story-body {
+    grid-column: 4 / -1;
+  }
+  .story-body .tl {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 32px;
+  }
+}
 
 /* ── Who, how long, with what ── */
 .story-facts {
   display: grid;
-  gap: 32px 24px;
+  gap: 40px 32px;
   margin-bottom: 0;
-  font-size: var(--note);
+  font-size: var(--body);
   line-height: 1.5;
 }
 .story-facts dt {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   color: var(--faint);
 }
 .story-facts dd {
@@ -97,17 +111,22 @@
 }
 @container (24rem <= width < 52rem) {
   .story-facts {
-    grid-template-columns: auto auto;
+    grid-template-columns: max-content 1fr;
   }
   .story-facts [data-wide] {
     grid-column: 1 / -1;
+  }
+}
+@container (40rem <= width < 52rem) {
+  .story-facts {
+    grid-template-columns: 1fr 1fr;
   }
 }
 /* four and then three: both rows reach from edge to edge */
 @container (width >= 52rem) {
   .story-facts {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 56px 24px;
+    gap: 72px 32px;
   }
   .story-facts > * {
     grid-column: span 3;

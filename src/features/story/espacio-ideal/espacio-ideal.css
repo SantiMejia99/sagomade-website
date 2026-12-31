@@ -199,13 +199,13 @@
 .ei-step h3 {
   text-wrap: balance;
   margin: 0;
-  font-size: var(--note);
+  font-size: var(--body);
   line-height: 1.3;
   font-weight: 700;
 }
 .ei-step p {
   margin: 8px 0 0;
-  font-size: var(--note);
+  font-size: var(--body);
   line-height: 1.45;
   text-wrap: pretty;
   color: #a3a3a3;
@@ -225,7 +225,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
-  font-size: var(--note);
+  font-size: var(--body);
   color: #8f8f8f;
 }
 .ei-span > span {
@@ -261,7 +261,7 @@
   .ei-time {
     --u: calc(100cqw / 1700);
     /* down the calendar; a little roomier than the design, so that the text can be read */
-    --v: max(1px, 1.12 * var(--u));
+    --v: max(1.1px, 1.25 * var(--u));
     height: calc(850 * var(--v));
     touch-action: pan-y pinch-zoom;
   }

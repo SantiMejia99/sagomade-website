@@ -11,7 +11,7 @@
   border-radius: 28px;
   background: var(--sheet);
   color: var(--text);
-  font-size: var(--note);
+  font-size: var(--body);
   user-select: none;
   transition:
     background-color 0.4s,
