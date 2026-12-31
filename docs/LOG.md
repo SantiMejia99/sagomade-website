@@ -464,3 +464,16 @@ game marks the Escape it uses: the first press gives the game back, the next one
 **Checked:** Headless Chrome on the built site: Escape in a game taken by mouse and by keyboard, also after About was minimised and brought back; arrows and Space play without scrolling; a project opened from the
 About sentence and back; 0 frames of work while About is hidden, its board drawn at the same size after. 17 addresses at 1440 and 375 px against the new `main`: 1,370 elements, none moved.
 **Open:** Not pushed; the owner looks on localhost first. Lighthouse was measured before this merge.
+
+## 2026-12-31 · builder (Claude Code) · MR 027: one button style
+**Asked:** Owner, over four rounds on localhost: keep the buttons retro without the stripes, moving icons, only an outline at rest, "Subtle" echo lines, a smooth reaction to the pointer, and pixels that build the
+button and are created from its outline. Then: "Build it in".
+**Did:** `PageButton` (`page-button.tsx`, `.css`, `page-button-icons.tsx`) with its hover in `pixel-face.ts`, used by the project pages, their pop-ups and the typeface tester. The download is a real link. Removed the
+three old button files and two packages nothing else used. Brief 027 and step 3 of the plan rewritten to the approved design. The tester's lower controls stack below 768 px: on phones
+its facts lay over the options, also on `main`.
+**Checked:** Headless Chrome on the built site against `main`: 14 projects at four widths, mouse, touch, Tab, pop-up, tester, reduced motion, 200% zoom, minimising a page while a button is hovered. Dock, logo, About,
+contact and 404 are identical; project pages only move up or down. No frame over 20 ms, no console errors. First load +0.1 kB script and +0.2 kB styles, compressed. `scripts/check.sh: all passed`.
+**Decisions:** Words flip from light to dark with `mix-blend-mode: difference`, so they stay readable while pixels pass behind them. A canvas mask made from an empty path changes nothing, so the canvas is cleared in the
+first frames; without that the whole button flashes. The canvas is emptied at rest.
+**Open:** Not pushed; the owner looks at the finished branch first. Not checked in Safari, Firefox or on a real phone. Download My Catalogue no longer stands out as the main button. The samples stay on the local
+branches `claude/button-style-sample` and `claude/relaxed-mclean-dbd9d4`.

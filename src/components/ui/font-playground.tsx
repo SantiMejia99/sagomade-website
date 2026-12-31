@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { RotateCcw } from 'lucide-react';
+import { PageButton } from '@/components/ui/page-button';
+import { ResetIcon } from '@/components/ui/page-button-icons';
 
 export default function TypographyPlayground({ fontWeight = '400' }: { fontWeight?: string }) {
   const [text, setText] = useState('');
@@ -143,10 +143,10 @@ export default function TypographyPlayground({ fontWeight = '400' }: { fontWeigh
             </div>
           </div>
 
-          <Button onClick={resetToDefaults} variant='outline' size='sm' className='text-xs'>
-            <RotateCcw className='w-3 h-3 mr-2' />
+          <PageButton onClick={resetToDefaults}>
+            <ResetIcon />
             Reset
-          </Button>
+          </PageButton>
         </div>
       </div>
 
@@ -173,56 +173,44 @@ export default function TypographyPlayground({ fontWeight = '400' }: { fontWeigh
       </div>
 
       {/* Bottom Control Panel - Outside the frame */}
-      <div className='px-8 py-4 bg-background/95 backdrop-blur-lg'>
-        <div className='grid grid-cols-2 gap-8 @max-[22rem]:grid-cols-1'>
+      <div className='px-8 py-4 bg-background/95 backdrop-blur-lg @max-[30rem]:px-0'>
+        <div className='grid grid-cols-2 gap-8 @max-[48rem]:grid-cols-1'>
           {/* Text Controls */}
           <div className='space-y-4'>
-            <div className='grid grid-cols-[auto_1fr] items-center gap-4'>
+            <div className='grid grid-cols-[auto_1fr] items-center gap-4 @max-[30rem]:grid-cols-1 @max-[30rem]:gap-2'>
               <span className='text-sm font-medium text-muted-foreground'>Columns</span>
-              <div className='flex items-center gap-2 @max-[22rem]:flex-wrap'>
+              <div className='flex items-center gap-2 @max-[30rem]:flex-wrap'>
                 {(['single', 'double', 'triple'] as const).map(col => (
-                  <Button
-                    key={col}
-                    variant={columns === col ? 'default' : 'ghost'}
-                    size='sm'
-                    onClick={() => setColumns(col)}
-                    className={`h-6 px-3 text-xs transition-all duration-200 ${columns === col ? 'bg-white text-black hover:bg-white/90' : 'hover:bg-white hover:text-black'}`}
-                  >
+                  <PageButton key={col} chosen={columns === col} onClick={() => setColumns(col)}>
                     {col.charAt(0).toUpperCase() + col.slice(1)}
-                  </Button>
+                  </PageButton>
                 ))}
               </div>
             </div>
-            <div className='grid grid-cols-[auto_1fr] items-center gap-4'>
+            <div className='grid grid-cols-[auto_1fr] items-center gap-4 @max-[30rem]:grid-cols-1 @max-[30rem]:gap-2'>
               <span className='text-sm font-medium text-muted-foreground'>Color Mode</span>
-              <div className='flex items-center gap-2 @max-[22rem]:flex-wrap'>
+              <div className='flex items-center gap-2 @max-[30rem]:flex-wrap'>
                 {(['white', 'black'] as const).map(mode => (
-                  <Button
-                    key={mode}
-                    variant={colorMode === mode ? 'default' : 'ghost'}
-                    size='sm'
-                    onClick={() => setColorMode(mode)}
-                    className={`h-6 px-3 text-xs transition-all duration-200 ${colorMode === mode ? 'bg-white text-black hover:bg-white/90' : 'hover:bg-white hover:text-black'}`}
-                  >
+                  <PageButton key={mode} chosen={colorMode === mode} onClick={() => setColorMode(mode)}>
                     {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                  </Button>
+                  </PageButton>
                 ))}
               </div>
             </div>
           </div>
 
           {/* Font Info */}
-          <div className='flex items-center justify-end'>
-            <div className='flex gap-4'>
-              <div className='flex flex-col items-center px-4 py-2 rounded-full bg-white/10 border border-gray-400/30 backdrop-blur-sm'>
+          <div className='flex items-center justify-end @max-[48rem]:justify-start'>
+            <div className='flex gap-8'>
+              <div className='flex flex-col gap-1'>
                 <span className='text-xs text-muted-foreground/70'>Font</span>
                 <span className='text-sm font-semibold text-foreground'>Espacio Ideal</span>
               </div>
-              <div className='flex flex-col items-center px-4 py-2 rounded-full bg-white/10 border border-gray-400/30 backdrop-blur-sm'>
+              <div className='flex flex-col gap-1'>
                 <span className='text-xs text-muted-foreground/70'>Weight</span>
                 <span className='text-sm font-semibold text-foreground'>{fontWeight}</span>
               </div>
-              <div className='flex flex-col items-center px-4 py-2 rounded-full bg-white/10 border border-gray-400/30 backdrop-blur-sm'>
+              <div className='flex flex-col gap-1'>
                 <span className='text-xs text-muted-foreground/70'>Chars</span>
                 <span className='text-sm font-semibold text-foreground'>{text.length}</span>
               </div>

@@ -3,12 +3,12 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 // import { Link } from 'react-router-dom';
 import PageFrame from '@/components/PageFrame';
 import { watchPicture } from '@/components/page-loading';
-import { Button } from '@/components/ui/button';
 import { Image } from '@/components/ui/image';
 import TypographyPlayground from '@/components/ui/font-playground';
 import projectData from '@/data/projectData.json';
 import { ProgressiveBlur } from '@/components/ui/progressive-blur';
-import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button';
+import { PageButton } from '@/components/ui/page-button';
+import { DownloadIcon, ExpandIcon } from '@/components/ui/page-button-icons';
 import { DetailDialog } from '@/components/ui/detail-dialog';
 import { ChapterScrubber, type Chapter } from '@/components/ui/chapter-scrubber';
 import { usePageScroller, usePageWidthStep } from '@/lib/page-scroller';
@@ -570,13 +570,10 @@ export default function ProjectPage({ params }: ProjectPageProps) {
 
                         {/* Expand/Collapse button */}
                         <div className='mt-4'>
-                          <Button
-                            variant='outline'
-                            className='justify-start'
-                            onClick={() => setIsCodeExpanded(!isCodeExpanded)}
-                          >
+                          <PageButton expanded={isCodeExpanded} onClick={() => setIsCodeExpanded(!isCodeExpanded)}>
                             {isCodeExpanded ? 'Show less' : 'Expand to read more'}
-                          </Button>
+                            <ExpandIcon open={isCodeExpanded} />
+                          </PageButton>
                         </div>
                       </div>
                     );
@@ -631,7 +628,10 @@ export default function ProjectPage({ params }: ProjectPageProps) {
             {/* Link to Portfolio */}
             <div className='space-y-3 flex justify-center mb-6'>
               {project.liveUrl && (
-                <InteractiveHoverButton href={project.liveUrl}>Download My Catalogue</InteractiveHoverButton>
+                <PageButton href={project.liveUrl}>
+                  Download My Catalogue
+                  <DownloadIcon />
+                </PageButton>
               )}
             </div>
           </section>
