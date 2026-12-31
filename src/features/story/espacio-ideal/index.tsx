@@ -1,135 +1,181 @@
 import '../story.css';
+import './glyph.css';
+import './problems.css';
 import './espacio-ideal.css';
-import { useRef } from 'react';
-import TypographyPlayground from '@/components/ui/font-playground';
+import { useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Image } from '@/components/ui/image';
 import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button';
 import Chapter, { Points } from '../Chapter';
-import DeepDive from '../DeepDive';
+import DeepDive, { sentencesOf } from '../DeepDive';
 import { useSeen } from '../hooks';
-import type { StoryProject } from '../types';
+import type { Detail, StoryProject } from '../types';
 import Alphabet from './Alphabet';
 import Board from './Board';
-import Letter from './Letter';
+import { BuildDive, DrawingDive, WordsDive } from './Dives';
+import Glyph from './Glyph';
+import { BuildOpening, ReadOpening } from './Opening';
+import Options, { FIRST, type Choice, type DiveStyle } from './Options';
+import Owning from './Owning';
 import Problems from './Problems';
+import Specimen from './Specimen';
 import Timeline from './Timeline';
 
 const HALF = '(min-width: 900px) 700px, 100vw';
 const FULL = '(min-width: 1500px) 1440px, 100vw';
 
-/** The first letter of the article, from the typeface it is about. */
-function DropCap({ char }: { char: string }) {
-  const place = useRef<HTMLSpanElement>(null);
+const HINTS: Record<DiveStyle, string> = {
+  drawing: 'Walk through the drawing',
+  words: 'Explore the ideas word by word',
+  build: 'Read, and build the letter',
+};
+/** When every chapter has its own style. */
+const MIXED = { vision: 'drawing', research: 'words', solution: 'build', impact: 'build' } as const;
+/** The letter each chapter builds. */
+const LETTER = { vision: 'I', research: 'D', solution: 'E', impact: 'A' } as const;
+type DiveId = keyof typeof MIXED;
+
+/** A picture that is laid down line by line, like the letters. */
+function Laid({ children }: { children: ReactNode }) {
+  const place = useRef<HTMLDivElement>(null);
   const seen = useSeen(place);
   return (
-    <span ref={place} className='ei-dropcap'>
-      <Letter char={char} play={seen ? 1 : 0} />
-      <span className='sr-only'>{char}</span>
-    </span>
+    <div ref={place} className='ei-laid' data-seen={seen || undefined}>
+      {children}
+    </div>
   );
 }
 
 export default function EspacioIdeal({ project }: { project: StoryProject }) {
-  const [lead = '', ...more] = (project.overview ?? '').split(/\n+/).filter(text => text.trim());
+  const story = useRef<HTMLElement>(null);
+  const [choice, setChoice] = useState<Choice>(FIRST);
+  const [open, setOpen] = useState<Partial<Record<DiveId, boolean>>>({});
+  const layout = choice.chapters;
+
+  const overview = (project.overview ?? '').split(/\n+/).flatMap(text => text.trim() || []);
   const [industry, ...vision] = project.context;
-  const facts = [
-    ['Role', project.role],
-    ['Team', project.team],
-    ['Duration', project.duration],
-  ];
+  const facts = [`Role: ${project.role}`, `Team: ${project.team}`, `Duration: ${project.duration}`];
+
+  const choose = (next: Choice, at: string) => {
+    flushSync(() => {
+      setChoice(next);
+      if (at === 'vision' && next.dive !== choice.dive) setOpen({ vision: true });
+    });
+    const place = story.current!.querySelector(
+      at === 'vision' ? '.story-dive' : `[data-section="${at.replace('-title', '')}"]`
+    );
+    place?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+
+  const dive = (id: DiveId, items?: Detail[]) => {
+    if (!items) return null;
+    const style = choice.dive === 'mixed' ? MIXED[id] : choice.dive;
+    const sentences = sentencesOf(items);
+    return (
+      <DeepDive
+        key={style}
+        open={open[id] ?? false}
+        onToggle={now => setOpen(all => ({ ...all, [id]: now }))}
+        hint={HINTS[style]}
+        sign={
+          <span className='ei-dive-sign'>
+            {[...'IDEAL'].map((char, i) => (
+              <Glyph key={i} char={char} />
+            ))}
+          </span>
+        }
+      >
+        {style === 'drawing' && <DrawingDive sentences={sentences} word='IDEAL' />}
+        {style === 'words' && <WordsDive sentences={sentences} />}
+        {style === 'build' && <BuildDive sentences={sentences} char={LETTER[id]} />}
+      </DeepDive>
+    );
+  };
 
   return (
-    <article className='story'>
-      <div className='story-text'>
-        <h2 data-section='project-details' className='sr-only scroll-mt-32'>
-          Project Details
-        </h2>
-        <dl className='story-facts'>
-          {facts.map(([name, value]) => (
-            <div key={name}>
+    <article ref={story} className='story'>
+      <h2 data-section='project-details' className='sr-only scroll-mt-32'>
+        Project Details
+      </h2>
+      <dl className='story-facts'>
+        {[...facts, industry.replace(/<[^>]*>/g, ''), ...project.technologies].map((line, i) => {
+          const [name, ...value] = line.split(':');
+          return (
+            <div key={name} data-wide={i >= facts.length || undefined}>
               <dt>{name}</dt>
-              <dd>{value}</dd>
+              <dd>{value.join(':').trim()}</dd>
             </div>
-          ))}
-          {[industry.replace(/<[^>]*>/g, ''), ...project.technologies].map(line => {
-            const [name, ...value] = line.split(':');
-            return (
-              <div key={name} data-wide>
-                <dt>{name}</dt>
-                <dd>{value.join(':').trim()}</dd>
-              </div>
-            );
-          })}
-        </dl>
-      </div>
+          );
+        })}
+      </dl>
 
-      <Chapter id='overview' name='Overview' title='From drawn lines to drawn letters'>
-        <p className='story-lead'>
-          <DropCap char={lead.charAt(0)} />
-          {lead.slice(1)}
-        </p>
-        {more.map(text => (
-          <p key={text}>{text}</p>
-        ))}
-      </Chapter>
+      {choice.opening === 'build' ? <BuildOpening paragraphs={overview} /> : <ReadOpening paragraphs={overview} />}
 
-      <Chapter id='vision' name='The Vision' title='A precise studio with a generic voice'>
+      <Chapter id='vision' title='The Vision' layout={layout}>
         <Points points={vision} />
-        <DeepDive items={project.accordionContextData} />
       </Chapter>
+      {dive('vision', project.accordionContextData)}
 
-      <Chapter id='problem' name='Problem' title='Six things the letters had to solve'>
-        {null}
-      </Chapter>
+      <Chapter id='problem' title='Problem' />
       <figure className='story-figure'>
         <Problems />
       </figure>
 
-      <Chapter id='research' name='Research & Insights' title='The system was already in the sketches'>
+      <Chapter id='research' title='Research & Insights' layout={layout}>
         <Points points={project.research} />
-        <DeepDive items={project.accordionResearchData} />
       </Chapter>
       <figure className='story-figure'>
         <Board />
       </figure>
+      {dive('research', project.accordionResearchData)}
 
-      <Chapter id='process' name='Process' title='Six months, from proportions to final proofs'>
-        {null}
-      </Chapter>
+      <Chapter id='process' title='Process' />
       <figure className='story-figure'>
         <Timeline />
       </figure>
 
-      <Chapter id='solution' name='Solution' title='Twenty-six small constructions'>
+      <Chapter id='solution' title='Solution' layout={layout}>
         <Points points={project.solution} />
-        <DeepDive items={project.accordionSolutionData} />
       </Chapter>
       <figure className='story-figure'>
         <Alphabet />
       </figure>
       <div className='story-figure'>
-        <TypographyPlayground fontWeight='400' />
+        <Specimen />
       </div>
+      {dive('solution', project.accordionSolutionData)}
       <figure className='story-figure story-pair'>
-        <Image src={project.images[0]} alt='The studio’s letterhead' aspectRatio='4/3' sizes={HALF} />
-        <Image src={project.images[3]} alt='A poster of the letters over a floor plan' aspectRatio='4/3' sizes={HALF} />
+        <Laid>
+          <Image src={project.images[0]} alt='The studio’s letterhead' aspectRatio='4/3' sizes={HALF} />
+        </Laid>
+        <Laid>
+          <Image
+            src={project.images[3]}
+            alt='A poster of the letters over a floor plan'
+            aspectRatio='4/3'
+            sizes={HALF}
+          />
+        </Laid>
       </figure>
       <figure className='story-figure'>
-        <Image src={project.images[6]} alt='The logo as metal signage' aspectRatio='natural' sizes={FULL} />
+        <Laid>
+          <Image src={project.images[6]} alt='The logo as metal signage' aspectRatio='natural' sizes={FULL} />
+        </Laid>
       </figure>
 
-      <Chapter id='impact' name='Impact & Reflection' title='From renting a font to owning a voice'>
+      <Chapter id='impact' title='Impact & Reflection' layout={layout}>
         <Points points={project.impact} />
-        <DeepDive items={project.accordionImpactData} />
-        <blockquote>
-          The most powerful asset isn’t something new; it’s the refinement of what was already there.
-        </blockquote>
-        {project.liveUrl && (
-          <div className='story-end'>
-            <InteractiveHoverButton href={project.liveUrl}>Download My Catalogue</InteractiveHoverButton>
-          </div>
-        )}
       </Chapter>
+      <div className='story-figure'>
+        <Owning />
+      </div>
+      {dive('impact', project.accordionImpactData)}
+      {project.liveUrl && (
+        <div className='story-end'>
+          <InteractiveHoverButton href={project.liveUrl}>Download My Catalogue</InteractiveHoverButton>
+        </div>
+      )}
+      <Options choice={choice} onChoose={choose} />
     </article>
   );
 }

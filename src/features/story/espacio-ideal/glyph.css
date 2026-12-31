@@ -1,0 +1,21 @@
+/* A letter whose lines can be set from outside: see Glyph.tsx. Registered so that they can animate. */
+@property --lines {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --boost {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.eg {
+  display: block;
+  overflow: visible;
+}
+.eg-line {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transform: translateX(calc(var(--gap, 0) * 1px))
+    scale(clamp(0, var(--lines) * var(--n) - var(--i), 1), calc(var(--line, 1) + var(--boost)));
+}

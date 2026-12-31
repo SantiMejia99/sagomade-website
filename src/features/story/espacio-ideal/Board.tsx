@@ -78,7 +78,6 @@ export default function Board() {
         ))}
       </div>
       <figcaption className='ei-caption'>
-        <span>A drawing from the archive, and nine of the letters built from its logic.</span>
         <span className='ei-modes' role='group' aria-label='Color mode'>
           {(['dark', 'light'] as const).map(name => (
             <Button

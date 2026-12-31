@@ -9,16 +9,49 @@
 .ei-solid {
   transform-origin: 100% 50%;
 }
-.ei-dropcap {
-  float: left;
-  margin: 0.12em 0.2em 0 0;
-  color: var(--ink);
+.ei-dive-sign {
+  display: none;
+  gap: 5px;
+  flex: none !important;
+  color: inherit !important;
 }
-.ei-dropcap svg {
-  display: block;
-  height: 4.55em;
+.ei-dive-sign .eg {
+  --lines: 0;
+
+  height: 26px;
+  transition: --lines 0.9s var(--ease);
+}
+.story-dive > button:is(:hover, :focus-visible) .ei-dive-sign .eg,
+.story-dive[data-open] .ei-dive-sign .eg {
+  --lines: 1;
+}
+@container (width >= 40rem) {
+  .ei-dive-sign {
+    display: flex;
+  }
 }
 
+/* A picture, uncovered in lines that grow until they touch. */
+@property --laid {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.ei-laid {
+  overflow: hidden;
+  mask-image: repeating-linear-gradient(#000 0 var(--laid), transparent var(--laid) 28px);
+  transition: --laid 1.5s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.ei-laid[data-seen] {
+  --laid: 29px; /* past the end, so that no seam is left */
+}
+.ei-laid img {
+  transform: scale(1.08);
+  transition: transform 2.4s var(--ease);
+}
+.ei-laid[data-seen] img {
+  transform: none;
+}
 .ei-card {
   position: relative;
   border: 0.5px solid #8f8f8f;
@@ -37,193 +70,7 @@
   background: #808080;
 }
 
-/* 1. the six problems */
-.ei-problems {
-  display: grid;
-  gap: 36px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ei-problems li {
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  column-gap: 20px;
-  align-items: center;
-  transition: opacity 0.3s;
-}
-.ei-problems h3 {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.15;
-  font-weight: 700;
-  align-self: end;
-}
-.ei-problems p {
-  margin: 4px 0 0;
-  font-size: 16px;
-  line-height: 1.35;
-  color: #8f8f8f;
-  align-self: start;
-  transition: color 0.3s;
-}
-.ei-sign {
-  grid-row: 1 / 3;
-  width: 54px;
-  height: 54px;
-  overflow: visible;
-}
-.ei-sign:not([data-on]) {
-  visibility: hidden;
-}
-@container (width >= 44rem) {
-  .ei-problems {
-    grid-template-columns: 1fr 1fr;
-    gap: 48px 40px;
-  }
-}
-@container (width >= 70rem) {
-  .ei-problems {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 72px 40px;
-  }
-  .ei-problems li {
-    grid-template-columns: 54px minmax(0, 7.6em) minmax(0, 1fr);
-  }
-  .ei-problems li > * {
-    grid-row: auto;
-    align-self: center;
-  }
-  .ei-problems p {
-    margin: 0;
-  }
-}
-@media (hover: hover) {
-  .ei-problems:hover li:not(:hover) {
-    opacity: 0.45;
-  }
-  .ei-problems li:hover p {
-    color: #dedede;
-  }
-}
-.ei-sign path,
-.ei-sign g,
-.ei-sign-stairs {
-  animation: 0.9s var(--ease) backwards;
-  animation-delay: inherit;
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-}
-.ei-sign-shards path:nth-child(1) {
-  animation-name: ei-shard-1;
-}
-.ei-sign-shards path:nth-child(2) {
-  animation-name: ei-shard-2;
-}
-.ei-sign-shards path:nth-child(3) {
-  animation-name: ei-shard-3;
-}
-.ei-sign-scales g {
-  animation-name: ei-scales;
-  animation-duration: 1.5s;
-}
-.ei-sign-wheel path {
-  animation-name: ei-wheel;
-  animation-duration: 1.3s;
-}
-.ei-sign-eye {
-  transform-origin: 50% 50%;
-  animation: ei-blink 1.4s ease-in-out backwards;
-}
-.ei-sign-eye path:nth-child(2) {
-  animation: ei-look 1.4s ease-in-out backwards;
-}
-.ei-sign-arrow {
-  clip-path: inset(0);
-}
-.ei-sign-arrow path {
-  animation-name: ei-arrow;
-}
-.ei-sign-stairs path {
-  transform-box: view-box;
-  transform-origin: 0 0;
-}
-.ei-sign-stairs {
-  animation-name: ei-stairs;
-  animation-timing-function: steps(4);
-}
-/* the pattern falls apart and finds its place again */
-@keyframes ei-shard-1 {
-  from {
-    transform: translate(12px, -9px) rotate(38deg);
-  }
-}
-@keyframes ei-shard-2 {
-  from {
-    transform: translate(-6px, 7px) rotate(-55deg);
-  }
-}
-@keyframes ei-shard-3 {
-  from {
-    transform: translate(-11px, 9px) rotate(70deg);
-  }
-}
-/* the same at every size */
-@keyframes ei-scales {
-  0%,
-  22% {
-    transform: scale(0.22);
-  }
-  34%,
-  56% {
-    transform: scale(0.55);
-  }
-}
-@keyframes ei-wheel {
-  from {
-    transform: rotate(-180deg);
-  }
-}
-@keyframes ei-blink {
-  0%,
-  14%,
-  100% {
-    transform: none;
-  }
-  7% {
-    transform: scaleY(0.06);
-  }
-}
-@keyframes ei-look {
-  0%,
-  18%,
-  100% {
-    transform: none;
-  }
-  32%,
-  46% {
-    transform: translateX(-9px);
-  }
-  62%,
-  78% {
-    transform: translateX(9px);
-  }
-}
-@keyframes ei-arrow {
-  from {
-    transform: translate(-52px, 52px);
-  }
-}
-@keyframes ei-stairs {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-/* 2. the drawing and its letters */
+/* 1. the drawing and its letters */
 .ei-board {
   --gap: 12px;
   display: grid;
@@ -362,19 +209,15 @@
 .ei-caption {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 24px;
+  justify-content: flex-end;
   margin-top: 44px;
-  font-size: 14px;
-  color: #8f8f8f;
 }
 .ei-modes {
   display: flex;
   gap: 8px;
 }
 
-/* 3. six months */
+/* 2. six months */
 .ei-time {
   position: relative;
 }
@@ -598,7 +441,7 @@
   }
 }
 
-/* 4. the alphabet */
+/* 3. the alphabet */
 .ei-alphabet {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

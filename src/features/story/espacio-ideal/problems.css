@@ -1,0 +1,280 @@
+/* The six problems: signs that never stop, and do something more when they are pointed at. */
+.ei-problems {
+  display: grid;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ei-problems li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  column-gap: 20px;
+  align-items: center;
+}
+.ei-problems h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.15;
+  font-weight: 700;
+  align-self: end;
+}
+.ei-problems p {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+  color: #8f8f8f;
+  align-self: start;
+  transition: color 0.3s;
+}
+.ei-sign {
+  grid-row: 1 / 3;
+  width: 54px;
+  height: 54px;
+  overflow: visible;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.5s,
+    transform 0.9s var(--ease);
+  transition-delay: calc(var(--at) * 90ms);
+}
+[data-seen] .ei-sign {
+  opacity: 1;
+  transform: none;
+}
+@container (width >= 44rem) {
+  .ei-problems {
+    grid-template-columns: 1fr 1fr;
+    gap: 56px 40px;
+  }
+}
+@container (width >= 70rem) {
+  .ei-problems {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 80px 40px;
+  }
+  .ei-problems li {
+    grid-template-columns: 54px minmax(0, 7.6em) minmax(0, 1fr);
+  }
+  .ei-problems li > * {
+    grid-row: auto;
+    align-self: center;
+  }
+  .ei-problems p {
+    margin: 0;
+  }
+}
+@media (hover: hover) {
+  .ei-problems li:hover p {
+    color: #dedede;
+  }
+}
+
+.ei-idle,
+.ei-idle path {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.ei-idle {
+  animation: 6s ease-in-out infinite;
+}
+.ei-idle path {
+  animation: 1.1s var(--ease);
+}
+.ei-problems:not([data-alive]) .ei-idle {
+  animation-play-state: paused;
+}
+
+/* 1. Incohesive: the pieces drift out of line, and find each other when somebody looks */
+.ei-sign-shards .ei-idle {
+  animation-duration: calc(5s + var(--n) * 0.9s);
+}
+@keyframes ei-idle-shard-1 {
+  50% {
+    transform: translate(4px, -4px) rotate(9deg);
+  }
+}
+@keyframes ei-idle-shard-2 {
+  50% {
+    transform: translate(-3px, 2px) rotate(-11deg);
+  }
+}
+@keyframes ei-idle-shard-3 {
+  50% {
+    transform: translate(-3px, 5px) rotate(16deg);
+  }
+}
+@keyframes ei-act-shard-1 {
+  35% {
+    transform: translate(14px, -12px) rotate(90deg);
+  }
+}
+@keyframes ei-act-shard-2 {
+  35% {
+    transform: translate(-6px, 6px) rotate(-180deg);
+  }
+}
+@keyframes ei-act-shard-3 {
+  35% {
+    transform: translate(-13px, 11px) rotate(180deg);
+  }
+}
+
+/* 2. Legible at every size: one half grows while the other shrinks */
+.ei-sign-scales g:nth-child(1) path,
+.ei-sign-scales g:nth-child(1) {
+  transform-origin: 50% 100%;
+}
+.ei-sign-scales g:nth-child(2) path,
+.ei-sign-scales g:nth-child(2) {
+  transform-origin: 50% 0;
+}
+.ei-sign-scales path {
+  animation-duration: 1.5s;
+}
+@keyframes ei-idle-scale-1 {
+  50% {
+    transform: scale(0.62);
+  }
+}
+@keyframes ei-idle-scale-2 {
+  0%,
+  100% {
+    transform: scale(0.62);
+  }
+  50% {
+    transform: none;
+  }
+}
+@keyframes ei-act-scale-1 {
+  40% {
+    transform: scale(0.16);
+  }
+}
+@keyframes ei-act-scale-2 {
+  40% {
+    transform: scale(0.16);
+  }
+}
+
+/* 3. Expression: always turning, and spun by whoever passes */
+.ei-sign-wheel .ei-idle {
+  animation-duration: 18s;
+  animation-timing-function: linear;
+}
+.ei-sign-wheel path {
+  animation-duration: 2s;
+}
+@keyframes ei-idle-wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ei-act-wheel {
+  from {
+    transform: rotate(-450deg);
+  }
+}
+
+/* 4. Lost: it looks around and blinks, and then at you */
+.ei-sign-eye > * {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.ei-sign-eye {
+  --look-x: 0px;
+  --look-y: 0px;
+}
+.ei-sign-eye .ei-idle {
+  animation-duration: 8s;
+}
+.ei-problems li:hover .ei-sign-eye .ei-idle {
+  animation: none;
+  translate: var(--look-x) var(--look-y);
+}
+@keyframes ei-idle-pupil {
+  0%,
+  12%,
+  92%,
+  100% {
+    transform: none;
+  }
+  20%,
+  34% {
+    transform: translateX(-9px);
+  }
+  44%,
+  48% {
+    transform: scale(1, 0.08);
+  }
+  46% {
+    transform: scale(1, 0.08);
+  }
+  52%,
+  56% {
+    transform: none;
+  }
+  66%,
+  82% {
+    transform: translateX(9px);
+  }
+}
+@keyframes ei-act-pupil {
+  0%,
+  30% {
+    transform: scale(1.5);
+  }
+}
+
+/* 5. Integration: it keeps pointing the way, and leaves to come back into place */
+.ei-sign-arrow .ei-idle {
+  animation-duration: 2.8s;
+}
+.ei-sign-arrow {
+  clip-path: inset(-6px);
+}
+@keyframes ei-idle-arrow {
+  50% {
+    transform: translate(4px, -4px);
+  }
+}
+@keyframes ei-act-arrow {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  40% {
+    transform: translate(64px, -64px);
+    animation-timing-function: step-end;
+  }
+  41% {
+    transform: translate(-64px, 64px);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* 6. Scalability: the same steps at every height, passing through them like a wave */
+.ei-sign-stairs .ei-idle,
+.ei-sign-stairs path {
+  transform-origin: 50% 100%;
+}
+.ei-sign-stairs .ei-idle {
+  animation-duration: 4.4s;
+  animation-delay: calc(var(--n) * -0.55s);
+}
+.ei-sign-stairs path {
+  animation-duration: 1.5s;
+  animation-delay: calc(var(--n) * 70ms);
+  animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+}
+@keyframes ei-idle-step {
+  50% {
+    transform: scaleY(0.74);
+  }
+}
+@keyframes ei-act-step {
+  38% {
+    transform: scaleY(0.12);
+  }
+}

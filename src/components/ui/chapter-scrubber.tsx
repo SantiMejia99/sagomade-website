@@ -249,6 +249,13 @@ export function ChapterScrubber({
     }
   };
 
+  // A finger that slid along the rail goes to the chapter it stopped at; one that only tapped does so with its click.
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse') return;
+    const pressed = buttonsRef.current.indexOf((event.target as Element).closest('button'));
+    if (pressed !== activeRef.current) onSelect?.(chapters[activeRef.current], activeRef.current);
+  };
+
   const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
       focusedRef.current = null;
@@ -291,10 +298,11 @@ export function ChapterScrubber({
         aria-label={label}
         aria-orientation='vertical'
         aria-activedescendant={engaged ? optionId(activeIndex) : undefined}
-        className='flex w-full flex-col'
+        className='flex w-full touch-none flex-col'
         // A clicked tick keeps focus, and so the rail engaged; measure again on every new hover.
         onPointerEnter={measureRoom}
         onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerLeave}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}

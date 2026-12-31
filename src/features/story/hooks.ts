@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { prefersStill } from '@/features/about/hooks';
 import { useInView } from '@/components/playground/use-in-view';
+import { usePageScroller } from '@/lib/page-scroller';
 
 const READING_LINE = '0px 0px -20% 0px';
 
@@ -31,3 +32,46 @@ export function usePlays(ref: RefObject<Element | null>, count: number, every: n
   }, [inView, play, count, every]);
   return [plays, play] as const;
 }
+
+/** A place in the page as the reader scrolls: the element's box, and how high the part of the screen is that shows the page. */
+type Place = { top: number; height: number; screen: number };
+
+/** Calls back with where an element is, once per frame at most, whenever the page scrolls or changes size near it. */
+export function useScrolled(ref: RefObject<HTMLElement | null>, onMove: (place: Place) => void) {
+  const scroller = usePageScroller();
+  const near = useInView(ref, '20% 0px');
+  const move = useRef(onMove);
+  useEffect(() => {
+    move.current = onMove;
+  });
+  useEffect(() => {
+    if (!near) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const el = ref.current;
+      if (!el) return;
+      const { top, height } = el.getBoundingClientRect();
+      move.current({
+        top: top - (scroller?.getBoundingClientRect().top ?? 0),
+        height,
+        screen: scroller?.clientHeight ?? window.innerHeight,
+      });
+    };
+    const ask = () => {
+      frame ||= requestAnimationFrame(read);
+    };
+    const target = scroller ?? window;
+    target.addEventListener('scroll', ask, { passive: true });
+    const observer = new ResizeObserver(ask);
+    observer.observe(ref.current!);
+    read();
+    return () => {
+      target.removeEventListener('scroll', ask);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [near, ref, scroller]);
+}
+
+export const within = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));

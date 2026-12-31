@@ -125,8 +125,8 @@ function buildProjectChapters(project: ProjectData[string]): Chapter[] {
   }));
 }
 
-/** Page width from which the section rail shows. */
-const RAIL_STEPS = [1024];
+/** Page widths from which the section rail stands a bit further in, and from which it has its full size. */
+const RAIL_STEPS = [768, 1024];
 
 const findSection = (page: HTMLElement | null, id: string) =>
   page?.querySelector<HTMLElement>(`[data-section="${id}"]`);
@@ -144,7 +144,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const scroller = usePageScroller();
   const detailsRef = useRef<HTMLElement>(null);
-  const showRail = usePageWidthStep(RAIL_STEPS) > 0;
+  const railStep = usePageWidthStep(RAIL_STEPS);
   const { id } = params;
   const project = id ? typedProjectData[id] : undefined;
   const chapters = useMemo(() => (project ? buildProjectChapters(project) : []), [project]);
@@ -254,26 +254,23 @@ export default function ProjectPage({ params }: ProjectPageProps) {
     <div className='bg-background'>
       {/* Fixed, so the rail stays put while the case study scrolls.
           The card opens inward; the ticks themselves stay in the left gutter. */}
-      {showRail && (
-        <aside className='fixed top-1/2 left-3 z-40 -translate-y-1/2'>
-          <ChapterScrubber
-            chapters={chapters}
-            currentIndex={currentIndex}
-            side='right'
-            rowHeight={14}
-            restLength={10}
-            peakLength={22}
-            contentRef={Story ? pageRef : detailsRef}
-            label='Project sections'
-            onSelect={scrollToChapter}
-          />
-        </aside>
-      )}
+      <aside className={`fixed top-1/2 z-40 -translate-y-1/2 ${railStep ? 'left-3' : 'left-1.5'}`}>
+        <ChapterScrubber
+          chapters={chapters}
+          currentIndex={currentIndex}
+          side='right'
+          rowHeight={railStep === 2 ? 14 : 22}
+          restLength={railStep ? 10 : 8}
+          peakLength={railStep ? 22 : 16}
+          contentRef={Story ? pageRef : detailsRef}
+          label='Project sections'
+          onSelect={scrollToChapter}
+        />
+      </aside>
       {Story ? (
         <main ref={pageRef} className='@container'>
-          <PageFrame>
-            <div className='page-column pt-22 @min-[48rem]:pt-30 px-4'>{hero}</div>
-          </PageFrame>
+          {/* As wide as the story below it (story.css) */}
+          <div className='mx-auto w-[min(1440px,100cqw-2*clamp(32px,5cqw,72px))] pt-30 @min-[48rem]:pt-38'>{hero}</div>
           <Suspense fallback={<div className='min-h-screen' />}>
             <Story project={project} />
           </Suspense>
@@ -659,7 +656,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         </PageFrame>
       )}
       {/* Blur overlay */}
-      {showRail && (
+      {railStep === 2 && (
         <ProgressiveBlur position='bottom' height='10%' className='fixed bottom-0 left-0 right-0 pointer-events-none' />
       )}
     </div>
