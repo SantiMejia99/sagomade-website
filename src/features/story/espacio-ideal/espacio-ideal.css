@@ -9,49 +9,6 @@
 .ei-solid {
   transform-origin: 100% 50%;
 }
-.ei-dive-sign {
-  display: none;
-  gap: 5px;
-  flex: none !important;
-  color: inherit !important;
-}
-.ei-dive-sign .eg {
-  --lines: 0;
-
-  height: 26px;
-  transition: --lines 0.9s var(--ease);
-}
-.story-dive > button:is(:hover, :focus-visible) .ei-dive-sign .eg,
-.story-dive[data-open] .ei-dive-sign .eg {
-  --lines: 1;
-}
-@container (width >= 40rem) {
-  .ei-dive-sign {
-    display: flex;
-  }
-}
-
-/* A picture, uncovered in lines that grow until they touch. */
-@property --laid {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-.ei-laid {
-  overflow: hidden;
-  mask-image: repeating-linear-gradient(#000 0 var(--laid), transparent var(--laid) 28px);
-  transition: --laid 1.5s cubic-bezier(0.5, 0, 0.2, 1);
-}
-.ei-laid[data-seen] {
-  --laid: 29px; /* past the end, so that no seam is left */
-}
-.ei-laid img {
-  transform: scale(1.08);
-  transition: transform 2.4s var(--ease);
-}
-.ei-laid[data-seen] img {
-  transform: none;
-}
 .ei-card {
   position: relative;
   border: 0.5px solid #8f8f8f;
@@ -92,15 +49,8 @@
   height: 100%;
   object-fit: cover;
   object-position: 62.3% 0;
-  /* drawn from left to right when it comes on screen */
-  mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 320% 100% no-repeat;
   opacity: 0.5;
-  transition:
-    mask-position 2.4s cubic-bezier(0.5, 0, 0.3, 1),
-    opacity 0.5s;
-}
-.ei-board[data-seen] .ei-sketch img {
-  mask-position: 0 0;
+  transition: opacity 0.5s;
 }
 .ei-board .ei-sketch .ei-lit {
   mask: radial-gradient(circle clamp(90px, 14cqw, 190px) at var(--x, 50%) var(--y, 50%), #000, transparent);

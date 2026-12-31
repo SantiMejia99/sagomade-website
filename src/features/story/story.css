@@ -27,7 +27,6 @@
 .story-chapter,
 .story-figure,
 .story-facts,
-.story-dive,
 .story-end {
   width: var(--frame);
   margin-inline: auto;
@@ -40,13 +39,13 @@
 /* ── A chapter: its title, and its words beside or under it ── */
 .story-chapter {
   margin-top: var(--chapter);
+  scroll-margin-top: 112px;
 }
 .story-chapter:not([data-words]) + .story-figure {
   margin-top: var(--title);
 }
 .story-chapter h2 {
   margin: 0;
-  scroll-margin-top: 112px;
   font-size: clamp(26px, 2.9cqw, 38px);
   line-height: 1.1;
   font-weight: 700;
@@ -55,29 +54,15 @@
 .story-body {
   margin-top: var(--title);
 }
-.story-chapter p {
-  margin: 0;
-  font-size: clamp(16px, 1.5cqw, 19px);
-  line-height: 1.55;
-  color: var(--dim);
-  text-wrap: pretty;
+.story-more {
+  margin-top: 20px;
 }
-.story-chapter p strong {
-  color: var(--ink);
-  font-weight: 700;
+/* A measure that reads well: some 65 letters to a line. */
+.story-body {
+  max-width: 43rem;
 }
-.story-points {
-  display: grid;
-  gap: 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.story-points h3 {
-  margin: 0 0 8px;
-  font-size: clamp(17px, 1.5cqw, 19px);
-  line-height: 1.3;
-  font-weight: 700;
+.story-body:has(.op-read) {
+  max-width: none;
 }
 @container (width >= 52rem) {
   .story-chapter[data-words] {
@@ -86,7 +71,7 @@
     column-gap: 24px;
     align-items: baseline;
   }
-  .story-chapter[data-words] h2 {
+  .story-chapter[data-words] header {
     position: sticky;
     top: 112px;
     grid-column: 1 / 5;
@@ -94,24 +79,6 @@
   .story-body {
     grid-column: 5 / -1;
     margin: 0;
-  }
-  .story-points {
-    gap: 0;
-  }
-  /* a line between two points, with as much space above it as below */
-  .story-points li {
-    display: grid;
-    grid-template-columns: 3fr 5fr;
-    gap: 24px;
-    align-items: baseline;
-  }
-  .story-points h3 {
-    margin: 0;
-  }
-  .story-points li + li {
-    margin-top: 32px;
-    padding-top: 32px;
-    border-top: 1px solid var(--hair);
   }
 }
 
@@ -143,71 +110,6 @@
   .story-facts [data-wide] {
     grid-column: auto;
   }
-}
-
-/* ── The longer telling: a strip that opens into a room ── */
-
-/* How far the strip's lines have closed. Registered so that it can animate. */
-@property --story-line {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-.story-dive > button {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-  height: 76px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 8px;
-  background: repeating-linear-gradient(to top, var(--ink) 0 var(--story-line), transparent var(--story-line) 6px)
-    var(--card);
-  color: var(--ink);
-  font: inherit;
-  font-size: 17px;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    --story-line 0.45s var(--ease),
-    color 0.2s;
-}
-.story-dive > button span {
-  flex: 1;
-  color: var(--dim);
-  transition: color 0.2s;
-}
-@media (hover: hover) {
-  .story-dive > button:hover {
-    --story-line: 6px;
-
-    color: #0d0d0d;
-  }
-  .story-dive > button:hover span {
-    color: #444;
-  }
-}
-.story-dive-room {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.7s var(--ease),
-    opacity 0.4s;
-}
-.story-dive[data-open] .story-dive-room {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.story-dive:not([data-open]) .story-dive-room * {
-  animation-play-state: paused !important;
-}
-/* `clip`, not `hidden`: what sticks inside keeps sticking to the page */
-.story-dive-room > div {
-  min-height: 0;
-  overflow: clip;
-  container-type: inline-size;
 }
 
 .story-end {

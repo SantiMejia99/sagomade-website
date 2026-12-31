@@ -2,18 +2,16 @@ import '../story.css';
 import './glyph.css';
 import './problems.css';
 import './espacio-ideal.css';
-import { useRef, useState, type ReactNode } from 'react';
 import { Image } from '@/components/ui/image';
 import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button';
-import Chapter, { Points } from '../Chapter';
-import DeepDive from '../DeepDive';
-import { useSeen } from '../hooks';
-import type { StoryProject } from '../types';
+import { DetailDialog } from '@/components/ui/detail-dialog';
+import Chapter from '../Chapter';
+import Telling from '../Telling';
+import type { Detail, StoryProject } from '../types';
 import Alphabet from './Alphabet';
 import Board from './Board';
-import FullStory, { type Part } from './FullStory';
-import Glyph from './Glyph';
 import Overview from './Overview';
+import { IN_DEEP_DIVES, IN_IMPACT, IN_RESEARCH, IN_SOLUTION, IN_VISION } from './pictures';
 import Problems from './Problems';
 import Specimen from './Specimen';
 import Timeline from './Timeline';
@@ -21,29 +19,19 @@ import Timeline from './Timeline';
 const HALF = '(min-width: 900px) 700px, 100vw';
 const FULL = '(min-width: 1500px) 1440px, 100vw';
 
-/** A picture that is laid down line by line, like the letters. */
-function Laid({ children }: { children: ReactNode }) {
-  const place = useRef<HTMLDivElement>(null);
-  const seen = useSeen(place);
-  return (
-    <div ref={place} className='ei-laid' data-seen={seen || undefined}>
-      {children}
-    </div>
-  );
+/** The small button beside a chapter that opens its longer telling. */
+function DeepDive({ items }: { items?: Detail[] }) {
+  return items?.map(item => (
+    <DetailDialog key={item.content} item={item}>
+      <Telling texts={paragraphsOf(item.content)} pictures={IN_DEEP_DIVES} />
+    </DetailDialog>
+  ));
 }
+const paragraphsOf = (text: string) => text.split(/\n+/).flatMap(paragraph => paragraph.trim() || []);
 
 export default function EspacioIdeal({ project }: { project: StoryProject }) {
-  const [open, setOpen] = useState(false);
-  const overview = (project.overview ?? '').split(/\n+/).flatMap(text => text.trim() || []);
   const [industry, ...vision] = project.context;
   const facts = [`Role: ${project.role}`, `Team: ${project.team}`, `Duration: ${project.duration}`];
-
-  const parts: Part[] = [
-    { title: 'The Vision', items: project.accordionContextData ?? [] },
-    { title: 'Research & Insights', items: project.accordionResearchData ?? [] },
-    { title: 'Solution', items: project.accordionSolutionData ?? [] },
-    { title: 'Impact & Reflection', items: project.accordionImpactData ?? [] },
-  ];
 
   return (
     <article className='story'>
@@ -62,10 +50,10 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
         })}
       </dl>
 
-      <Overview paragraphs={overview} />
+      <Overview text={project.overview ?? ''} />
 
-      <Chapter id='vision' title='The Vision'>
-        <Points points={vision} />
+      <Chapter id='vision' title='The Vision' more={<DeepDive items={project.accordionContextData} />}>
+        <Telling texts={vision} pictures={IN_VISION} named />
       </Chapter>
 
       <Chapter id='problem' title='Problem' />
@@ -73,8 +61,8 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
         <Problems />
       </figure>
 
-      <Chapter id='research' title='Research & Insights'>
-        <Points points={project.research} />
+      <Chapter id='research' title='Research & Insights' more={<DeepDive items={project.accordionResearchData} />}>
+        <Telling texts={project.research} pictures={IN_RESEARCH} named />
       </Chapter>
       <figure className='story-figure'>
         <Board />
@@ -85,8 +73,8 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
         <Timeline />
       </figure>
 
-      <Chapter id='solution' title='Solution'>
-        <Points points={project.solution} />
+      <Chapter id='solution' title='Solution' more={<DeepDive items={project.accordionSolutionData} />}>
+        <Telling texts={project.solution} pictures={IN_SOLUTION} named />
       </Chapter>
       <figure className='story-figure'>
         <Alphabet />
@@ -95,42 +83,17 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
         <Specimen />
       </div>
       <figure className='story-figure story-pair'>
-        <Laid>
-          <Image src={project.images[0]} alt='The studio’s letterhead' aspectRatio='4/3' sizes={HALF} />
-        </Laid>
-        <Laid>
-          <Image
-            src={project.images[3]}
-            alt='A poster of the letters over a floor plan'
-            aspectRatio='4/3'
-            sizes={HALF}
-          />
-        </Laid>
+        <Image src={project.images[0]} alt='The studio’s letterhead' aspectRatio='4/3' sizes={HALF} />
+        <Image src={project.images[3]} alt='A poster of the letters over a floor plan' aspectRatio='4/3' sizes={HALF} />
       </figure>
 
-      <Chapter id='impact' title='Impact & Reflection'>
-        <Points points={project.impact} />
+      <Chapter id='impact' title='Impact & Reflection' more={<DeepDive items={project.accordionImpactData} />}>
+        <Telling texts={project.impact} pictures={IN_IMPACT} named />
       </Chapter>
       <figure className='story-figure'>
-        <Laid>
-          <Image src={project.images[6]} alt='The logo as metal signage' aspectRatio='natural' sizes={FULL} />
-        </Laid>
+        <Image src={project.images[6]} alt='The logo as metal signage' aspectRatio='natural' sizes={FULL} />
       </figure>
 
-      <DeepDive
-        open={open}
-        onToggle={setOpen}
-        hint='The full story behind each chapter'
-        sign={
-          <span className='ei-dive-sign'>
-            {[...'IDEAL'].map((char, i) => (
-              <Glyph key={i} char={char} />
-            ))}
-          </span>
-        }
-      >
-        <FullStory parts={parts} />
-      </DeepDive>
       {project.liveUrl && (
         <div className='story-end'>
           <InteractiveHoverButton href={project.liveUrl}>Download My Catalogue</InteractiveHoverButton>
