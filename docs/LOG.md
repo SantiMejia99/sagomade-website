@@ -500,3 +500,18 @@ have every part in the same place as on `main` at 1440 and 375 px. First load +3
 **Decisions:** The home waits to start until a page from a shared link has finished shrinking. After shrinking, a mouse user's keys scroll the page; a keyboard user lands on the title bar.
 **Open:** Part 3: several windows with care (two work already), pages at small widths, Tab order; waits for MR 028. Safari and a real tablet not tried. The dock grows under a resting pointer:
 after about 0.2 s the middle button has moved and Close lies there; the live dock moves the same way.
+
+## 2026-12-31 · Claude Code (builder) · Step 5: the small window no longer flickers
+
+**Asked:** Owner, after trying the first version: "it flickers a lot when using make smaller button, when moving around the window, when interacting with it, feels broken".
+**Did:** On `main-site/small-windows`, local only. Causes, found by recording the frames shown:
+- The page was laid out again for every width on the way, so its columns, pictures and bottom blur jumped. Now it is laid out once, for where it goes, and scaled there, while a copy of the old
+  layout dissolves over it (`use-window-frame.ts`). In a small window the columns follow every pixel of a resize.
+- The home stopped and started with every drag, leaned with the pointer and dimmed all projects but the one passed over. Beside a window it now keeps running, stays level and does not dim
+  (`setCalm` in `engine.ts`).
+- One movement interrupting another moved the text: motion's `stop()` can send one more update. Late updates are dropped.
+**Checked:** Frames recorded again in headless Chrome for shrink, drag, resize and the pointer over and around the window; shrink and full again in Safari on a simulated iPad, plus one finger drag. All window
+tests again (mouse, keyboard, touch, phone, reduced motion, shared link, typed text), 30 unit tests, `scripts/check.sh: all passed`. The 14 project pages lie as on `main` at 1440 and 375 px.
+Frames at 1440 px: projects 1 and 2 none over 20 ms; About one or two of 33 to 50 ms as a change starts.
+**Decisions:** Differs from decision 1 of brief 029: the home no longer rests while a window is dragged or resized, because the stopping and starting was part of the flicker. The owner still has to confirm.
+**Open:** Not tried in the owner's own Chrome window. Part 3 as before.

@@ -370,7 +370,9 @@
   inset: calc(var(--window, 1) * 48px) 0 0;
   overflow: clip;
   border-radius: 0 0 var(--corner) var(--corner);
+  background: #0d0d0d; /* for the blur at the bottom, which sees no further than this */
   transform: translateZ(0);
+  transform-origin: 0 0;
 }
 
 .shell-page[data-framed] .shell-page-scroll {
@@ -384,8 +386,14 @@
 }
 
 /* A window needs no room at its top for the logo and dock. */
-.shell-page[data-framed] .shell-page-body {
-  margin-top: calc(var(--window, 1) * -56px);
+.shell-page-view[data-small] .shell-page-body {
+  margin-top: -56px;
+}
+
+/* Its columns follow every pixel of a resize instead of jumping from one width to the next. */
+.shell-page-view[data-small] .page-column {
+  max-width: none;
+  padding-inline: clamp(16px, 10cqi - 40px, 96px);
 }
 
 .shell-page[data-framed] .boot-load[data-in-page] .boot-text {

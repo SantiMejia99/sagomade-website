@@ -44,19 +44,18 @@ export default function Shell({ Page }: { Page: PageContent }) {
   /** The front page is a small window, so the home around it can be used. */
   const windowed = layers.some(l => l.path === front && !l.closing && l.small);
   const homeFree = front === null || windowed;
-  const [moving, setMoving] = useState(false); // a window is
   useScrollPlaces(base ?? HOME);
   useEffect(watchPresses, []);
 
   // The home starts when it is first seen, and then stays.
   const [homeStarted, setHomeStarted] = useState(base === null);
   if (front === null && base === null && !homeStarted) setHomeStarted(true);
-  // Behind a page that was just made small: after it has moved, because starting takes all the browser has.
+  // Behind a page that was just made small: once it has moved there, because starting takes all the browser has.
   useEffect(() => {
-    if (homeStarted || !windowed || moving) return;
-    const timer = setTimeout(() => setHomeStarted(true), 100);
+    if (homeStarted || !windowed) return;
+    const timer = setTimeout(() => setHomeStarted(true), 600);
     return () => clearTimeout(timer);
-  }, [homeStarted, windowed, moving]);
+  }, [homeStarted, windowed]);
   const [homePresses, setHomePresses] = useState(0);
   const openProject = useCallback((id: number) => navigate(`/projects/${id}`), [navigate]);
 
@@ -192,7 +191,13 @@ export default function Shell({ Page }: { Page: PageContent }) {
         {homeStarted && (
           <div className='shell-home' data-covered={base !== null || undefined} inert={!homeFree}>
             <PageSlot path={HOME}>
-              <Home onOpen={openProject} paused={base !== null || moving} front={homeFree} presses={homePresses} />
+              <Home
+                onOpen={openProject}
+                paused={base !== null}
+                front={homeFree}
+                calm={windowed}
+                presses={homePresses}
+              />
             </PageSlot>
             <PageScreen path={HOME} front={front === null} landed away={base !== null} />
           </div>
@@ -201,7 +206,6 @@ export default function Shell({ Page }: { Page: PageContent }) {
           layers={layers}
           front={front}
           onLanded={landed}
-          onMoving={setMoving}
           onGo={go}
           onPutAway={putAway}
           onFull={fill}

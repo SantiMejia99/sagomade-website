@@ -117,6 +117,7 @@ export class GalaxyEngine {
   /** A project was opened: the view flies toward it while its page comes in, and is put back once it is covered. */
   private opening = false;
   private front = true;
+  private calm = false;
   private paused = false;
 
   private readonly cleanups: (() => void)[] = [];
@@ -319,6 +320,12 @@ export class GalaxyEngine {
     this.rig.lean(0, 0);
   }
 
+  /** Beside a window: it neither leans with the pointer nor dims around what is pointed at. That would be all of the background. */
+  setCalm(calm: boolean) {
+    this.calm = calm;
+    if (calm) this.rig.lean(0, 0);
+  }
+
   private comeBack(atOnce: boolean) {
     if (!this.opening) return;
     this.opening = false;
@@ -393,7 +400,7 @@ export class GalaxyEngine {
       else this.opened.set(k, next);
     }
     // Close up, distance does the dimming instead.
-    this.others += ((key && this.rig.level === 0 ? hover.others : 1) - this.others) * ease;
+    this.others += ((key && this.rig.level === 0 && !this.calm ? hover.others : 1) - this.others) * ease;
 
     // In the grid the project turns toward the pointer on it; close up, toward the pointer anywhere.
     const turn = this.turning.value;
@@ -542,7 +549,7 @@ export class GalaxyEngine {
       this.candidateSince = now;
     }
     // A moment's rest first, so crossing the grid does not set everything off; staying on one keeps it.
-    const rested = now - this.candidateSince >= GALAXY.hover.restMs;
+    const rested = now - this.candidateSince >= (this.calm ? GALAXY.hover.calmMs : GALAXY.hover.restMs);
     this.pointed = under && (rested || same(this.candidate, this.pointed)) ? this.candidate : null;
 
     // In the grid the text belongs to the project pointed at; close up, to the one you are at.
@@ -602,7 +609,7 @@ export class GalaxyEngine {
       // Over a window it points at nothing here, but a drag that started here goes on.
       const here = this.pressed.size > 0 || host.contains(e.target as Node);
       this.pointer = e.pointerType === 'touch' || !here ? null : { x: e.clientX, y: e.clientY };
-      if (e.pointerType !== 'touch')
+      if (e.pointerType !== 'touch' && !this.calm)
         this.rig.lean((e.clientX / this.rig.width) * 2 - 1, (e.clientY / this.rig.height) * 2 - 1);
       const p = this.pressed.get(e.pointerId);
       if (!p) return;

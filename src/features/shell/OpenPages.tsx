@@ -24,8 +24,6 @@ export type PageContent = ComponentType<{ path: string }>;
 
 type Actions = {
   onLanded: (id: number) => void;
-  /** Told when a window starts and stops to move or change. */
-  onMoving: (moving: boolean) => void;
   onGo: (path: string) => void;
   onPutAway: (how: Leave['how']) => void;
   onFull: () => void;
@@ -61,9 +59,9 @@ type OpenPageProps = Actions & { layer: Layer; front: boolean; nth: number; Page
 
 const OpenPage = memo(function OpenPage({ layer, front, nth, Page, ...actions }: OpenPageProps) {
   const { id, path, at, small, opening } = layer;
-  const { onLanded, onMoving, onGo, onPutAway, onFull } = actions;
+  const { onLanded, onGo, onPutAway, onFull } = actions;
   useState(() => forgetPage(path)); // what an earlier one at this address reported
-  const frame = useWindowFrame({ layer, nth, onMoving, onLanded });
+  const frame = useWindowFrame({ layer, nth, onLanded });
   const { framed, scroller, pageRef: ref, place } = frame;
   const filled = useFilled(opening !== 'dark');
   const moving = at === 'in' || at === 'out';
@@ -138,7 +136,7 @@ const OpenPage = memo(function OpenPage({ layer, front, nth, Page, ...actions }:
           </button>
         </header>
       )}
-      <div className='shell-page-view'>
+      <div className='shell-page-view' data-small={small || undefined}>
         <div ref={frame.setScroller} className='shell-page-scroll' tabIndex={framed ? -1 : undefined}>
           <Activity mode={at === 'away' ? 'hidden' : 'visible'}>
             <div

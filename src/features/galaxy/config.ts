@@ -42,6 +42,7 @@ export const GALAXY = {
   // Pointing at a project: it comes forward and turns toward the pointer, its text types out, the others dim.
   hover: {
     restMs: 90, // how long to rest on one first
+    calmMs: 260, // the same beside a small window, which the pointer is often on its way to
     rate: 9, // how fast it responds
     lift: 1.09, // how much bigger it gets
     turn: 0.24, // how far it turns, radians
