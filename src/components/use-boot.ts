@@ -24,9 +24,12 @@ export function shouldBoot() {
   return sessionStorage.getItem(SEEN) !== 'true';
 }
 
-/** State for a page that boots first: `booting` shows the screen, `lit` turns true as it starts to open. */
-export function useBoot() {
-  const [booting, setBooting] = useState(shouldBoot);
+/**
+ * State for a page that boots first: `booting` shows the screen, `lit` turns true as it starts to open. `behind`: it starts
+ * behind a window, which the screen would cover, so it does not boot.
+ */
+export function useBoot(behind = false) {
+  const [booting, setBooting] = useState(() => !behind && shouldBoot());
   const [lit, setLit] = useState(!booting);
   const open = () => {
     sessionStorage.setItem(SEEN, 'true');

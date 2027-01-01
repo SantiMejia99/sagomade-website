@@ -515,3 +515,18 @@ tests again (mouse, keyboard, touch, phone, reduced motion, shared link, typed t
 Frames at 1440 px: projects 1 and 2 none over 20 ms; About one or two of 33 to 50 ms as a change starts.
 **Decisions:** Differs from decision 1 of brief 029: the home no longer rests while a window is dragged or resized, because the stopping and starting was part of the flicker. The owner still has to confirm.
 **Open:** Not tried in the owner's own Chrome window. Part 3 as before.
+
+## 2026-12-31 · Claude Code (builder) · Step 5: the flicker, second round
+
+**Asked:** Owner: "still flickers, it was working way before, why is it broken now? also when I hit the middle button, it also triggered the project load animation".
+**Did:** On `main-site/small-windows`, local only. Seen in a real Chrome window on a page opened by its own link; the checks before used headless Chrome, started at the home and skipped the start-up screen.
+- The home started behind the window with its start-up screen, which covered everything. Behind a window it now only fades in (`use-boot.ts`, `wake` in `engine.ts`).
+- The dissolving copy of the page from the round before was too heavy: the screen went black for a moment, with pauses up to 0.3 s. It is gone. The page is only scaled.
+- The blur at the bottom showed as a grey band while the page changed shape. It rests until the page has arrived.
+- At the top of a page what is in the middle of the screen keeps its place as the change starts, and slides over.
+- About: the game started again with its growing squares at every new size; now it is there at once (`Arcade.tsx`, two lines).
+**Checked:** Real Chrome windows, 1440 x 900: projects 2 and 3 and About by their own link as a first visit, and shrink, drag, resize, scroll, pointer over and around, full again on project 3. No blank frame;
+nothing over 20 ms on project 3 except two frames of up to 42 ms while scrolling, as in the first version; About at times one frame of 42 ms as it shrinks. All window tests, 30 unit tests, the 28 page
+layouts as on `main`, `scripts/check.sh: all passed`.
+**Decisions:** As before, the home keeps running while a window moves (differs from decision 1 of the brief); the owner still has to confirm.
+**Open:** Not looked at again in Safari since this round. The title of a page takes its new size in the first frame. The game starts a new round when the window changes size. Part 3 as before.

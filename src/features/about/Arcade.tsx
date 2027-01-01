@@ -74,23 +74,26 @@ export default function Arcade({ product, onProduct }: Props) {
   const mine = useRef(0);
   const pointer = useRef({ way: 0, x: 0, y: 0, t: 0, first: false });
 
-  const fresh = useCallback(() => {
-    if (columns < 12 || rows < 10) return;
-    game.current = { now: info.make(columns, rows), id: product.id, columns, rows, seen: 0, age: 0, lost: 0 };
-    mine.current = 0;
-    setScore(0);
-    if (board.current.now.length !== columns * rows)
-      board.current = {
-        now: new Float32Array(columns * rows),
-        to: new Uint8Array(columns * rows),
-        kind: new Uint8Array(columns * rows),
-      };
-  }, [info, product.id, columns, rows]);
+  const fresh = useCallback(
+    (age = 0) => {
+      if (columns < 12 || rows < 10) return;
+      game.current = { now: info.make(columns, rows), id: product.id, columns, rows, seen: 0, age, lost: 0 };
+      mine.current = 0;
+      setScore(0);
+      if (board.current.now.length !== columns * rows)
+        board.current = {
+          now: new Float32Array(columns * rows),
+          to: new Uint8Array(columns * rows),
+          kind: new Uint8Array(columns * rows),
+        };
+    },
+    [info, product.id, columns, rows]
+  );
 
   useEffect(() => {
     const g = game.current;
     if (g && g.id === product.id && g.columns === columns && g.rows === rows) return;
-    fresh();
+    fresh(g?.id === product.id ? COMING : 0); // a board of another size is there at once
   }, [fresh, product.id, columns, rows]);
 
   const letGo = useCallback(() => {

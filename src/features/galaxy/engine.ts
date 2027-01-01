@@ -739,9 +739,13 @@ export class GalaxyEngine {
 
   /* ── For the controls around the canvas ───────────────────────────────── */
 
-  /** Bring the projects up out of the dark, once. */
+  /** Bring the projects up out of the dark, once. Behind a window they only fade in, all together. */
   wake() {
     if (this.wakeAt[0] < Infinity) return;
+    if (this.calm) {
+      this.wakeAt.fill(this.time);
+      return;
+    }
     galaxyProjects.forEach((_, i) => (this.wakeAt[i] = this.time + Math.random() * GALAXY.wake));
     if (this.rig.level === 0) this.rig.zoom = 0.3; // they drift back into place as they do
   }

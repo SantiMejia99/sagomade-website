@@ -23,7 +23,6 @@ type Shape = { rect: Rect; bar: number; width?: number };
 const CHANGE = { type: 'spring', duration: 0.45, bounce: 0 } as const;
 const NUDGE = { type: 'spring', duration: 0.2, bounce: 0 } as const;
 const FADE_MS = 120; // instead of both with reduced motion
-const DISSOLVE_MS = 170; // from the old layout into the new one, while it changes shape
 const READ_AT = 64; // how far down text is read from: under the logo and dock, or the title bar
 
 const screenNow = () => ({ w: window.innerWidth, h: window.innerHeight });
@@ -63,28 +62,6 @@ function run(how: typeof CHANGE | typeof NUDGE, onUpdate: (t: number) => void, o
     stopped = true;
     running.stop();
   };
-}
-
-/** A picture of the page as it is now, to dissolve from. */
-function copyOf(view: HTMLElement, scrollTop: number) {
-  const copy = view.cloneNode(true) as HTMLElement;
-  copy.inert = true;
-  copy.ariaHidden = 'true';
-  const originals = view.querySelectorAll<HTMLElement>('img, canvas, video');
-  copy.querySelectorAll<HTMLElement>('img, canvas, video').forEach((el, i) => {
-    const original = originals[i];
-    if (el instanceof HTMLImageElement && original instanceof HTMLImageElement) {
-      el.loading = 'eager';
-      el.decoding = 'sync';
-      el.removeAttribute('srcset');
-      if (original.currentSrc) el.src = original.currentSrc;
-    } else if (el instanceof HTMLCanvasElement && original instanceof HTMLCanvasElement) {
-      if (original.width && original.height) el.getContext('2d')?.drawImage(original, 0, 0);
-    } else el.removeAttribute('autoplay');
-  });
-  view.after(copy);
-  copy.querySelector('.shell-page-scroll')!.scrollTop = scrollTop;
-  return copy;
 }
 
 type Options = {
@@ -134,6 +111,7 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
       if (last?.bar !== next.bar) style.setProperty('--window', String(next.bar));
       if (!scroller) return;
       shapeView(scroller.parentElement!, next, next.width);
+      if (!next.width) bodyRef.current!.style.top = ''; // what a change that was stopped left there
       const scale = next.width ? w / next.width : 1;
       if (reading) scroller.scrollTop += awayFrom(reading, lineOf(next)) / scale;
     },
@@ -176,7 +154,8 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
 
   /**
    * From full to a window, or back. Laying the page out for every width on the way would make its text jump about. So it is
-   * laid out once, for where it goes, and scaled on the way there, while a picture of the old layout dissolves over it.
+   * laid out once, for where it goes, and scaled on the way there. A copy of the old layout to dissolve from is too much for
+   * the browser: the screen went black for a moment.
    */
   const change = useCallback(
     (to: () => Shape, onDone?: () => void) => {
@@ -188,14 +167,15 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
       // As it was, once more.
       view.toggleAttribute('data-small', !becomesSmall);
       const text = reading();
-      const copy = still ? null : copyOf(view, scroller!.scrollTop);
+      // At the top of a page nothing is held, and its title may take more lines. What is in the middle slides over then.
+      const body = bodyRef.current!;
+      const middle = from.rect.y + from.rect.h / 2;
+      const held = text || still ? undefined : readingAt(body, middle);
       view.toggleAttribute('data-small', becomesSmall);
-      const fade = copy?.animate({ opacity: [1, 0] }, { duration: DISSOLVE_MS, easing: 'ease-out', fill: 'forwards' });
-      if (fade) fade.onfinish = () => copy!.remove();
 
       const finish = () => {
         changing.current = null;
-        copy?.remove();
+        view.removeAttribute('data-changing');
         put(to(), text);
         onDone?.();
       };
@@ -206,17 +186,21 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
       }
       const move = (t: number) => {
         const goal = to();
-        const now = { ...mix(from, goal, t), width: goal.rect.w };
-        put(now, text);
-        if (copy?.isConnected) shapeView(copy, now, from.width ?? from.rect.w);
+        put({ ...mix(from, goal, t), width: goal.rect.w }, text);
+        if (away) body.style.top = `${-away * (1 - t)}px`;
       };
+      let away = 0; // in the page's own px
+      view.setAttribute('data-changing', '');
+      body.style.top = '';
+      move(0);
+      if (held) away = (awayFrom(held, middle) * to().rect.w) / from.rect.w;
       move(0);
       const stop = run(CHANGE, move, finish);
       changing.current = {
         stop: () => {
           changing.current = null;
           stop();
-          copy?.remove();
+          view.removeAttribute('data-changing');
         },
       };
     },
@@ -235,6 +219,7 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
       for (const name of ['transform', 'width', 'height', '--window']) pageRef.current!.style.removeProperty(name);
       // The browser window got too small for windows: the document takes over at the same paragraph.
       if (scroller) shapeView(scroller.parentElement!, { rect: fullRect(screenNow()), bar: 0 });
+      if (at === 'base') bodyRef.current!.style.top = '';
       if (text && at === 'base') {
         const top = bodyRef.current!.getBoundingClientRect().top;
         keepPlace(path, awayFrom(text, READ_AT) - top);

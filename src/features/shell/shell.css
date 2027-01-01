@@ -385,6 +385,21 @@
   scrollbar-color: rgb(244 239 233 / 0.25) transparent;
 }
 
+/* It is scaled while it goes from full to a window or back: drawn once, not again for every size on the way. */
+.shell-page-view[data-changing] {
+  will-change: transform;
+}
+
+/* The blur at the bottom has to be worked out anew in every frame, and shows as a grey band on the way. It rests. */
+.shell-page-view .gradient-blur > div {
+  transition: opacity 0.25s ease-out;
+}
+
+.shell-page-view[data-changing] .gradient-blur > div {
+  opacity: 0;
+  transition: none;
+}
+
 /* A window needs no room at its top for the logo and dock. */
 .shell-page-view[data-small] .shell-page-body {
   margin-top: -56px;
