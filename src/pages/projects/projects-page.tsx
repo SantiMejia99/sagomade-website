@@ -6,7 +6,7 @@ import { watchPicture } from '@/components/page-loading';
 import { Image } from '@/components/ui/image';
 import TypographyPlayground from '@/components/ui/font-playground';
 import projectData from '@/data/projectData.json';
-import { ProgressiveBlur } from '@/components/ui/progressive-blur';
+import { GlassEdge } from '@/components/ui/glass-edge';
 import { PageButton } from '@/components/ui/page-button';
 import { DownloadIcon, ExpandIcon } from '@/components/ui/page-button-icons';
 import { DetailDialog } from '@/components/ui/detail-dialog';
@@ -126,8 +126,10 @@ function buildProjectChapters(project: ProjectData[string]): Chapter[] {
   }));
 }
 
-/** Page widths from which the section rail stands a bit further in, and from which it has its full size. */
-const RAIL_STEPS = [768, 1024];
+/** The page width from which there is room for the section rail. */
+const RAIL_STEPS = [1024];
+/** It is made for a mouse; a tablet gets none, however wide it is. */
+const hasMouse = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 const findSection = (page: HTMLElement | null, id: string) =>
   page?.querySelector<HTMLElement>(`[data-section="${id}"]`);
@@ -145,7 +147,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const scroller = usePageScroller();
   const detailsRef = useRef<HTMLElement>(null);
-  const railStep = usePageWidthStep(RAIL_STEPS);
+  const wide = usePageWidthStep(RAIL_STEPS) === 1;
   const { id } = params;
   const project = id ? typedProjectData[id] : undefined;
   const chapters = useMemo(() => (project ? buildProjectChapters(project) : []), [project]);
@@ -255,19 +257,21 @@ export default function ProjectPage({ params }: ProjectPageProps) {
     <div className='bg-background'>
       {/* Fixed, so the rail stays put while the case study scrolls.
           The card opens inward; the ticks themselves stay in the left gutter. */}
-      <aside className={`fixed top-1/2 z-40 -translate-y-1/2 ${railStep ? 'left-3' : 'left-1.5'}`}>
-        <ChapterScrubber
-          chapters={chapters}
-          currentIndex={currentIndex}
-          side='right'
-          rowHeight={railStep === 2 ? 14 : 22}
-          restLength={railStep ? 10 : 8}
-          peakLength={railStep ? 22 : 16}
-          contentRef={Story ? pageRef : detailsRef}
-          label='Project sections'
-          onSelect={scrollToChapter}
-        />
-      </aside>
+      {wide && hasMouse() && (
+        <aside className='fixed top-1/2 left-3 z-40 -translate-y-1/2'>
+          <ChapterScrubber
+            chapters={chapters}
+            currentIndex={currentIndex}
+            side='right'
+            rowHeight={14}
+            restLength={10}
+            peakLength={22}
+            contentRef={Story ? pageRef : detailsRef}
+            label='Project sections'
+            onSelect={scrollToChapter}
+          />
+        </aside>
+      )}
       {Story ? (
         <main ref={pageRef} className='@container'>
           <Opening project={project} />
@@ -655,10 +659,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
           </main>
         </PageFrame>
       )}
-      {/* Blur overlay */}
-      {railStep === 2 && (
-        <ProgressiveBlur position='bottom' height='10%' className='fixed bottom-0 left-0 right-0 pointer-events-none' />
-      )}
+      {wide && <GlassEdge />}
     </div>
   );
 }

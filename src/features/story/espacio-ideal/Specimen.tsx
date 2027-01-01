@@ -25,7 +25,7 @@ const AXES = [
   { key: 'gap', name: 'Pull apart', min: 0, max: 260, step: 1, show: (v: number) => `${Math.round(v)}` },
   { key: 'track', name: 'Tracking', min: -40, max: 300, step: 1, show: (v: number) => `${(v / 1000).toFixed(2)} em` },
 ] as const;
-const [LINE_AXIS, LINES_AXIS] = AXES;
+const [LINE_AXIS, LINES_AXIS, ...SLIDERS] = AXES;
 
 const AS_DRAWN: Setting = { line: LINE, lines: 1, gap: 0, track: 0 };
 const STYLES: { name: string; set: Setting }[] = [
@@ -36,7 +36,7 @@ const STYLES: { name: string; set: Setting }[] = [
   { name: 'Apart', set: { line: LINE, lines: 1, gap: 200, track: 240 } },
 ];
 
-const PAD = { cols: 9, rows: 5 };
+const PAD = { cols: 7, rows: 4 };
 const SPACE = 340;
 const LONGEST = 22;
 const ROW = 1130;
@@ -141,7 +141,8 @@ export default function Specimen() {
 
   const side = room.w < 640 ? 20 : 32;
   const labels = room.w < 640 ? 0 : 84;
-  const space = { w: Math.max(1, room.w - side * 2 - labels), h: Math.max(1, room.h - 96) };
+  // Above and below the words there is room for the two notes in the corners.
+  const space = { w: Math.max(1, room.w - side * 2 - labels), h: Math.max(1, room.h - (labels ? 112 : 88)) };
   const track = Math.round(now.track);
   const gap = Math.round(now.gap);
   const { letters, rows, size } = useMemo(
@@ -215,32 +216,14 @@ export default function Specimen() {
   };
 
   return (
-    <div ref={sheet} className='sp' data-paper={paper || undefined}>
-      <header>
-        <span className='sp-tile'>
-          <Glyph char={first} style={vars} />
-        </span>
-        <p>
-          <strong>Espacio Ideal</strong>
-          <span>Display capitals, {Math.round(size * TALL)} px</span>
-        </p>
-        <div className='sp-styles' role='group' aria-label='Styles'>
-          {STYLES.map(({ name, set }) => (
-            <PageButton
-              key={name}
-              chosen={chosen?.name === name}
-              onClick={() => {
-                setGoal(set);
-                setTouched(true);
-              }}
-            >
-              {name}
-            </PageButton>
-          ))}
-        </div>
-      </header>
-
-      <div ref={stage} className='sp-stage' onPointerMove={press} onPointerLeave={press}>
+    <div ref={sheet} className='sp'>
+      <div
+        ref={stage}
+        className='sp-stage'
+        data-paper={paper || undefined}
+        onPointerMove={press}
+        onPointerLeave={press}
+      >
         {rows.map((_, row) =>
           GUIDES.map(([name, y]) => (
             <span
@@ -304,36 +287,73 @@ export default function Specimen() {
           onClick={placeCaret}
           onBlur={() => setCaret(null)}
         />
+        <p className='sp-hint'>
+          {empty
+            ? 'Type a word'
+            : `${window.matchMedia('(hover: hover)').matches ? 'Click' : 'Tap'} the letters and type`}
+        </p>
+        <p className='sp-size'>{Math.round(size * TALL)} px</p>
       </div>
 
       <div className='sp-tools'>
-        <div className='sp-side'>
-          <div className='sp-pad' onPointerDown={drag} onPointerMove={drag}>
-            <div ref={pad} className='sp-field'>
-              {CELLS.map(({ x, y, line, lines }, i) => (
-                <span
-                  key={i}
-                  style={{
-                    left: `${x * 100}%`,
-                    top: `${y * 100}%`,
-                    opacity: 0.2 + 0.6 * within(1 - Math.hypot((x - px) * 1.6, y - py) * 1.5),
-                  }}
-                >
-                  <Glyph char={first} style={{ '--line': line / LINE, '--lines': lines } as CSSProperties} />
-                </span>
-              ))}
-              <span className='sp-thumb' style={{ left: `${px * 100}%`, top: `${py * 100}%` }}>
-                <Glyph char={first} style={{ ...vars, '--gap': 0 } as CSSProperties} />
+        <div className='sp-styles' role='group' aria-label='Styles'>
+          {STYLES.map(({ name, set }) => (
+            <PageButton
+              key={name}
+              chosen={chosen?.name === name}
+              onClick={() => {
+                setGoal(set);
+                setTouched(true);
+              }}
+            >
+              {name}
+            </PageButton>
+          ))}
+        </div>
+
+        {/* Across is how thick the lines are, up how many are drawn. The two fields are for the keyboard. */}
+        <div className='sp-pad' onPointerDown={drag} onPointerMove={drag}>
+          <div ref={pad} className='sp-field'>
+            {CELLS.map(({ x, y, line, lines }, i) => (
+              <span
+                key={i}
+                style={{
+                  left: `${x * 100}%`,
+                  top: `${y * 100}%`,
+                  opacity: 0.2 + 0.6 * within(1 - Math.hypot((x - px) * 1.6, y - py) * 1.5),
+                }}
+              >
+                <Glyph char={first} style={{ '--line': line / LINE, '--lines': lines } as CSSProperties} />
               </span>
-            </div>
+            ))}
+            {[LINE_AXIS, LINES_AXIS].map(({ key, name, min, max, step }) => (
+              <input
+                key={key}
+                type='range'
+                aria-label={name}
+                aria-orientation={key === 'lines' ? 'vertical' : undefined}
+                min={min}
+                max={max}
+                step={step}
+                value={touched ? goal[key] : now[key]}
+                onChange={e => change({ [key]: Number(e.target.value) })}
+              />
+            ))}
+            <span className='sp-thumb' style={{ left: `${px * 100}%`, top: `${py * 100}%` }}>
+              <Glyph char={first} style={{ ...vars, '--gap': 0 } as CSSProperties} />
+            </span>
           </div>
-          <p className='sp-ways'>
-            <span>{LINE_AXIS.name} across</span>
-            <span>{LINES_AXIS.name} up</span>
+          <p>
+            {[LINE_AXIS, LINES_AXIS].map(({ key, name, show }) => (
+              <span key={key}>
+                {name} <b>{show(now[key])}</b>
+              </span>
+            ))}
           </p>
         </div>
+
         <div className='sp-axes'>
-          {AXES.map(({ key, name, min, max, step, show }) => (
+          {SLIDERS.map(({ key, name, min, max, step, show }) => (
             <label key={key} style={{ '--at': (now[key] - min) / (max - min) } as CSSProperties}>
               <span>{name}</span>
               <output>{show(now[key])}</output>
@@ -348,23 +368,22 @@ export default function Specimen() {
             </label>
           ))}
         </div>
-      </div>
 
-      <footer>
-        <p>{empty ? 'Type a word' : 'Click the letters and type'}</p>
-        <PageButton onClick={() => setPaper(!paper)}>{paper ? 'On black' : 'On paper'}</PageButton>
-        <PageButton
-          onClick={() => {
-            setText('ESPACIO IDEAL');
-            setPaper(false);
-            setGoal(AS_DRAWN);
-            setTouched(true);
-          }}
-        >
-          Reset
-          <ResetIcon />
-        </PageButton>
-      </footer>
+        <div className='sp-ends'>
+          <PageButton onClick={() => setPaper(!paper)}>{paper ? 'On black' : 'On paper'}</PageButton>
+          <PageButton
+            onClick={() => {
+              setText('ESPACIO IDEAL');
+              setPaper(false);
+              setGoal(AS_DRAWN);
+              setTouched(true);
+            }}
+          >
+            Reset
+            <ResetIcon />
+          </PageButton>
+        </div>
+      </div>
     </div>
   );
 }

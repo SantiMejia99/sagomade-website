@@ -9,6 +9,8 @@ export const ALPHABET = Object.keys(GLYPHS);
 /** The letters stand on 0 and reach from here to here, in thousandths of the type size. */
 const TOP = -800;
 const TALL = 1000;
+/** So many lines are laid as one: an alphabet has over six hundred. */
+const TOGETHER = 4;
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 type LetterProps = {
@@ -20,10 +22,13 @@ type LetterProps = {
   className?: string;
 };
 
-/** A letter as it is drawn in the font: one solid part, and stripes that are laid one by one. */
+/** A letter as it is drawn in the font: one solid part, and stripes that are laid a few at a time. */
 export default function Letter({ char, play, delay = 0, className }: LetterProps) {
   const svg = useRef<SVGSVGElement>(null);
   const { w, solid, stripes } = GLYPHS[char];
+  const bundles = Array.from({ length: Math.ceil(stripes.length / TOGETHER) }, (_, i) =>
+    stripes.slice(i * TOGETHER, (i + 1) * TOGETHER).join('')
+  );
 
   useEffect(() => {
     if (!play || prefersStill()) return;
@@ -31,13 +36,13 @@ export default function Letter({ char, play, delay = 0, className }: LetterProps
     const running = [...svg.current!.querySelectorAll('path')].map((path, i) =>
       path.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], {
         duration: i ? 420 : 620,
-        delay: wait + (i ? 260 + (i / stripes.length) * 420 : 0),
+        delay: wait + (i ? 260 + (i / bundles.length) * 420 : 0),
         easing: EASE,
         fill: 'backwards',
       })
     );
     return () => running.forEach(animation => animation.cancel());
-  }, [play, delay, stripes.length]);
+  }, [play, delay, bundles.length]);
 
   return (
     <svg
@@ -49,7 +54,7 @@ export default function Letter({ char, play, delay = 0, className }: LetterProps
       visibility={play ? undefined : 'hidden'}
     >
       <path className='ei-solid' d={solid} />
-      {stripes.map((d, i) => (
+      {bundles.map((d, i) => (
         <path key={i} className='ei-stripe' d={d} />
       ))}
     </svg>

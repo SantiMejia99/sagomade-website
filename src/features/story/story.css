@@ -9,7 +9,7 @@
   --hair: rgb(156 163 175 / 0.3);
   --card: #161616;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --side: clamp(32px, 5cqw, 72px);
+  --side: clamp(20px, 5cqw, 72px);
   --frame: min(1440px, 100cqw - 2 * var(--side));
   /* The only three distances down the page: between chapters, between the parts of one, and from a title to its figure. */
   --chapter: clamp(144px, 18cqw, 280px);
@@ -37,6 +37,10 @@
 .story-figure {
   container-type: inline-size;
 }
+/* a photo fills its frame; index.css gives it its own height */
+.story figure img {
+  height: 100%;
+}
 
 /* ── A chapter: its title, and its words beside or under it ── */
 .story-chapter {
@@ -58,6 +62,17 @@
 }
 .story-more {
   margin-top: 20px;
+}
+/* a title on top of a figure has its button across from it */
+.story-chapter:not([data-words]) header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.story-chapter:not([data-words]) .story-more {
+  margin: 0;
 }
 @container (width >= 52rem) {
   .story-chapter[data-words] {
@@ -121,33 +136,24 @@
   .story-facts {
     grid-template-columns: 1fr 1fr;
   }
+  .story-facts [data-wide] {
+    grid-column: auto;
+  }
 }
-/* four and then three: both rows reach from edge to edge */
+/* who on the first row, with what on the second, under the picture and above the text of the chapters */
 @container (width >= 52rem) {
   .story-facts {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 72px 32px;
   }
-  .story-facts > * {
-    grid-column: span 3;
-  }
-  .story-facts > :nth-child(n + 5) {
-    grid-column: span 4;
+  .story-facts > :nth-child(5) {
+    grid-column-start: 2;
   }
 }
 
 .story-end {
   display: flex;
   justify-content: center;
-}
-.story-pair {
-  display: grid;
-  gap: 16px;
-}
-@container (width >= 48rem) {
-  .story-pair {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .story *,

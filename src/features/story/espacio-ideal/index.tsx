@@ -2,6 +2,7 @@ import '../story.css';
 import './glyph.css';
 import './problems.css';
 import './espacio-ideal.css';
+import './solution.css';
 import { Image } from '@/components/ui/image';
 import { PageButton } from '@/components/ui/page-button';
 import { DownloadIcon } from '@/components/ui/page-button-icons';
@@ -13,12 +14,16 @@ import type { Detail, StoryProject } from '../types';
 import Alphabet from './Alphabet';
 import Board from './Board';
 import Overview from './Overview';
-import { IN_DEEP_DIVES, IN_IMPACT, IN_RESEARCH, IN_SOLUTION, IN_VISION } from './pictures';
+import Impact from './Impact';
+import Insights from './Insights';
+import { IN_DEEP_DIVES, IN_SOLUTION } from './pictures';
 import Problems from './Problems';
 import Specimen from './Specimen';
 import Timeline from './Timeline';
+import Vision from './Vision';
 
-const HALF = '(min-width: 900px) 700px, 100vw';
+const LARGE = '(min-width: 1500px) 960px, (min-width: 900px) 66vw, 100vw';
+const SMALL = '(min-width: 1500px) 480px, (min-width: 900px) 33vw, 100vw';
 const FULL = '(min-width: 1500px) 1440px, 100vw';
 
 /** The small button beside a chapter that opens its longer telling. */
@@ -33,6 +38,7 @@ const paragraphsOf = (text: string) => text.split(/\n+/).flatMap(paragraph => pa
 
 export default function EspacioIdeal({ project }: { project: StoryProject }) {
   const [industry, ...vision] = project.context;
+  const [signature, hand, scale] = project.solution;
   const facts = [`Role: ${project.role}`, `Team: ${project.team}`, `Duration: ${project.duration}`];
 
   return (
@@ -46,7 +52,7 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
           return (
             <div key={name} data-wide={i >= facts.length || undefined}>
               <dt>{name}</dt>
-              <dd>{tie(value.join(':').trim().replace(' /', '\u00a0/'))}</dd>
+              <dd>{tie(value.join(':').trim().replace(/\.$/, '').replace(' /', '\u00a0/'))}</dd>
             </div>
           );
         })}
@@ -54,18 +60,20 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
 
       <Overview text={project.overview ?? ''} />
 
-      <Chapter id='vision' title='The Vision' more={<DeepDive items={project.accordionContextData} />}>
-        <Telling texts={vision} pictures={IN_VISION} named />
-      </Chapter>
+      <Chapter id='vision' title='The Vision' more={<DeepDive items={project.accordionContextData} />} />
+      <div className='story-figure'>
+        <Vision texts={vision} />
+      </div>
 
       <Chapter id='problem' title='Problem' />
       <figure className='story-figure'>
         <Problems />
       </figure>
 
-      <Chapter id='research' title='Research & Insights' more={<DeepDive items={project.accordionResearchData} />}>
-        <Telling texts={project.research} pictures={IN_RESEARCH} named />
-      </Chapter>
+      <Chapter id='research' title='Research & Insights' more={<DeepDive items={project.accordionResearchData} />} />
+      <div className='story-figure'>
+        <Insights texts={project.research} />
+      </div>
       <figure className='story-figure'>
         <Board />
       </figure>
@@ -74,27 +82,41 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
       <figure className='story-figure'>
         <Timeline />
       </figure>
-
-      <Chapter id='solution' title='Solution' more={<DeepDive items={project.accordionSolutionData} />}>
-        <Telling texts={project.solution} pictures={IN_SOLUTION} named />
-      </Chapter>
+      {/* the proofs the last months were about */}
       <figure className='story-figure'>
-        <Alphabet />
+        <Image
+          src={project.images[3]}
+          alt='A poster of the letters over a floor plan'
+          aspectRatio='16/9'
+          sizes={FULL}
+        />
       </figure>
+
+      <Chapter id='solution' title='Solution' more={<DeepDive items={project.accordionSolutionData} />} />
       <div className='story-figure'>
-        <Specimen />
+        <Alphabet>
+          <Telling texts={[signature]} pictures={IN_SOLUTION} named />
+        </Alphabet>
       </div>
-      <figure className='story-figure story-pair'>
-        <Image src={project.images[0]} alt='The studio’s letterhead' aspectRatio='4/3' sizes={HALF} />
-        <Image src={project.images[3]} alt='A poster of the letters over a floor plan' aspectRatio='4/3' sizes={HALF} />
-      </figure>
+      <div className='story-figure'>
+        <div className='so so-over'>
+          <Telling texts={[hand]} pictures={IN_SOLUTION} named />
+          <Specimen />
+        </div>
+      </div>
+      <div className='story-figure'>
+        <div className='so so-scales'>
+          <Telling texts={[scale]} pictures={IN_SOLUTION} named />
+          <figure>
+            <Image src={project.images[6]} alt='The logo as metal signage' aspectRatio='4/3' sizes={LARGE} />
+          </figure>
+          <figure>
+            <Image src={project.images[0]} alt='The studio’s letterhead' aspectRatio='1/1' sizes={SMALL} />
+          </figure>
+        </div>
+      </div>
 
-      <Chapter id='impact' title='Impact & Reflection' more={<DeepDive items={project.accordionImpactData} />}>
-        <Telling texts={project.impact} pictures={IN_IMPACT} named />
-      </Chapter>
-      <figure className='story-figure'>
-        <Image src={project.images[6]} alt='The logo as metal signage' aspectRatio='natural' sizes={FULL} />
-      </figure>
+      <Impact texts={project.impact} more={<DeepDive items={project.accordionImpactData} />} />
 
       {project.liveUrl && (
         <div className='story-end'>

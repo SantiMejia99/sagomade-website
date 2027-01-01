@@ -2,7 +2,7 @@
 .story-opening {
   display: grid;
   gap: 32px;
-  width: min(1440px, 100cqw - 2 * clamp(32px, 5cqw, 72px));
+  width: min(1440px, 100cqw - 2 * clamp(20px, 5cqw, 72px));
   margin-inline: auto;
   padding-top: 96px;
 }

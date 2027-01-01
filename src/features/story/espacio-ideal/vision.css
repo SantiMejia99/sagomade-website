@@ -1,0 +1,82 @@
+/* The vision: the same name in anybody's letters, and in its own. */
+.vi {
+  display: grid;
+  gap: 64px 16px;
+}
+.vi-side {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+}
+.vi-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #2e2e2e;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--card);
+}
+.vi-label {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #9a9a9a;
+}
+.vi-everyday {
+  height: 2.1em;
+  font-size: calc(15cqw * var(--size));
+  line-height: 1.05;
+  color: #8f8f8f;
+}
+/* which of the fonts it is */
+.vi-ticks {
+  position: absolute;
+  inset: auto 20px 20px;
+  display: flex;
+  gap: 4px;
+}
+.vi-ticks i {
+  flex: 1;
+  height: 2px;
+  background: #333;
+  transition: background-color 0.3s;
+}
+.vi-ticks i[data-on] {
+  background: #b3b3b3;
+}
+.vi-own {
+  --lines: 0;
+  color: #fff;
+  transition: --lines 0.5s var(--ease);
+}
+[data-seen] .vi-own {
+  --lines: 1;
+  transition-duration: 1.6s;
+}
+[data-seen] .vi-own:hover {
+  transition-duration: 0.25s;
+}
+.vi-name {
+  display: grid;
+  justify-items: start;
+  gap: 0.16em;
+  font-size: 11.6cqw;
+}
+.vi .tl {
+  max-width: 62ch;
+}
+@container (width >= 44rem) {
+  .vi {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@container (width >= 68rem) {
+  .vi-panel {
+    aspect-ratio: 3 / 2;
+  }
+}

@@ -586,6 +586,15 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 **Did:** `scripts/check.sh: all passed` on top of `edf80de`; pushed `main-site/story-espacio-ideal` and opened the pull request.
 **Open:** The owner tries the preview on a phone and says when to merge. Then: remove `font-playground.tsx` if the owner agrees, and choose the next project.
 
+## 2026-12-31 · orchestrator (Claude Code) · MR 030: details of the Espacio Ideal story
+**Asked:** Owner: remove the chapter sidebar on tablet and phone; make hovering the words "doable" and "intentional", with content that is "great and in style"; tighten the details of the page before the next project.
+**Did:** (1) Chapter rail only from 1024 px and only with a mouse, on every project; phones got narrower margins back (20 px).
+(2) `Telling.tsx`: a picture comes after 110 ms of rest and waits 160 ms before it leaves; it opens at the line the mouse is on; phrases fill the height of their line; Escape closes the picture first.
+(3) `pictures.tsx`, `scenes.css`: 24 phrases, 24 different pictures (7 were used twice), in one card like those of the Research figure, each with a short line. Only words that name a movement still move.
+(4) Project details on the four columns of the chapters, two columns on tablets; problems start at one height; "Tap" on touch screens; a stray full stop gone.
+**Checked:** Chrome 340 to 1920 px: widows 0, no sideways scroll, 60 fps, reduced motion, keyboard, pop-ups, touch at 390, 820, 1180 and 1366 px. Other 13 projects as on `main`. iPhone Safari (simulator): text and two pictures, one with an SVG filter.
+**Decisions:** Tablets are told apart by their touch screen, not their width: an iPad on its side is as wide as a laptop.
+**Open:** Not pushed; the owner looks first. Not tested: a real phone or tablet, Safari on a Mac, Firefox.
 ## 2027-01-01 · Claude Code · Small windows: with the Espacio Ideal article, pull request
 
 **Asked:** push brief 029's parts 1 and 2.
@@ -596,6 +605,25 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 **Checked:** `scripts/check.sh`: all passed. 32 unit tests pass. Article from full to window and back at 2304 x 1296, 2x, 120 Hz: 1 to 3 late frames, before about 22; once a single 142 ms pause. The place comes back exactly (2600 to 2600). Behaviour scripts ok; one line in them still names another paragraph in the article, because two lie side by side on the reading line there.
 **Open:** part 3 of the brief (several windows with care, narrow widths, heights that measure the screen, Tab order) can start now that brief 028 is on `main`. Not checked in Safari.
 
+## 2027-01-01 · orchestrator (Claude Code) · MR 030, second round: chapters with their proof, impact dashboard, glass edge
+**Asked:** Owner: Vision, Research and Solution "feel empty", copy the overview and are hard to follow; Impact "a lot more performative, like a dashboard"; should the imagery be spread; the bottom blur with a "better reaction, glass-like".
+**Did:** Merged `main` (PR 26). (1) `Vision.tsx`, `Insights.tsx`, `Alphabet.tsx` with `solution.css`: each of the three chapters has its own layout, and the words stand with what shows them.
+(2) `Impact.tsx`, `measures.ts`: before and after. 26 letters, 636 lines, the finest line at any size (0.75 percent of the height), and on average 73 percent different from Arial.
+(3) Photos: the poster after Process, signage and letterhead in Solution.
+(4) `glass-edge.tsx` replaces `progressive-blur.tsx`: three soft blurs, an SVG displacement map that curls the page at the rim (Chrome only; elsewhere the blur and the light), more bend with the speed of scrolling, a light that follows the mouse.
+(5) `Letter.tsx` lays four lines at a time: 662 animations at once dropped frames when the alphabet and the specimen were both on screen.
+**Checked:** Chrome 340 to 1920 px: widows 0, no sideways scroll; 60 fps with at most one or two late frames (33 ms); reduced motion, keyboard, touch, phrases; in a small window; the other 13 projects load with text and images, no errors, glass looked at on project 3 only. iPhone Safari (simulator): Vision, Research, Impact.
+**Decisions:** Likeness = shared area over the area of both, letters set to one height on one middle, Arial from macOS. The catalogue and website photos are not shown as uses of the typeface: it is not visible in them. Their results (33 to 46 percent) belong to those projects and are not claimed here.
+**Open:** Not pushed; the owner looks first. Not tested: the glass in Safari on a Mac and in Firefox, a real phone or tablet.
+
+## 2027-01-01 · orchestrator (Claude Code) · MR 030, third round: dark panel, closed drawing, playground on one screen, even spacing
+**Asked:** Owner: "Its own typeface" dark; "tighten those lines and complete the shapes of the drawing"; the font playground "is too large, you have to scroll to use it"; the photos at the bottom better aligned; spacing between sections "feels somewhat uneven".
+**Did:** (1) `Vision.tsx`: dark panel, white letters. (2) `Insights.tsx`: the drawing is traced anew from shared corners, so that every line ends on another; window, bench, shelf, desk and drawers are closed, and what stands behind is left out.
+(3) `Specimen.tsx`: from 60rem the controls stand beside the sheet, below that under it; its height follows the screen. Line weight and lines drawn are set on the pad only, which now also takes the arrow keys. "On paper" turns the sheet only.
+(4) Photos in stories did not fill their frames: `img { height: auto }` in `index.css` is unlayered and beats Tailwind's `h-full`. That left some 120 px of nothing under them, which was the uneven spacing and the crooked photos. Fixed in `story.css`.
+(5) The calendar in Process ends with its last card and starts closer to its months.
+**Checked:** Distances at 1440 px: 259 before every chapter, 121 between parts, 63 under titles. Playground fits from 360 x 640 to 2304 x 1180. Styles, pad, arrow keys, typing, paper, reset. Chrome 340 to 1920 px: widows 0, no sideways scroll, 60 fps. iPhone Safari (simulator): the playground fits with the toolbar open, and the pad follows a finger. `scripts/check.sh: all passed`.
+**Open:** Not pushed; the owner looks first. Not tested: a real phone or tablet, Safari on a Mac, Firefox. In a small window the playground still measures the screen and not the window (the last part of brief 029 is about such heights).
 ## 2027-01-01 · builder (Claude Code) · MR 029, part 3: several windows, narrow pages, keyboard, Safari
 **Asked:** Owner: "Start the last part" (part 3 of `docs/mrs/029-small-windows.md`).
 **Did:** branch `main-site/windows-together` from `299065e`.
@@ -769,3 +797,9 @@ right after the release found no buttons after 6 seconds; three more loads were 
 **Did:** Added the 22 entries above this one, from "Windows, dock and launcher prototype" (2026-12-28) to "Window and button prototypes deleted" (2027-01-01). They were only on the owner's computer, so they stand here out of date order.
 `docs/plans/windows-build.md` now says that step 5 and the whole plan are done and that the prototype is deleted. No code changed.
 **Open:** The log is well past 400 lines; older entries should move to `docs/log-archive/`. Small windows are not checked in Safari on a Mac.
+
+## 2027-01-01 · orchestrator (Claude Code) · MR 030: pushed for review
+**Asked:** Owner: "Push it".
+**Did:** Merged `main` (`d617a6b`, PR 27). Two conflicts, in `Telling.tsx` and `telling.css`: kept the picture cards of this branch and the rule from PR 27 that a picture stays inside its window. The playground now measures `cqh`, so it fits a small window too (543 of 632 px), which the entry above still lists as open.
+**Checked:** `scripts/check.sh: all passed`, 34 tests. Playground at 11 screen sizes and in a window; phrases, widows and page widths again.
+**Open:** The owner tries the preview and says when to merge.

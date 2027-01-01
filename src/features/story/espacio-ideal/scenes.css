@@ -19,35 +19,65 @@
     clip-path: inset(0);
   }
 }
-/* The pictures. `--pic` is how high one is; telling.css sets it. */
-.sc {
-  display: grid;
-  place-items: center;
-  height: var(--pic);
-}
-.sc > .eg,
-.sc-letter {
-  height: 100%;
-}
-/* these fill a card */
-.sc-hand,
-.sc-photo,
-.sc-grid,
-.sc-initiative {
+/* The pictures: what stands on the stage of a card (telling.css), 252 by 168. */
+.sc-drawn,
+.sc-signature,
+.sc-balance,
+.sc-shapes,
+.sc-capitals,
+.sc-generic,
+.sc-four,
+.sc-cadence {
   position: relative;
-  width: calc(var(--pic) * 1.5);
   height: 100%;
-  overflow: hidden;
-  border-radius: 6px;
 }
-.sc-hand img {
+/* a letter between the lines it is drawn on */
+.sc-drawn {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+.sc-drawn::before {
+  content: '';
   position: absolute;
-  inset: 0;
+  inset: 17% 16px;
+  border: dashed #5c5c5c;
+  border-width: 1px 0;
+}
+.sc-drawn .eg {
+  position: relative;
+  grid-area: 1 / 1;
+  height: 66%;
+}
+.sc-path {
+  display: block;
+  height: 86%;
+  margin: 5% auto 0;
+  overflow: visible;
+  stroke: #fff;
+}
+
+/* drawings and photos fill the stage */
+.sc-hand {
+  position: relative;
+  height: 100%;
+}
+.sc-hand img,
+.sc-letter img,
+.sc-photo {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 66% 0;
-  opacity: 0.25;
+}
+.sc-hand img,
+.sc-letter img {
+  position: absolute;
+  inset: 0;
+}
+.sc-hand img {
+  opacity: 0.35;
 }
 .sc-hand img:last-child {
   opacity: 1;
@@ -69,72 +99,174 @@
     mask-position: 0% 60%;
   }
 }
+.sc-photo {
+  animation: sc-near 12s ease-in-out infinite alternate;
+}
+@keyframes sc-near {
+  to {
+    transform: scale(1.14);
+  }
+}
+
+/* the drawing steps back, and the letter comes forward */
+.sc-letter img {
+  opacity: 0.16;
+  animation: sc-leave 2.2s ease-in-out;
+}
+@keyframes sc-leave {
+  0%,
+  30% {
+    opacity: 1;
+  }
+}
+.sc-letter .eg-solid {
+  animation: sc-show 0.7s 0.9s backwards;
+}
+.sc-letter .eg {
+  animation: ei-build 1.3s 1.3s cubic-bezier(0.3, 0, 0.3, 1) backwards;
+}
+@keyframes sc-show {
+  from {
+    opacity: 0;
+  }
+}
+
 .sc-signature {
   display: grid;
+  place-content: center;
   justify-items: center;
-  gap: 0.12em;
-  font-size: calc(var(--pic) * 0.36);
+  gap: 6px;
+  font-size: 36px;
 }
 .sc-signature .eg {
-  animation: ei-build 1.1s cubic-bezier(0.3, 0, 0.3, 1) backwards;
-  animation-delay: calc(var(--at) * 110ms);
+  animation: ei-build 0.8s calc(var(--at) * 70ms) cubic-bezier(0.3, 0, 0.3, 1) backwards;
 }
 .sc-signature .eg-solid {
-  animation: ei-uncover 0.7s var(--ease) backwards;
-  animation-delay: calc(var(--at) * 110ms);
+  animation: ei-uncover 0.5s calc(var(--at) * 70ms) var(--out) backwards;
 }
+
+/* a beat runs down the lines */
 .sc-rhythm .eg-line {
-  animation: sc-pulse 2.6s ease-in-out infinite alternate;
-  animation-delay: calc(var(--i) * -0.18s);
+  animation: sc-beat 1.8s calc(var(--i) * 50ms) linear infinite;
 }
-@keyframes sc-pulse {
+@keyframes sc-beat {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  8% {
+    opacity: 1;
+  }
+}
+.sc-contrast {
+  animation: sc-thick 1.8s ease-in-out infinite alternate;
+}
+@keyframes sc-thick {
   from {
-    transform: scaleX(0.3);
+    --boost: -0.6;
   }
-}
-.sc-grid {
-  display: grid;
-  place-items: center;
-  background:
-    linear-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1px) 0 0 / 100% 20px,
-    linear-gradient(90deg, rgb(255 255 255 / 0.13) 1px, transparent 1px) 0 0 / 20px 100%;
-  animation: sc-drift 5s linear infinite;
-}
-@keyframes sc-drift {
   to {
-    background-position:
-      0 20px,
-      20px 0;
+    --boost: 2.4;
   }
 }
-.sc-grid .eg,
-.sc-initiative .eg {
-  height: 76%;
+/* the two parts of a letter, apart and together */
+.sc-dna .eg-solid,
+.sc-dna .eg-line {
+  animation: sc-part 2s cubic-bezier(0.6, 0, 0.2, 1) infinite alternate;
 }
+.sc-dna .eg-line {
+  --way: 170px;
+}
+@keyframes sc-part {
+  0%,
+  15% {
+    translate: 0;
+  }
+  85%,
+  100% {
+    translate: var(--way, -170px);
+  }
+}
+/* from close by; on the drawing itself, which stays sharp */
+.sc-fine .eg g {
+  transform-origin: 434px -560px;
+  animation: sc-close 3.2s cubic-bezier(0.7, 0, 0.2, 1) infinite alternate;
+}
+.sc-fine::before {
+  animation: sc-gone 3.2s cubic-bezier(0.7, 0, 0.2, 1) infinite alternate;
+}
+@keyframes sc-close {
+  0%,
+  15% {
+    transform: none;
+  }
+  85%,
+  100% {
+    transform: scale(7);
+  }
+}
+@keyframes sc-gone {
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.sc-grid::before {
+  inset: 0;
+  border: 0;
+  background:
+    linear-gradient(#333 1px, transparent 1px) 50% 50% / 100% 14px,
+    linear-gradient(90deg, #333 1px, transparent 1px) 50% 50% / 14px 100%;
+}
+.sc-grid .eg {
+  animation: ei-build 1.6s cubic-bezier(0.3, 0, 0.3, 1);
+}
+.sc-negative {
+  animation: sc-turn 2.4s steps(1) infinite;
+}
+.sc-negative::before {
+  display: none;
+}
+@keyframes sc-turn {
+  50% {
+    background: #fff;
+    color: #141414;
+  }
+}
+.sc-template .eg {
+  opacity: 0;
+  animation: sc-each 7.8s calc(var(--i) * 300ms) steps(1) infinite;
+}
+.sc-template .eg:first-child {
+  opacity: 1;
+}
+/* a letter waits unseen for its turn, the first one too */
+@keyframes sc-each {
+  0% {
+    opacity: 1;
+  }
+  3.847%,
+  100% {
+    opacity: 0;
+  }
+}
+
 .sc-aligned path {
   fill: #fff;
-  animation: sc-meet 3.4s cubic-bezier(0.6, 0, 0.2, 1) infinite alternate;
+  stroke: none;
+  animation: sc-meet 2.6s cubic-bezier(0.6, 0, 0.2, 1) infinite alternate;
 }
 .sc-aligned path:last-child {
+  --far: 80px, -60px;
   fill: none;
   stroke: #8f8f8f;
-  stroke-width: 5;
-  animation-name: sc-meet-2;
+  stroke-width: 6;
 }
 @keyframes sc-meet {
   0%,
   15% {
-    transform: translate(-70px, 60px);
-  }
-  70%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes sc-meet-2 {
-  0%,
-  15% {
-    transform: translate(70px, -60px);
+    transform: translate(var(--far, -80px, 60px));
   }
   70%,
   100% {
@@ -142,70 +274,54 @@
   }
 }
 .sc-tools path {
-  stroke: #fff;
   stroke-width: 4;
 }
 .sc-tools path:first-child {
-  stroke-width: 6;
+  stroke-width: 7;
   stroke-dasharray: 1;
-  animation: sc-draw 2.4s cubic-bezier(0.5, 0, 0.3, 1);
+  animation: sc-draw 1.5s cubic-bezier(0.5, 0, 0.3, 1);
 }
 .sc-tools path:not(:first-child) {
-  animation: sc-show 0.3s backwards;
-  animation-delay: calc(1.6s + var(--i) * 50ms);
+  animation: sc-show 0.3s calc(1s + var(--i) * 40ms) backwards;
+}
+.sc-tools rect {
+  fill: #141414;
+  stroke-width: 7;
+  animation: sc-show 0.2s calc(0.2s + var(--i) * 140ms) backwards;
 }
 @keyframes sc-draw {
   from {
     stroke-dashoffset: 1;
   }
 }
-.sc-tools rect {
-  fill: #0d0d0d;
-  stroke: #fff;
-  stroke-width: 5;
-  animation: sc-show 0.3s backwards;
-  animation-delay: calc(0.4s + var(--i) * 220ms);
-}
-@keyframes sc-show {
-  from {
-    opacity: 0;
-  }
-}
-.sc-feel .eg-line {
-  animation: sc-breathe 1.9s ease-in-out infinite alternate;
-  animation-delay: calc(var(--i) * -0.12s);
-}
-@keyframes sc-breathe {
-  from {
-    transform: scaleY(0.3);
-  }
-  to {
-    transform: scaleY(2.6);
-  }
-}
+
 .sc-measure {
   position: relative;
-  padding: 0 0 30px 30px;
+  width: max-content;
+  margin: auto;
+  padding: 18px 0 30px 30px;
 }
 .sc-measure .eg {
-  height: calc(var(--pic) - 30px);
+  height: calc(var(--pic) - 58px);
 }
 .sc-measure span {
   position: absolute;
-  font-size: 13px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
+  line-height: 1.3;
   text-align: center;
   color: #b3b3b3;
-  animation: sc-width 1.2s var(--ease) backwards;
+  animation: sc-width 0.9s var(--out) backwards;
 }
 .sc-measure span:nth-of-type(1) {
-  inset: auto 0 0 30px;
-  padding-top: 6px;
+  inset: auto 0 4px 30px;
+  padding-top: 5px;
   border-top: 1px solid #8f8f8f;
 }
 .sc-measure span:nth-of-type(2) {
-  inset: 0 auto 30px 0;
-  padding-right: 6px;
+  inset: 18px auto 30px 0;
+  width: 22px;
+  padding-right: 5px;
   border-right: 1px solid #8f8f8f;
   writing-mode: vertical-rl;
   animation-name: sc-height;
@@ -226,29 +342,117 @@
     clip-path: inset(0);
   }
 }
-.sc-photo {
-  object-fit: cover;
-  animation: sc-near 14s ease-in-out infinite alternate;
+.sc-steps {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.sc-slow {
-  object-position: 40% 30%;
+.sc-steps g {
+  animation: sc-beat 2.4s calc(var(--i) * 120ms) linear infinite;
 }
-@keyframes sc-near {
-  to {
-    transform: scale(1.22);
+
+/* it tips less and less, until it stands */
+.sc-balance {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5px;
+}
+.sc-balance .eg {
+  height: 112px;
+  transform-origin: 50% 100%;
+  animation: sc-rock 4.2s ease-in-out infinite;
+}
+.sc-balance span {
+  width: 20px;
+  height: 16px;
+  background: #fff;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+@keyframes sc-rock {
+  0%,
+  72%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(-14deg);
+  }
+  30% {
+    transform: rotate(9deg);
+  }
+  45% {
+    transform: rotate(-5deg);
+  }
+  59% {
+    transform: rotate(2deg);
   }
 }
-.sc-capitals {
+
+.sc-shapes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.sc-shapes > div {
   display: grid;
-  grid-template-columns: repeat(7, auto);
-  gap: calc(var(--pic) * 0.09);
   place-items: center;
 }
+.sc-shapes > div > * {
+  grid-area: 1 / 1;
+  height: 62px;
+}
+.sc-shapes path[pathLength] {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: sc-become 4.4s calc(var(--i) * 0.2s) ease-in-out infinite;
+}
+.sc-shapes .eg {
+  animation: sc-come 4.4s calc(var(--i) * 0.2s) ease-in-out infinite;
+}
+@keyframes sc-become {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  32%,
+  42% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
+  }
+}
+@keyframes sc-come {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  55%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.sc-capitals {
+  display: grid;
+  grid-template-columns: repeat(7, 22px);
+  place-content: center;
+  place-items: center;
+  gap: 11px;
+}
 .sc-capitals .eg {
-  height: calc(var(--pic) * 0.18);
+  height: 20px;
   color: #6d6d6d;
-  animation: sc-lit 3.9s linear infinite;
-  animation-delay: calc(var(--at) * 0.15s);
+  animation: sc-lit 3.9s calc(var(--i) * 0.15s) linear infinite;
 }
 @keyframes sc-lit {
   0%,
@@ -260,118 +464,7 @@
     color: #fff;
   }
 }
-.sc-initiative {
-  display: grid;
-  place-items: center;
-}
-.sc-initiative img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 66% 0;
-  opacity: 0.16;
-  animation: sc-leave 2.6s ease-in-out;
-}
-@keyframes sc-leave {
-  0%,
-  25% {
-    opacity: 1;
-  }
-}
-.sc-initiative .eg {
-  animation: ei-build 1.8s 1.1s cubic-bezier(0.3, 0, 0.3, 1) backwards;
-}
-.sc-initiative .eg-solid {
-  animation: ei-uncover 1s 1s var(--ease) backwards;
-}
-.sc-balance {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-}
-.sc-balance .eg {
-  height: calc(var(--pic) - 24px);
-  transform-origin: 50% 88%;
-  animation: sc-rock 2.6s ease-in-out infinite;
-}
-.sc-balance span {
-  width: 20px;
-  height: 18px;
-  background: #fff;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-@keyframes sc-rock {
-  0%,
-  100% {
-    transform: rotate(-13deg);
-  }
-  50% {
-    transform: rotate(13deg);
-  }
-}
-.sc-contrast {
-  animation: sc-thick 1.8s ease-in-out infinite alternate;
-}
-@keyframes sc-thick {
-  from {
-    --boost: -0.6;
-  }
-  to {
-    --boost: 2.4;
-  }
-}
-.sc-shapes {
-  width: calc(var(--pic) * 1.9);
-}
-.sc-shapes > * {
-  fill: transparent;
-  stroke: #fff;
-  stroke-width: 1.5;
-  stroke-dasharray: 1;
-  animation: sc-shape 3.6s ease-in-out infinite alternate;
-}
-.sc-shapes > :nth-child(2) {
-  animation-delay: 0.25s;
-}
-.sc-shapes > :nth-child(3) {
-  animation-delay: 0.5s;
-}
-@keyframes sc-shape {
-  0% {
-    stroke-dashoffset: 1;
-  }
-  45% {
-    stroke-dashoffset: 0;
-    fill: transparent;
-  }
-  65%,
-  100% {
-    stroke-dashoffset: 0;
-    fill: #fff;
-  }
-}
-.sc-negative {
-  display: grid;
-  place-items: center;
-  width: var(--pic);
-  height: 100%;
-  border-radius: 6px;
-  background: #fff;
-  color: #0d0d0d;
-  animation: sc-turn 2.4s steps(1) infinite;
-}
-.sc-negative .eg {
-  height: 72%;
-}
-@keyframes sc-turn {
-  50% {
-    background: transparent;
-    color: #fff;
-    box-shadow: inset 0 0 0 1px #fff;
-  }
-}
+
 .sc-generic {
   display: grid;
   place-items: center;
@@ -379,21 +472,24 @@
 .sc-generic span {
   grid-area: 1 / 1;
   font:
-    400 calc(var(--pic) * 0.72) / 1 Arial,
+    400 32px / 1 Arial,
     Helvetica,
     sans-serif;
-  color: #8f8f8f;
-  animation: sc-next 2.4s steps(1) infinite;
+  white-space: nowrap;
+  color: #b3b3b3;
+  animation: sc-next 3s steps(1) infinite;
 }
 .sc-generic span:nth-child(2) {
   font-family: 'Times New Roman', Times, serif;
+  font-size: 36px;
   opacity: 0;
-  animation-delay: 0.8s;
+  animation-delay: 1s;
 }
 .sc-generic span:nth-child(3) {
   font-family: 'Courier New', Courier, monospace;
+  font-size: 28px;
   opacity: 0;
-  animation-delay: 1.6s;
+  animation-delay: 2s;
 }
 @keyframes sc-next {
   0% {
@@ -404,25 +500,75 @@
     opacity: 0;
   }
 }
+.sc-four {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.sc-four span {
+  font:
+    400 58px / 42px Arial,
+    Helvetica,
+    sans-serif;
+  color: #808080;
+}
+.sc-four span:nth-child(2) {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 62px;
+}
+.sc-four span:nth-child(3) {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 70px;
+}
+.sc-four .eg {
+  height: 60px;
+  animation: ei-build 1s 0.3s cubic-bezier(0.3, 0, 0.3, 1) backwards;
+}
+
+.sc-cadence {
+  display: grid;
+  place-content: center;
+  font-size: 48px;
+}
+.sc-cadence .eg {
+  animation: sc-thick 1.1s calc(var(--at) * 220ms - 1.1s) ease-in-out infinite alternate;
+}
 .sc-crossing {
+  display: block;
+  width: 100%;
   height: 100%;
 }
 .sc-crossing path {
-  stroke: #fff;
-  stroke-width: 1.2;
+  stroke: #8f8f8f;
   stroke-dasharray: 1;
-  animation: sc-draw 1.1s calc(var(--i) * 80ms) cubic-bezier(0.5, 0, 0.3, 1) backwards;
+  animation: sc-draw 0.8s calc(var(--i) * 60ms) cubic-bezier(0.5, 0, 0.3, 1) backwards;
 }
-.sc-fine {
-  animation: sc-lay 2.6s cubic-bezier(0.4, 0, 0.3, 1) infinite alternate;
+.sc-crossing circle {
+  fill: #fff;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-pop 2.4s calc(0.7s + var(--i) * 90ms) var(--out) infinite backwards;
 }
-@keyframes sc-lay {
-  0%,
-  8% {
-    --lines: 0;
+@keyframes sc-pop {
+  0% {
+    transform: scale(0);
   }
-  80%,
+  18%,
   100% {
-    --lines: 1;
+    transform: none;
+  }
+}
+.sc-big {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 100%;
+  font-size: 138px;
+  animation: sc-pass 22s linear infinite;
+}
+@keyframes sc-pass {
+  to {
+    transform: translateX(-50%);
   }
 }

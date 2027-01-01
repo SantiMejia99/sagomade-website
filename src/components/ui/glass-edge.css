@@ -1,0 +1,60 @@
+/* The foot of the screen as the rounded edge of a pane of glass: the page blurs into it, bends, and catches the light. */
+.glass-edge {
+  /* how fast the page passes, 0 to 1, and where the light is; both set by glass-edge.tsx */
+  --speed: 0;
+  --light: 50%;
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  height: 96px;
+  pointer-events: none;
+}
+.glass-edge > div {
+  position: absolute;
+  inset: 0;
+}
+.ge-blur:nth-of-type(1) {
+  --soft: 1.5px;
+  mask-image: linear-gradient(transparent, #000 40%);
+}
+.ge-blur:nth-of-type(2) {
+  --soft: 3px;
+  mask-image: linear-gradient(transparent 30%, #000 70%);
+}
+.ge-blur:nth-of-type(3) {
+  --soft: 6px;
+  mask-image: linear-gradient(transparent 55%, #000);
+}
+.ge-blur {
+  backdrop-filter: blur(calc(var(--soft) * (1 + var(--speed) * 1.2)));
+}
+/* colours grow richer toward the rim */
+.ge-blur:nth-of-type(3) {
+  backdrop-filter: blur(calc(var(--soft) * (1 + var(--speed) * 1.2))) saturate(1.25);
+}
+/* Only Chrome can bend what is behind; elsewhere the glass is flat. */
+.glass-edge > .ge-lens {
+  backdrop-filter: url('#glass-lens');
+}
+.ge-light {
+  background:
+    radial-gradient(34% 46% at var(--light) 100%, rgb(255 255 255 / calc(0.05 + var(--speed) * 0.1)), transparent),
+    linear-gradient(transparent 50%, rgb(13 13 13 / 0.3));
+}
+/* the rim, brightest where the light falls */
+.ge-light::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: radial-gradient(
+    40% 100% at var(--light) 50%,
+    rgb(255 255 255 / calc(0.5 + var(--speed) * 0.5)),
+    rgb(255 255 255 / 0.12)
+  );
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-edge > :is(.ge-blur, .ge-lens) {
+    display: none;
+  }
+}
