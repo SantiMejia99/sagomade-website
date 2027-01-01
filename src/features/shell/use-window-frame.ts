@@ -39,6 +39,12 @@ const mix = (a: Shape, b: Shape, t: number): Shape => {
   };
 };
 
+/** What changes with the title bar: the window, the title bar and what is under it. */
+const partsOf = (page: HTMLElement) => [
+  page,
+  ...page.querySelectorAll<HTMLElement>(':scope > :is(.shell-titlebar, .shell-page-view)'),
+];
+
 /** How wide the page's content is on screen: its column, or all of it where it has none. */
 function columnOf(body: HTMLElement) {
   const column = body.querySelector<HTMLElement>('.page-column, .about-grid, .story-chapter') ?? body;
@@ -113,7 +119,8 @@ export function useWindowFrame({ layer, onLanded }: Options) {
       style.transform = `translate(${x}px, ${y}px)`;
       if (last?.rect.w !== w) style.width = `${w}px`;
       if (last?.rect.h !== h) style.height = `${h}px`;
-      if (last?.bar !== next.bar) style.setProperty('--window', String(next.bar));
+      if (last?.bar !== next.bar)
+        for (const part of partsOf(pageRef.current!)) part.style.setProperty('--window', String(next.bar));
       if (!scroller) return;
       if (reading) scroller.scrollTop += awayFrom(reading, lineOf(next));
     },
@@ -272,7 +279,8 @@ export function useWindowFrame({ layer, onLanded }: Options) {
     if (!framed) {
       if (!shape.current && !text) return;
       shape.current = null;
-      for (const name of ['transform', 'width', 'height', '--window']) pageRef.current!.style.removeProperty(name);
+      for (const name of ['transform', 'width', 'height']) pageRef.current!.style.removeProperty(name);
+      for (const part of partsOf(pageRef.current!)) part.style.removeProperty('--window');
       // The browser window got too small for windows: the document takes over at the same paragraph.
       settle();
       if (text && at === 'base') {
