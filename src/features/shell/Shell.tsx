@@ -112,7 +112,12 @@ export default function Shell({ Page }: { Page: PageContent }) {
   const focused = useRef(front);
   useEffect(() => {
     const before = focused.current;
-    if (before === front) return;
+    if (before === front) {
+      // A window further back was put away, and the focus with it.
+      if (leave && front !== null && leave.page !== front)
+        moveFocus(focusOf(document.querySelector('.shell-page[data-front]')));
+      return;
+    }
     focused.current = front;
     const at = document.activeElement;
     let target: HTMLElement | null = null;
@@ -200,7 +205,17 @@ export default function Shell({ Page }: { Page: PageContent }) {
           onSearch={openSearch}
         />
         {homeStarted && (
-          <div className='shell-home' data-covered={base !== null || undefined} inert={!homeFree}>
+          <div
+            className='shell-home'
+            data-covered={base !== null || undefined}
+            inert={!homeFree}
+            onFocusCapture={e => {
+              // From the dock the Tab key goes to the window in front. The home is one step back from there.
+              const from = e.relatedTarget as Element | null;
+              if (windowed && isByKey() && from?.closest('.shell-root'))
+                moveFocus(document.querySelector('.shell-page[data-front] .shell-handle'));
+            }}
+          >
             <PageSlot path={HOME}>
               <Home
                 onOpen={openProject}

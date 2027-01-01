@@ -11,7 +11,7 @@
   container-type: inline-size;
   max-width: 1760px;
   margin-inline: auto;
-  padding: 72px clamp(16px, 3.3vw, 64px) 64px;
+  padding: 72px clamp(16px, 3.3%, 64px) 64px; /* of the page, which can be a small window */
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }

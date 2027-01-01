@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import { products, type Product } from './builds';
 import { projects } from './data';
 import { games, type Game, type Hands, type Tap } from './games';
+import { isInFront } from '@/lib/page-scroller';
 import { useSize } from './hooks';
 import Tile from './Tile';
 import { clean, useLoop } from './useLoop';
@@ -134,17 +135,18 @@ export default function Arcade({ product, onProduct }: Props) {
   useEffect(() => {
     let typed: string[] = [];
     const listen = (e: KeyboardEvent) => {
+      if (!isInFront(box.current)) return;
       typed = [...typed, e.key].slice(-10);
       if (typed.join(' ') === SECRET) setColours(on => !on);
     };
     window.addEventListener('keydown', listen);
     return () => window.removeEventListener('keydown', listen);
-  }, []);
+  }, [box]);
 
   // Keys count for whoever has the mouse on the board, the game in hand, or has tabbed to it. Everybody else scrolls.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || !isInFront(box.current)) return;
       if (!means && !ready && e.target !== box.current) return;
       if (e.key === 'Escape' && means) {
         e.preventDefault(); // or it puts the whole page away

@@ -66,6 +66,11 @@
   stroke-width: 1.75;
 }
 
+/* On a touch screen the button pressed last counts as hovered, and a link would turn blue. */
+.shell-btn:hover {
+  color: var(--shell-ink);
+}
+
 @media (hover: hover) {
   .shell-btn:hover {
     --shell-stripe: 4px;
@@ -308,33 +313,20 @@
 /* ── A page as a small window ──
    --window goes from 0, the whole screen, to 1. Place and size come from use-window-frame.ts. */
 
-/* Not handed down to the page inside, which would set the style of everything in it again for every frame. */
+/* Not handed down to the page inside, which would set the style of everything in it again for every frame. So each part that
+   needs it is given it: Safari does not see it change through `inherit`. */
 @property --window {
   syntax: '<number>';
   inherits: false;
   initial-value: 1;
 }
 
-@property --corner {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-.shell-page[data-framed] > *,
-.shell-titlebar > * {
-  --window: inherit;
-  --corner: inherit;
-}
-
 .shell-page[data-framed] {
-  --corner: calc(var(--window, 1) * 16px);
-
   position: fixed;
   inset: 0 auto auto 0;
   min-height: 0;
   overflow: visible; /* the edges to resize it by reach a little outside */
-  border-radius: var(--corner);
+  border-radius: calc(var(--window) * 16px);
   box-shadow:
     0 0 0 1px rgb(244 239 233 / 0.14),
     0 24px 64px -12px rgb(0 0 0 / 0.9);
@@ -348,10 +340,10 @@
   display: flex;
   gap: 4px;
   align-items: center;
-  height: calc(var(--window, 1) * 48px);
+  height: calc(var(--window) * 48px);
   padding-right: 4px;
   overflow: hidden;
-  border-radius: var(--corner) var(--corner) 0 0;
+  border-radius: calc(var(--window) * 16px) calc(var(--window) * 16px) 0 0;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -366,7 +358,7 @@
   height: 48px;
   padding: 0 16px;
   overflow: hidden;
-  border-radius: var(--corner);
+  border-radius: 16px;
   background: transparent;
   color: var(--shell-ink);
   font-size: 15px;
@@ -386,11 +378,12 @@
    they stay where they are. */
 .shell-page[data-framed] > .shell-page-view {
   position: absolute;
-  inset: calc(var(--window, 1) * 48px) 0 0;
+  inset: calc(var(--window) * 48px) 0 0;
   overflow: clip;
-  border-radius: 0 0 var(--corner) var(--corner);
+  border-radius: 0 0 calc(var(--window) * 16px) calc(var(--window) * 16px);
   background: #0d0d0d; /* for the blur at the bottom, which sees no further than this */
   transform: translateZ(0);
+  container-type: size; /* `cqh` in a page is a part of its window's height, and of the screen's where it is full */
 }
 
 .shell-page[data-framed] .shell-page-scroll {
@@ -429,6 +422,7 @@
 
 /* Drawn once and only scaled while it goes from one shape to the other. */
 .shell-page-view[data-changing] > .shell-page-scroll {
+  container-type: size;
   will-change: transform;
 }
 

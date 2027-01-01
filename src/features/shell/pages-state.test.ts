@@ -130,9 +130,9 @@ const start: Step = { pages: NO_PAGES, layers: [] };
 const step = (
   s: Step,
   path: string,
-  { how, instant = false }: { how?: Leave['how']; instant?: boolean } = {}
+  { how, page, instant = false }: { how?: Leave['how']; page?: string; instant?: boolean } = {}
 ): Step => {
-  const pages = go(s.pages, path, how && { page: s.pages.front!, how });
+  const pages = go(s.pages, path, how && { page: page ?? s.pages.front!, how });
   const leaving = how !== undefined || pages.front === null;
   return {
     pages,
@@ -241,6 +241,19 @@ test('a window minimised, closed or brought back moves alone; the logo puts all 
   assert.deepEqual(at(step(done(out, B), B)), { [A]: 'up', [B]: 'in' });
   assert.deepEqual(at(done(step(done(out, B), B), B)), { [A]: 'up', [B]: 'up' });
   assert.deepEqual(at(step(two, '/')), { [A]: 'out', [B]: 'out' });
+});
+
+test('a window further back can be minimised or closed while the one in front stays', () => {
+  const two = windows();
+  const closed = step(two, B, { how: 'close', page: A });
+  assert.equal(closed.pages.front, B);
+  assert.deepEqual(closed.pages.open, [B]);
+  assert.deepEqual(at(closed), { [A]: 'out', [B]: 'up' });
+  assert.ok(over(closed, B));
+  assert.deepEqual(at(done(closed, A)), { [B]: 'up' });
+  const minimised = step(two, B, { how: 'minimise', page: A });
+  assert.deepEqual(minimised.pages.open, [A, B]);
+  assert.deepEqual(at(done(minimised, A)), { [A]: 'away', [B]: 'up' });
 });
 
 test('from a full page to a window in the dock: one goes out, the other comes in', () => {

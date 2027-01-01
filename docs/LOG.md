@@ -595,3 +595,17 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 - What is being read stays the same element until somebody scrolls. Where columns regroup, small and full again moved the page by a row.
 **Checked:** `scripts/check.sh`: all passed. 32 unit tests pass. Article from full to window and back at 2304 x 1296, 2x, 120 Hz: 1 to 3 late frames, before about 22; once a single 142 ms pause. The place comes back exactly (2600 to 2600). Behaviour scripts ok; one line in them still names another paragraph in the article, because two lie side by side on the reading line there.
 **Open:** part 3 of the brief (several windows with care, narrow widths, heights that measure the screen, Tab order) can start now that brief 028 is on `main`. Not checked in Safari.
+
+## 2027-01-01 · builder (Claude Code) · MR 029, part 3: several windows, narrow pages, keyboard, Safari
+**Asked:** Owner: "Start the last part" (part 3 of `docs/mrs/029-small-windows.md`).
+**Did:** branch `main-site/windows-together` from `299065e`.
+- **Safari:** windows had no title bar there, also on the live site. `--window` reached the title bar through `inherit`, and Safari does not see a registered property change that way. `use-window-frame.ts` now sets it on each part that needs it.
+- **Keys:** with a window in front, arrow keys moved the home instead of scrolling the window. Keys now belong to the page that has the focus. The About game only takes keys when About is in front.
+- **Buttons of a window further back** act on that window. Before, a quick press on its close button closed the one in front. Closing or minimising it does not bring it to the front; the address stays (history entry replaced).
+- **Places:** what is read is noted before anything renders on a browser resize (`onResized`); before, windows lost their place when the browser went under 768 px and back.
+- **A new window** takes the first of five spots where none lies yet (`firstRect`), so never on top of another.
+- **Narrow pages:** About's margins follow the window; the article's first picture and the font tester follow the window's height (`cqh`, with the window as size container; on a full page it is the screen's). Contact no longer has an empty 64 px to scroll.
+- **Tab:** from the dock to the window in front, then on; the home is one step back from there.
+**Checked:** `scripts/check.sh`: all passed; 34 unit tests. Chrome: five windows (stacking, back, forward, putting away), three windows from 1920 to 700 px and back (sizes and places exact), a full page in front (0 drawings and 0 videos behind), all 14 projects, About and contact at 940, 600 and 360 px (no sideways scroll, nothing cut). Three windows at 2304 x 1296, 2x, 120 Hz: dragging, resizing and scrolling with at most 1 late frame in 180. First-load script +0.4 KB compressed. Safari on an iPad simulator, both ways up: shrink, drag, resize, scroll, two windows, close the one behind, full again.
+**Decisions:** Tab does not visit a window that comes earlier in the page than the one in front; those are reached with Shift and Tab, or from the dock.
+**Open:** the owner tries it on localhost; nothing pushed. Not checked: Safari on a Mac, and Lighthouse. The Toolbox line in About loses a few pixels of its second line at 360 px, on phones too.

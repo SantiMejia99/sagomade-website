@@ -22,19 +22,21 @@ export const hasRoom = (s: Screen) => s.w >= WINDOW.room.w && s.h >= WINDOW.room
 
 export const fullRect = (s: Screen): Rect => ({ x: 0, y: 0, w: s.w, h: s.h });
 
-/** For a page made small for the first time: centred, a step further than the `nth` windows before it, and wholly in view. */
-export function firstRect(nth: number, s: Screen, wide: boolean): Rect {
+/** For a page made small for the first time: wholly in view, centred or up to four steps further, where no window lies yet. */
+export function firstRect(others: readonly Rect[], s: Screen, wide: boolean): Rect {
   const { top, least, first, firstWide, step, apart } = WINDOW;
   const w = clamp(Math.min(wide ? firstWide : first.w, s.w - 96), least.w, s.w - 2 * apart);
   const h = clamp(Math.min(first.h, s.h - 130), least.h, s.h - top - 2 * apart);
-  const by = (nth % 5) * step;
   const whole = (n: number, from: number, to: number) => Math.round(clamp(n, from, to));
-  return {
+  const spots = [0, 1, 2, 3, 4].map(nth => ({
     w,
     h,
-    x: whole((s.w - w) / 2 + by, apart, s.w - w - apart),
-    y: whole((s.h + top - h) / 2 + by, top + apart, s.h - h - apart),
-  };
+    x: whole((s.w - w) / 2 + nth * step, apart, s.w - w - apart),
+    y: whole((s.h + top - h) / 2 + nth * step, top + apart, s.h - h - apart),
+  }));
+  // By the middle of the title bar, so that one of another width counts too.
+  const near = (a: Rect, b: Rect) => Math.hypot(a.x + a.w / 2 - b.x - b.w / 2, a.y - b.y) < step / 2;
+  return spots.find(spot => !others.some(r => near(spot, r))) ?? spots[others.length % spots.length];
 }
 
 /** Keeps the size possible and the title bar within reach, whatever the screen does. */
