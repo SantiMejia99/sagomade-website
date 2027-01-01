@@ -1,48 +1,54 @@
 # Handoff to the next session
 
-**Written:** 2026-12-18 · **By:** orchestrator (Claude Code) · **Project:** sagomade-website
+**Written:** 2027-01-01 · **By:** orchestrator (Claude Code) · **Project:** sagomade-website
 
 ## State
-- Just finished: all branch content brought onto main. MRs 001 to 005 and 007 are merged (PRs 4 to 9); the cleanup is applied. Case (b): merged, next not chosen.
-- Default branch: clean, `main` = `3896b18`; `scripts/check.sh` passes (lint, type-checking build, privacy scan). There are no automated tests.
-- Open PRs: none. Only other branch: `claude/wizardly-allen-x2hfqa` (kept on purpose, see below). Tags `archive/blissful-ptolemy` and `archive/retro-redesign` hold the old redesign history.
-- Live: sagomade.com (redirects to www) serves the redesigned home grid.
+- Just finished: MR 030, the Espacio Ideal story (PR 28, `f58b69e`), merged and live. Case (a): merged, next known.
+- `main`: clean. `scripts/check.sh` passes: lint (2 old warnings), 34 node tests, type-checking build, privacy scan.
+- Open PRs: none. Windows, dock and launcher are finished and live (PRs 16, 19, 23, 24, 26, 27).
+- Live: www.sagomade.com.
 
 ## Next MR
-- Title: not chosen.
-- Brief: not written; run /start.
-- Candidates: (1) redo the `src/` reorganisation from scratch (MR 006); (2) use the retro intro scene (`src/features/retro`, unwired); (3) small MR for the `cross-spawn` audit findings (1 high, 1 critical, dev tooling); (4) add the two new kit lines to this project's `AGENTS.md`.
+- Title: the Consultation notice story (project 1), MR 031, branch `main-site/story-consultation-notice`.
+- Brief: not written. First show the owner a direction on localhost; write the brief from what they choose.
+- Content: project `"1"` in `src/data/projectData.json`; 9 pictures in `public/projects/consultation-notice/` (1 to 7 photos, 8 problems, 9 timeline).
+- Figma file `NCGeSymRnPC5WfmNKOYIyM`: problems `363:580` (6 icons), timeline `363:345` (2 months, 6 cards). Research `369:314` is five EMPTY boxes.
+- Hook-up: add `'1'` to `STORIES` in `src/pages/projects/projects-page.tsx`; copy the shape of `src/features/story/espacio-ideal/index.tsx`.
+- Direction to propose (not approved): the story can be read the way the notice had to work. A live notice the reader looks at with low vision or low contrast, an aerial photo that turns into the simple street map, and contrast shown as measured numbers.
 
 ## Decisions already made (do not re-open)
-- Owner: "let's bring all to main". Done as separate MRs re-applied onto fresh branches; no whole-branch merges.
-- MR 006 (`src/` reorganisation) was NOT applied: it targets the old `home.tsx` that MR 002 replaced. It would be redone from scratch if wanted.
-- Wizardly's dead-code, deps and asset commits were skipped: MR 001 already did that.
-- Project images are downscaled to at most 3200 px wide (24 of 29); accepted by merging PR 4.
-- README and `.claude/agents/implementer.md` were adapted to the real structure, then approved (PR 9). Prettier runs on `src`, `index.html`, `README.md` only.
-- Owner: "All recommended" for the cleanup; "Apply all five" for the kit process fixes (pushed to sago-kit, `a218a64`).
-- Obsolete Vercel Analytics branch and PR 1 closed: `main` already mounts the analytics component.
+- Every story is unique but shares `src/features/story/` (Opening, Chapter, Telling, `tie`). Owner: "I want every project to feel unique".
+- Article feel. Words in the text react on hover; no image reveals, no big first letter, chapter title at the side, Deep Dives as the small button in their own section.
+- Body text 16 px, full width, even margins and vertical spacing, no widows, article starts near the top.
+- Panels dark. Interactive areas fit one screen. Photos side by side line up. No chapter rail on tablet or phone.
+- Chapters must not repeat the overview. Impact is a dashboard, and its numbers are real: never invent or simulate one.
+- Owner: "let's see previews on local host before pushing anything".
 
 ## Open questions for the owner
-- Which candidate is the next MR?
-- Root `optimize-images.sh`, `optimize-gifs.sh`, `test-optimization.sh` read `public/gifs` and write `public/optimized`, neither of which exists. Keep (earlier decision) or delete, and fix the `AGENTS.md` Commands line that names them?
-- Where should the retro intro scene be used, if at all?
-- Keep `claude/wizardly-allen-x2hfqa` (unapplied reorganisation and tsconfig/Prettier commits) or tag and delete it?
+- The green notice has white text at 2.61 to 1 (measured in `weston-notice-4`; WCAG AA asks 4.5). The article says 100% AODA compliance. Tell it as a rejected option, or change the claim?
+- Is there an older notice to show as the "before"? None is in the repo or the Figma file.
+- What belongs in the empty research boxes?
+- `main-site/dedupe-adobe-fonts` (one local commit, loads Adobe Fonts once): push it or drop it?
+- Delete the old font tester `src/components/ui/font-playground.tsx`? Typography projects without a story still use it.
 
 ## Read these first (max 8)
 - AGENTS.md
-- docs/plans/branch-merge-roadmap.md (its status table still shows MR 007 as an open PR; it is merged)
-- docs/mrs/002-home-grid-redesign.md
 - last 3 entries of docs/LOG.md
+- docs/mrs/030-story-details.md
+- src/features/story/espacio-ideal/index.tsx, src/features/story/Telling.tsx, src/features/story/story.css
+- docs/plans/experience-redesign.md on branch `main-site/redesign-plan` (newer than on `main`; bring it along)
 
 ## Risks and traps
-- Not verified: the home-grid readout on a real phone; the scrubber and bug fixes were opened only on `/projects/1` and `/projects/9` (the other 12 share the template); the empty-heatmap and image-from-cache fixes were not exercised.
-- GitHub ignores the `docs/LOG.md` union merge: if a PR conflicts only there, merge main into the branch locally.
-- A stale `node_modules` fails `scripts/check.sh` on `three` imports: run `npm ci` first.
-- Two old clones are in `~/.Trash` (`sagomade-website-home-20261218`, `sagomade-website-sago-made-20261218`); empty the Trash when sure. `~/Desktop/sagomade-retro-work` still holds `sago-ui` (a separate repo) and `tools/`: not this project, untouched.
-- Vercel CLI 69.5.0 is installed but not logged in.
+- The photos show names, phone numbers and emails on the notices. Do not retype them into code, and do not rebuild the QR code.
+- `src/index.css` has an unlayered `img { height: auto }` that beats Tailwind's `h-full`; stories override it in `story.css`.
+- Inside a page use `cqh`, not `svh`: a page can be a small window.
+- Safari on iOS 18 has no `text-wrap: pretty`; `tie.ts` prevents widows.
+- `git add` new files before `scripts/check.sh`, or the privacy scan misses them.
+- Not tested: a real phone or tablet, Safari on a Mac, Firefox.
+- `docs/LOG.md` is over 900 lines; the rule is about 400. Archive at the next cleanup.
 
 ## Recommended model and effort for the next session
-- sonnet, medium: planning one small MR. Step up to opus, high if the owner picks the `src/` reorganisation (touches well over 10 files, no tests).
+- opus, high: a new visual idea, hover and motion work, more than 10 files. Step down to sonnet, medium once the direction is approved and the brief is written.
 
 ## Starter prompt
 ```text

@@ -1,6 +1,6 @@
 # MR 030: Details of the Espacio Ideal story
 
-**Status:** pushed for review · **Branch:** `main-site/story-details`
+**Status:** merged as `f58b69e` (PR 28), live 2027-01-01 · **Branch:** `main-site/story-details`
 **PR title:** Espacio Ideal: every chapter shows its proof, an impact dashboard, a glass edge
 **Written and built by:** orchestrator (Claude Code) · **Base:** `main` at `d617a6b` (PR 27)
 

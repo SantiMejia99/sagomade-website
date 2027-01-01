@@ -126,6 +126,13 @@ Wrote `docs/plans/experience-redesign.md` (proposal, not approved).
 **Open:** Audit findings for MR 009: the Impact pop-ups show the Research text (`projects-page.tsx`); project 7 shows the wine project's Problem and Process images (owner to supply); projects 13 and 14 share one Research pop-up text; the 404 page image is broken; `/placeholder.svg` is missing; nothing links to `/contact`; "Campaig" typo in project 7's category; dead scripts, images, CSS and data fields; 10 dev-only `npm audit` findings.
 SEO MR: per-page titles and descriptions, link previews, `robots.txt`, sitemap, real 404 status.
 
+## 2026-12-28 · orchestrator (Claude Code) · MR 008 merged, About and loading added to the plan
+**Asked:** Merge PR 10; plan better About widgets (in the spirit of Paul Rand) and a consistent loading experience. Show previews on localhost before pushing.
+**Did:** Squash-merged PR 10 (`6000ee3`) and checked the live site: scripts, pages, cache headers and the `/assets/` 404 are right. Live Lighthouse, same samples as the baseline:
+home mobile median 90 to 92, project 1 mobile 86 to 90, project 1 desktop 86 to 99 (layout shift 0.252 to 0). Added sections 6 and 7 to `docs/plans/experience-redesign.md`.
+Three sessions started by the owner: MR 009 content cleanup, windows prototype, galaxy home prototype.
+**Decisions:** Owner rule: preview on localhost before any push.
+**Open:** A missing image or video still returns the home page with a one-day cache header (fix with the real 404 in the SEO MR). The About calendar opens on empty months. The design log names clients in public text: owner to confirm that is fine.
 ## 2026-12-28 · Builder (Claude Code) · Galaxy prototype brought up to main (local only)
 **Asked:** Merge main after PR 10, re-check the prototype against the plan, measure again.
 **Did:** `git merge origin/main` (`6000ee3`), no conflicts. The merged plan is identical to the copy the prototype was built from. `scripts/check.sh` -> all passed; the 18 browser checks passed again.
@@ -381,6 +388,15 @@ reachable, as in the prototype.
 `scripts/check.sh`: `privacy check: clean (560 files, all)`, `all passed (no tests exist)`.
 **Open:** Not pushed; the owner looks on localhost first. Not checked in Safari, Firefox or on a real phone.
 
+## 2026-12-29 · orchestrator (Claude Code) · MR 023 merged and live
+**Asked:** Owner: "Push it", then "Merge when it passes" (PR 17).
+**Did:** Vercel's check passed; squash-merged PR 17 (`ab1d669`). The deployment succeeded.
+**Checked:** www.sagomade.com/about in Chrome at 375, 768 and 1440 px: no sideways scroll, nothing cut off, clean console; mouse, touch and keyboard pass; projects open and Back returns.
+Lighthouse on the live page: mobile 93 and 90 (one run of the old page: 87), desktop 99, accessibility 100, best practices 100, layout shift 0. SEO 82: no page description, no `robots.txt`.
+Mobile LCP 2.9 and 3.1 s (old page 3.6 s). Page weight 526 KB (old page 435 KB).
+**Decisions:** MR 020 (`main-site/about-widgets`) is superseded by MR 023 and will not be pushed.
+**Open:** Not checked in Safari, Firefox or on a real phone. `react-day-picker` is unused; remove the package in a later MR. The SEO points are fixed on `main-site/seo-sharing` (MR 021), local, waiting for the
+owner's OK on the wording. Also local: `main-site/project-loading` (MR 019, needs PR 15 first) and `main-site/pr-checks` (MR 022). PR 15 (new home) conflicts with `main`.
 ## 2026-12-29 · orchestrator (Claude Code) · MR 021: brought up to date, shown to the owner
 **Asked:** Owner: "Show me", on seeing the search and sharing update on localhost.
 **Did:** Merged `main` (new shell, MR 023) into the branch; one conflict, the imports in `Layout.tsx`. New wording in `src/lib/page-meta.ts`: the home title and description name the owner, and
@@ -390,6 +406,13 @@ The tab title follows tiles, search, the dock, Back and Forward. With motion red
 `scripts/check.sh`: `privacy check: clean (580 files, all)`, `all passed (no tests exist)`.
 **Open:** Not pushed; the owner has to approve the wording. The Vercel preview has to prove the real 404s. Addresses are case sensitive now: `/About` answers 404.
 
+## 2026-12-29 · orchestrator (Claude Code) · MR 021 merged and live
+**Asked:** Owner: "Push it", then "Merge it" (PR 18).
+**Did:** Tested the Vercel preview (48 addresses, all as intended), squash-merged PR 18 (`60e0ffb`). The deployment succeeded.
+**Checked:** www.sagomade.com: 17 addresses with a unique title, description, canonical address and share picture; unknown pages, project ids and media answer 404; the tab title follows navigation.
+Lighthouse SEO 100 on `/`, `/about` and `/projects/12` (About was 82).
+**Open:** Project 3's text still reads "felt intentional and beautifully"; the owner has not decided. Its description shows it in previews. Local and not pushed: MR 019 (needs PR 15) and MR 022.
+PR 15 (new home) conflicts with `main`.
 ## 2026-12-29 · orchestrator (Claude Code) · New home (PR 15) fitted to the live site
 **Asked:** Owner: "Yes, show me", on fitting the new home to the live site and seeing it on localhost.
 **Did:** Merged `main` (header, About, search and sharing) into the new home. Three things that did not fit are fixed: the logo pressed while already home zooms back out again (`Shell.tsx` ignored
@@ -402,6 +425,13 @@ the 3D code (4.7 s). Download 1.8 MB, today's home 5.5 to 6.7 MB.
 **Open:** Not pushed; the owner looks on localhost first. Safari and a real phone were checked before this merge, not after. `infinite-playground-grid.tsx` and `typing-animation.tsx` have no user left; remove them after
 this lands.
 
+## 2026-12-30 · orchestrator (Claude Code) · New home merged and live (PR 15)
+**Asked:** Owner: "Push it", then, after trying the preview, "I tried it, merge".
+**Did:** Pushed the version fitted to the header, tested the Vercel preview, squash-merged PR 15 (`725fea8`). The deployment succeeded.
+**Checked:** www.sagomade.com in Chrome: boot screen, zoom, logo, scroll, search, projects and Back, dock, phone touch and reduced motion all pass; 17 addresses keep their own title and picture; About works.
+Lighthouse on the live home: mobile 85 and 83, desktop 99; accessibility, best practices and SEO 100. Mobile LCP 4.0 and 4.2 s, the hint line that arrives with the 3D code.
+**Open:** `infinite-playground-grid.tsx`, `typing-animation.tsx` and the `react-day-picker` package have no user left; remove them in one small MR. MR 019 (project loading, local) can now be fitted to `main`. MR 022 is
+local too. Project 3's text still reads "intentional and beautifully".
 ## 2026-12-30 · orchestrator (Claude Code) · MR 019: loading screen fitted to the live site
 **Asked:** Owner: "Yes, show me", on fitting the project loading screen to the live site and seeing it on localhost.
 **Did:** Merged `main` (header, About, search and sharing, new home) into the branch. `PageSlot` sits inside `Shell` and `LoadingScreen` after it; the boot screen still tells the header when it is up;
@@ -447,6 +477,12 @@ Match Point's client is not named anywhere.
 **Open:** Not checked in Safari, Firefox or on a real phone. The last measurements ran at 30 frames a second, because the computer was saving battery. The search description of About still says "I make typefaces, packaging, books, brands
 and websites", the old opening line; new wording is the owner's to choose.
 
+## 2026-12-30 · orchestrator (Claude Code) · Loading screen and About with his products are live
+**Asked:** Owner: "Merge both" (PR 20, loading screen, and PR 21, About).
+**Did:** PR 20 was already merged from the owner's account when this session got to it (`ce16d67`). Merged `main` into `main-site/about-builds`, ran `scripts/check.sh` (`all passed (no tests exist)`), waited for
+Vercel on that exact version, then squash-merged PR 21 as `8b6ef16`.
+**Checked:** On www.sagomade.com in Chrome: About shows the new sentence and games, an arrow key takes over a game, a word opens its project through the loading screen, Back returns, no page errors.
+**Open:** Safari, Firefox and a real phone. About's search description still has the old opening line. The windows work continues from `main`.
 ## 2026-12-30 · orchestrator (Claude Code) · MR 026: remove what the old home left behind
 **Asked:** Owner: "Yes, clean up", on removing the leftover files and packages.
 **Did:** Looked for every file in `src` that the entry cannot reach and every package nothing imports. Removed the old home grid (4 files), `typing-animation.tsx`, `gsap` and `react-day-picker`. In shared files, removed the
@@ -457,6 +493,11 @@ version. The home's readout types the same text. No page errors. `scripts/check.
 gain is less code, not speed. `src/features/retro/` stays, with `@react-three/fiber` and `@fontsource-variable/geist`, which only it needs.
 **Open:** What to do with the retro intro scene.
 
+## 2026-12-30 · orchestrator (Claude Code) · The clean-up is live
+**Asked:** Owner: "Merge it" (PR 22).
+**Did:** Waited for Vercel on the branch, squash-merged PR 22 as `9aae159`, waited for the live deployment.
+**Checked:** On www.sagomade.com in Chrome: the home readout types its text in Geist Mono, `gridLayoutSeed` is no longer stored, About, its games, the loading screen and Back work, no page errors.
+**Open:** What to do with the retro intro scene. Next in the plan: pages over the home (own session, in progress), then one pilot project as a story.
 ## 2026-12-30 · builder (Claude Code) · MR 024: brought up to date with the new About page
 **Asked:** The audit session reported that PR 21 (About) and PR 22 (clean-up) are on `main`.
 **Did:** Merged `main` (`9aae159`) into the branch. One conflict: the old home grid, removed on `main`, stays removed. Escape now reaches a page before the shell (`Shell.tsx` always listens last), and the About
@@ -586,6 +627,11 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 **Did:** `scripts/check.sh: all passed` on top of `edf80de`; pushed `main-site/story-espacio-ideal` and opened the pull request.
 **Open:** The owner tries the preview on a phone and says when to merge. Then: remove `font-playground.tsx` if the owner agrees, and choose the next project.
 
+## 2026-12-31 · orchestrator (Claude Code) · PR 25 merged: Espacio Ideal is live
+**Asked:** Owner: "Merge it".
+**Did:** Squash-merged PR 25 (`bca960a`) with its head unchanged since the owner's review and Vercel green.
+**Checked:** On www.sagomade.com: `/`, `/about` and projects 1, 2, 3 and 14 answer 200; `/projects/2` shows the new opening, 7 chapters and 24 phrases, no broken picture, no sideways scroll.
+**Open:** Not tried on a real phone, Safari on a Mac or Firefox. The owner chooses the next project. `src/components/ui/font-playground.tsx` is shown nowhere; remove it if the owner agrees. The page-fitting part of the windows work was waiting for this merge.
 ## 2026-12-31 · orchestrator (Claude Code) · MR 030: details of the Espacio Ideal story
 **Asked:** Owner: remove the chapter sidebar on tablet and phone; make hovering the words "doable" and "intentional", with content that is "great and in style"; tighten the details of the page before the next project.
 **Did:** (1) Chapter rail only from 1024 px and only with a mouse, on every project; phones got narrower margins back (20 px).
@@ -803,3 +849,11 @@ right after the release found no buttons after 6 seconds; three more loads were 
 **Did:** Merged `main` (`d617a6b`, PR 27). Two conflicts, in `Telling.tsx` and `telling.css`: kept the picture cards of this branch and the rule from PR 27 that a picture stays inside its window. The playground now measures `cqh`, so it fits a small window too (543 of 632 px), which the entry above still lists as open.
 **Checked:** `scripts/check.sh: all passed`, 34 tests. Playground at 11 screen sizes and in a window; phrases, widows and page widths again.
 **Open:** The owner tries the preview and says when to merge.
+
+## 2027-01-01 · orchestrator (Claude Code) · PR 28 merged: MR 030 is live, handoff for the next story
+**Asked:** Owner: "Merge it, we can archive any sessions we're done with, run handoff though for context, let's continue with next project".
+**Did:** Squash-merged PR 28 as `f58b69e` after Vercel's check passed. Archived four finished sessions of this project (Safari video fix, MR 009, windows, galaxy home). The "Website fonts" session stays open: its commit on `main-site/dedupe-adobe-fonts` waits for the owner. Rewrote `docs/handoff/next.md`, which was still from 2026-12-18. Added the log entries that were only on `main-site/redesign-plan`.
+**Checked:** Live site in Chrome: `/`, `/about`, `/projects/1` and `/projects/2` answer 200; the playground fits at 11 screen sizes; the other 13 projects load with no page errors, missing images or sideways scroll; hover pictures open and close.
+**Found for the next story (Consultation notice, project 1):** the Figma frame for its research (`369:314`) holds five empty boxes. In the picture of the four versions (`weston-notice-4`) the white text on the green version measures 2.61 to 1; WCAG AA asks 4.5 for text this small. The article says "100% AODA compliance", so the owner has to decide how to tell it.
+**Decisions:** Next story is Consultation notice: recommended to the owner, who answered "let's continue with next project".
+**Open:** A real phone, Safari on a Mac and Firefox are untested. This log is far past 400 lines; move older entries to `docs/log-archive/` in the next cleanup. `docs/plans/experience-redesign.md` has newer text on `main-site/redesign-plan`; take it into the next pull request.

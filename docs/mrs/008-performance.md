@@ -1,6 +1,6 @@
 # MR 008: Faster pages with the same look
 
-**Status:** PR open · **Branch:** `main-site/performance` · **PR title:** Serve right-sized images, fix the project-page layout shift, cache static files
+**Status:** merged (PR 10) · **Branch:** `main-site/performance` · **PR title:** Serve right-sized images, fix the project-page layout shift, cache static files
 **Written by:** orchestrator · **Built by:** implementer agent
 
 ## Goal
@@ -57,4 +57,4 @@ scripts/check.sh
   898 to 425 KB), project 1 desktop 84 to 99 (layout shift 0.252 to 0, 3,124 to 618 KB), home mobile 89 to 94 (LCP 3.5 to 2.8 s).
 - Screenshots of projects 1, 2, 5, 8, 11, 13 at 1350 and 412 px: 120 image boxes compared, none moved by more than 1 px; page heights differ by 0 to 2 px (rounding).
   At 412 px, 54 of 60 images used the 800 copy (the other 6 are the logo).
-- Headers and the `/assets/` 404 can only be confirmed on Vercel: check on the preview.
+- Confirmed on the live site after the merge: cache headers are right and a missing `/assets/` file is a 404.
