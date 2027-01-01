@@ -351,7 +351,11 @@ export default function Specimen() {
       </div>
 
       <footer>
-        <p>{empty ? 'Type a word' : 'Click the letters and type'}</p>
+        <p>
+          {empty
+            ? 'Type a word'
+            : `${window.matchMedia('(hover: hover)').matches ? 'Click' : 'Tap'} the letters and type`}
+        </p>
         <PageButton onClick={() => setPaper(!paper)}>{paper ? 'On black' : 'On paper'}</PageButton>
         <PageButton
           onClick={() => {

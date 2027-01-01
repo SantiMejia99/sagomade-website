@@ -46,7 +46,7 @@ export default function EspacioIdeal({ project }: { project: StoryProject }) {
           return (
             <div key={name} data-wide={i >= facts.length || undefined}>
               <dt>{name}</dt>
-              <dd>{tie(value.join(':').trim().replace(' /', '\u00a0/'))}</dd>
+              <dd>{tie(value.join(':').trim().replace(/\.$/, '').replace(' /', '\u00a0/'))}</dd>
             </div>
           );
         })}

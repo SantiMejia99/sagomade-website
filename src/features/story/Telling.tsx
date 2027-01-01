@@ -14,9 +14,9 @@ import { prefersStill, usePicked } from '@/features/about/hooks';
 import { tailOf } from './tie';
 
 /** How the letters of a word move while its picture is out (telling.css). */
-export type Move = 'wave' | 'shake' | 'stretch' | 'settle' | 'tip' | 'heavy' | 'flip' | 'type' | 'light';
-/** What comes out of a phrase when somebody points at it. */
-export type Picture = { move: Move; show: ReactNode };
+export type Move = 'wave' | 'shake' | 'stretch' | 'settle' | 'tip' | 'heavy' | 'flip' | 'light';
+/** What comes out of a phrase when somebody points at it: a picture and a line about it. Only words that name a movement move. */
+export type Picture = { show: ReactNode; says: string; move?: Move };
 export type Pictures = Record<string, Picture>;
 
 /** A stretch of the text: plain, bold, or a phrase with a picture. */
@@ -28,8 +28,11 @@ const NAMED = /^<strong>(.*?):?<\/strong>:?\s*(.*)$/s;
 /** Every so many ms one of the phrases stirs by itself, so it shows that there is something in them. */
 const STIR = 2600;
 const STIRS = 900;
+/** How long a mouse rests on a phrase before its picture comes, and how long the picture waits for it to come back. */
+const RESTS = 110;
+const LINGERS = 160;
 /** Between a phrase and its picture; and what the picture keeps free at the top, for the logo and the dock. */
-const APART = 14;
+const APART = 10;
 const HEADER = 72;
 
 /** Cuts the texts up. A phrase is marked once, where it is first said. */
@@ -123,23 +126,48 @@ export default function Telling({ texts, named = false, pictures, counted = fals
   const [out, setOut] = useState<number | null>(null);
   if (on !== null && on !== out) setOut(on);
   const { parts, keys } = useMemo(() => cut(texts, named, Object.keys(pictures)), [texts, named, pictures]);
+  /** Where the mouse came in: a phrase over two lines shows its picture at the line it is on. */
+  const came = useRef({ x: 0, y: 0 });
+  const waiting = useRef(0);
+  useEffect(() => () => clearTimeout(waiting.current), []);
+  const pick = (key: number | null, after = 0) => {
+    clearTimeout(waiting.current);
+    if (after) waiting.current = window.setTimeout(() => setOn(key), after);
+    else setOn(key);
+  };
   const phrase = (key: number) => box.current!.querySelector<HTMLElement>(`[data-key="${key}"]`)!;
 
   useLayoutEffect(() => {
     if (on === null) return;
-    const word = phrase(on).getClientRects()[0];
+    const lines = [...phrase(on).getClientRects()];
+    const { x: cx, y: cy } = came.current;
+    const word = lines.find(r => cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) ?? lines[0];
+    const { top } = lines[0];
+    const { bottom } = lines[lines.length - 1];
     const home = box.current!.getBoundingClientRect();
     const { offsetWidth: w, offsetHeight: h, style } = card.current!;
     // Above the phrase; under it where there is no room above.
     const panel = box.current!.closest('[role=dialog] *')?.closest('.overflow-y-auto');
     const ceiling = panel ? panel.getBoundingClientRect().top + 8 : HEADER;
-    const above = word.top - h - APART > ceiling;
+    const above = top - h - APART > ceiling;
     const middle = word.left + word.width / 2 - home.left;
     const x = Math.max(0, Math.min(home.width - w, middle - w / 2));
     style.left = `${x}px`;
-    style.top = `${(above ? word.top - h - APART : word.bottom + APART) - home.top}px`;
-    style.transformOrigin = `${middle - x}px ${above ? h + APART : -APART}px`;
+    style.top = `${(above ? top - h - APART : bottom + APART) - home.top}px`;
+    style.setProperty('--from', above ? '8px' : '-8px');
   }, [on]);
+
+  useEffect(() => {
+    if (on === null) return;
+    // Before anything else hears it: Escape puts the picture away, not the page or the pop-up around it.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOn(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [on, setOn]);
 
   const near = useInView(box, '-10% 0px');
   useEffect(() => {
@@ -174,10 +202,17 @@ export default function Telling({ texts, named = false, pictures, counted = fals
           role='button'
           aria-label={text}
           tabIndex={0}
-          onPointerEnter={e => e.pointerType === 'mouse' && setOn(key)}
-          onPointerLeave={letGo.onPointerLeave}
-          onClick={() => setOn(now => (now === key && !window.matchMedia('(hover: hover)').matches ? null : key))}
-          onFocus={e => e.currentTarget.matches(':focus-visible') && setOn(key)}
+          onPointerEnter={e => {
+            if (e.pointerType !== 'mouse') return;
+            came.current = { x: e.clientX, y: e.clientY };
+            pick(key, RESTS);
+          }}
+          onPointerLeave={e => e.pointerType === 'mouse' && pick(null, LINGERS)}
+          onClick={e => {
+            came.current = { x: e.clientX, y: e.clientY };
+            pick(on === key && !window.matchMedia('(hover: hover)').matches ? null : key);
+          }}
+          onFocus={e => e.currentTarget.matches(':focus-visible') && pick(key)}
           onBlur={letGo.onBlur}
         >
           <Letters text={text} tail={tail} />
@@ -198,7 +233,7 @@ export default function Telling({ texts, named = false, pictures, counted = fals
       ref={box}
       className='tl'
       data-on={on !== null || undefined}
-      onPointerDown={e => !(e.target as Element).closest('.tl-key') && setOn(null)}
+      onPointerDown={e => !(e.target as Element).closest('.tl-key') && pick(null)}
     >
       {parts.map(({ name, pieces, tail }, p) => (
         <div key={p} className='tl-part'>
@@ -218,7 +253,8 @@ export default function Telling({ texts, named = false, pictures, counted = fals
           aria-hidden='true'
           onAnimationEnd={e => e.target === e.currentTarget && on === null && setOut(null)}
         >
-          {pictures[keys[out]].show}
+          <div className='tl-stage'>{pictures[keys[out]].show}</div>
+          <p>{pictures[keys[out]].says}</p>
         </div>
       )}
     </div>

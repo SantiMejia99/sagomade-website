@@ -4,7 +4,7 @@ import glyphs from './glyphs.json';
 type Shape = { w: number; solid: string; stripes: string[] };
 
 /** Where a drawing command starts, from the top of the letter down. */
-const topOf = (d: string) => Number(/^M-?[\d.]+,?(-?[\d.]+)/.exec(d)![1]);
+export const topOf = (d: string) => Number(/^M-?[\d.]+,?(-?[\d.]+)/.exec(d)![1]);
 
 /** Every letter of the font: one solid part and the lines beside it, from the top down. In thousandths of the type size. */
 export const SHAPES: Record<string, Shape> = Object.fromEntries(

@@ -1,6 +1,5 @@
 /* Text in which some phrases move, and show a picture of what they mean. */
 .tl {
-  --paper: #0d0d0d;
   --out: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   display: grid;
@@ -33,7 +32,9 @@
 .tl-key {
   --under: rgb(255 255 255 / 0.55);
   color: #fff;
-  background: linear-gradient(var(--under), var(--under)) 0 94% / 100% 1px no-repeat;
+  /* easier to point at: as high as the line, without moving it */
+  padding-block: 4px;
+  background: linear-gradient(var(--under), var(--under)) 0 94% / 100% 1px no-repeat content-box;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   cursor: default;
@@ -71,37 +72,52 @@
   background-size: 100% 2px;
 }
 
-/* the picture: it grows out of its phrase, and the text behind it makes room, softly */
+/* the picture: a card like those of the figures, with a line about what it shows */
 .tl-picture {
-  --pic: clamp(112px, 30vw, 168px);
+  --pic: 168px;
   position: absolute;
   z-index: 5;
+  width: calc(var(--pic) * 1.5);
+  border: 1px solid #4a4a4a;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #141414;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.55);
   color: #fff;
   pointer-events: none;
-  animation: tl-out 0.45s var(--out);
+  animation: tl-out 0.28s var(--out);
 }
 .tl-picture::before {
   content: '';
   position: absolute;
-  z-index: -1;
-  inset: -22px -30px;
-  border-radius: 40px;
-  background: var(--paper);
-  filter: blur(16px);
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #808080;
+}
+.tl-stage {
+  height: var(--pic);
+  overflow: hidden;
+}
+.tl .tl-picture p {
+  padding: 9px 14px 10px;
+  border-top: 1px solid #2e2e2e;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #c4c4c4;
 }
 .tl-picture[data-back] {
-  animation: tl-back 0.2s ease-in forwards;
+  animation: tl-back 0.16s ease-in forwards;
 }
 @keyframes tl-out {
   from {
     opacity: 0;
-    transform: scale(0.15);
+    transform: translateY(var(--from, 8px));
   }
 }
 @keyframes tl-back {
   to {
     opacity: 0;
-    transform: scale(0.15);
   }
 }
 
@@ -187,7 +203,7 @@
 .tl .tl-key[data-on][data-move='flip'] .tl-whole {
   color: #0d0d0d;
   background: #fff;
-  box-shadow: 0 0 0 0.1em #fff;
+  box-shadow: 0 0 0 0.16em #fff;
   animation: tl-flip 2.4s steps(1) infinite;
 }
 @keyframes tl-flip {
@@ -195,14 +211,6 @@
     color: #fff;
     background: transparent;
     box-shadow: none;
-  }
-}
-.tl-key[data-on][data-move='type'] i {
-  animation: tl-type 0.05s calc(var(--i) * 18ms) backwards;
-}
-@keyframes tl-type {
-  from {
-    opacity: 0;
   }
 }
 .tl-key[data-on][data-move='light'] i {
@@ -220,7 +228,6 @@
 }
 /* in a pop-up */
 [role='dialog'] .tl {
-  --paper: #1a1a1a;
   gap: 24px;
 }
 @media (prefers-reduced-motion: reduce) {

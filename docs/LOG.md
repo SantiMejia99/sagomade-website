@@ -509,3 +509,13 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 **Asked:** Owner: "Push it".
 **Did:** `scripts/check.sh: all passed` on top of `edf80de`; pushed `main-site/story-espacio-ideal` and opened the pull request.
 **Open:** The owner tries the preview on a phone and says when to merge. Then: remove `font-playground.tsx` if the owner agrees, and choose the next project.
+
+## 2026-12-31 · orchestrator (Claude Code) · MR 030: details of the Espacio Ideal story
+**Asked:** Owner: remove the chapter sidebar on tablet and phone; make hovering the words "doable" and "intentional", with content that is "great and in style"; tighten the details of the page before the next project.
+**Did:** (1) Chapter rail only from 1024 px and only with a mouse, on every project; phones got narrower margins back (20 px).
+(2) `Telling.tsx`: a picture comes after 110 ms of rest and waits 160 ms before it leaves; it opens at the line the mouse is on; phrases fill the height of their line; Escape closes the picture first.
+(3) `pictures.tsx`, `scenes.css`: 24 phrases, 24 different pictures (7 were used twice), in one card like those of the Research figure, each with a short line. Only words that name a movement still move.
+(4) Project details on the four columns of the chapters, two columns on tablets; problems start at one height; "Tap" on touch screens; a stray full stop gone.
+**Checked:** Chrome 340 to 1920 px: widows 0, no sideways scroll, 60 fps, reduced motion, keyboard, pop-ups, touch at 390, 820, 1180 and 1366 px. Other 13 projects as on `main`. iPhone Safari (simulator): text and two pictures, one with an SVG filter.
+**Decisions:** Tablets are told apart by their touch screen, not their width: an iPad on its side is as wide as a laptop.
+**Open:** Not pushed; the owner looks first. Not tested: a real phone or tablet, Safari on a Mac, Firefox.
