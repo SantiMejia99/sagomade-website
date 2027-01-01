@@ -10,6 +10,7 @@
 }
 
 .shell-root,
+.shell-titlebar,
 .shell-search {
   --shell-ink: #f4efe9;
   --shell-void: #0d0d0d;
@@ -20,7 +21,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.shell-root :focus-visible {
+:is(.shell-root, .shell-titlebar) :focus-visible {
   outline: 2px solid var(--shell-ink);
   outline-offset: -2px;
 }
@@ -302,4 +303,195 @@
 
 .shell-page-body {
   position: relative;
+}
+
+/* ── A page as a small window ──
+   --window goes from 0, the whole screen, to 1. Place and size come from use-window-frame.ts. */
+
+/* Not handed down to the page inside, which would set the style of everything in it again for every frame. */
+@property --window {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --corner {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.shell-page[data-framed] > *,
+.shell-titlebar > * {
+  --window: inherit;
+  --corner: inherit;
+}
+
+.shell-page[data-framed] {
+  --corner: calc(var(--window, 1) * 16px);
+
+  position: fixed;
+  inset: 0 auto auto 0;
+  min-height: 0;
+  overflow: visible; /* the edges to resize it by reach a little outside */
+  border-radius: var(--corner);
+  box-shadow:
+    0 0 0 1px rgb(244 239 233 / 0.14),
+    0 24px 64px -12px rgb(0 0 0 / 0.9);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.shell-titlebar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: calc(var(--window, 1) * 48px);
+  padding-right: 4px;
+  overflow: hidden;
+  border-radius: var(--corner) var(--corner) 0 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shell-page:not([data-front]) > .shell-titlebar {
+  opacity: 0.5;
+}
+
+.shell-handle {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: transparent;
+  color: var(--shell-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+}
+
+.shell-handle:active {
+  cursor: grabbing;
+}
+
+/* The transform makes this what the page's fixed parts (section rail, blur) hold to. It is outside of what scrolls, so
+   they stay where they are. */
+.shell-page[data-framed] > .shell-page-view {
+  position: absolute;
+  inset: calc(var(--window, 1) * 48px) 0 0;
+  overflow: clip;
+  border-radius: 0 0 var(--corner) var(--corner);
+  background: #0d0d0d; /* for the blur at the bottom, which sees no further than this */
+  transform: translateZ(0);
+}
+
+.shell-page[data-framed] .shell-page-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(244 239 233 / 0.25) transparent;
+}
+
+/* The section rail and the blur at the bottom belong to one of the two shapes. They rest on the way, and come back gently. */
+.shell-page-view :is(aside.fixed, .gradient-blur, .gradient-blur > div) {
+  transition: opacity 0.25s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.shell-page-view[data-changing] :is(aside.fixed, .gradient-blur) {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+/* In a window a plain fade: Chrome loses the soft edges of the blur inside round corners, and it costs a lot. */
+.shell-page[data-framed] .gradient-blur {
+  background: linear-gradient(transparent, #0d0d0d);
+}
+
+.shell-page[data-framed] .gradient-blur > div {
+  display: none;
+}
+
+/* Drawn once and only scaled while it goes from one shape to the other. */
+.shell-page-view[data-changing] > .shell-page-scroll {
+  will-change: transform;
+}
+
+/* A window needs no room at its top for the logo and dock. */
+.shell-page-view[data-small] .shell-page-body {
+  margin-top: -56px;
+}
+
+/* Its columns follow every pixel of a resize instead of jumping from one width to the next. */
+.shell-page-view[data-small] .page-column {
+  max-width: none;
+  padding-inline: clamp(16px, 10cqi - 40px, 96px);
+}
+
+.shell-page[data-framed] .boot-load[data-in-page] .boot-text {
+  padding-top: 32px;
+}
+
+.shell-edge {
+  --long: 14px; /* leaves the corners free */
+
+  position: absolute;
+  touch-action: none;
+}
+
+.shell-edge:is([data-side='n'], [data-side='s']) {
+  right: var(--long);
+  left: var(--long);
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.shell-edge:is([data-side='e'], [data-side='w']) {
+  top: var(--long);
+  bottom: var(--long);
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.shell-edge:is([data-side='ne'], [data-side='sw']) {
+  width: 20px;
+  height: 20px;
+  cursor: nesw-resize;
+}
+
+.shell-edge:is([data-side='nw'], [data-side='se']) {
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+}
+
+.shell-edge[data-side*='n'] {
+  top: -6px;
+}
+
+.shell-edge[data-side*='s'] {
+  bottom: -6px;
+}
+
+.shell-edge[data-side$='e'] {
+  right: -6px;
+}
+
+.shell-edge[data-side$='w'] {
+  left: -6px;
 }

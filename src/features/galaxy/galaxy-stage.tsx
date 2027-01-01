@@ -18,12 +18,14 @@ export type StageProps = {
   paused: boolean;
   /** No page is in front of it. */
   front: boolean;
+  /** A small window lies over it, so it does not answer every move of the pointer. */
+  calm: boolean;
   /** Goes up each time the logo is pressed while the home is in front already. */
   presses: number;
 };
 
 /** The canvas and the few controls around it. React renders only when the view changes, never per frame. */
-export default function GalaxyStage({ onOpen, onFail, lit, paused, front, presses }: StageProps) {
+export default function GalaxyStage({ onOpen, onFail, lit, paused, front, calm, presses }: StageProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GalaxyEngine | null>(null);
   const [view, setView] = useState(START);
@@ -75,11 +77,11 @@ export default function GalaxyStage({ onOpen, onFail, lit, paused, front, presse
     };
   }, [onFail, build]);
 
-  // Dark while the site boots; the projects come up as the boot screen opens.
-  useEffect(() => {
+  useLayoutEffect(() => engineRef.current?.setCalm(calm), [calm, build]);
+  // Dark while the site boots; the projects come up as the boot screen opens. Before the first drawing that is seen.
+  useLayoutEffect(() => {
     if (lit) engineRef.current?.wake();
   }, [lit, build]);
-
   useLayoutEffect(() => engineRef.current?.setPaused(paused), [paused, build]);
   useLayoutEffect(() => engineRef.current?.setFront(front), [front, build]);
 

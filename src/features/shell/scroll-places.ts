@@ -2,11 +2,15 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { getPageStatus, onPageStatus } from '@/components/page-loading';
 import { HOME } from './pages-state';
 
-// Every page scrolls the document, one at a time. Where each was is kept here, and put back before it is seen again.
+// Every full page scrolls the document, one at a time, and a window scrolls by itself. Where each was is kept here, and put back before it is seen again.
 
 const places = new Map<string, number>();
 
 export const placeOf = (path: string) => places.get(path) ?? 0;
+/** For a page that is not the document's to scroll. */
+export const keepPlace = (path: string, top: number) => {
+  if (isThere(path)) places.set(path, Math.max(0, top));
+};
 export const forgetPlace = (path: string) => void places.delete(path);
 
 const isThere = (path: string) => path === HOME || getPageStatus(path).page === 'ready';

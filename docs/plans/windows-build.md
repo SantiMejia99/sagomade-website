@@ -37,7 +37,7 @@ step 5 is merged.
 - Replaces `NavigationMenu.tsx`: hairline corners, small logo with Swap, dock with About and Search, Cmd/Ctrl + K. Pages still open as they do today.
 - **Done when:** every page is reachable by mouse, touch and keyboard, and nothing hides behind the corners at 375 px.
 
-### 3. One button style (small, visible): brief `docs/mrs/027-button-style.md`, approved 2026-12-31
+### 3. One button style (merged 2026-12-31, PR 24): brief `docs/mrs/027-button-style.md`
 - The buttons in the project pages, their pop-ups and the typeface tester share one component. The owner replaced the prototype's stripes: a thin outline at
   rest, and pixels that come from it and build the button on hover.
 
@@ -51,7 +51,7 @@ The brief replaces two points below: the front page keeps scrolling the document
 - **Done when:** every row of the address table works, also on a real iPhone and Android phone, where pages now scroll inside the shell
   (check the address bar, back swipe and pull to refresh).
 
-### 5. Small windows (medium, visible, desktop only)
+### 5. Small windows (medium, visible, desktop only): brief `docs/mrs/029-small-windows.md`, approved 2026-12-31
 - Shrink, drag, resize, stacking and the keyboard controls from the prototype. Then delete `/lab/windows` and what is unused.
 
 Steps 1 to 3 are useful even if the rest is never built. Steps 4 and 5 can each be undone by reverting one PR.

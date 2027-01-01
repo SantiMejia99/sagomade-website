@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { hash01, VOID } from '@/components/playground/void-config';
+import { whenIdle } from '@/lib/when-idle';
 import { ClipPool } from './clips';
 import { GALAXY } from './config';
 import { CELL_H, CELL_W, cellX, cellY, CLIP_ASPECT, nearestCopy, projectAt, type Cell } from './layout';
@@ -117,7 +118,14 @@ export class GalaxyEngine {
   /** A project was opened: the view flies toward it while its page comes in, and is put back once it is covered. */
   private opening = false;
   private front = true;
+  private calm = false;
   private paused = false;
+  private disposed = false;
+  /** The next frame is drawn in any case. */
+  private due = true;
+  /** The pointer is on the home itself, not on a window over it. */
+  private near = false;
+  private usedAt = 0;
 
   private readonly cleanups: (() => void)[] = [];
   private readout: HTMLElement | null = null;
@@ -146,7 +154,8 @@ export class GalaxyEngine {
     const anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     this.clips = new ClipPool(
       galaxyProjects.map(p => p.id),
-      anisotropy
+      anisotropy,
+      texture => this.warm(texture)
     );
     this.cards = this.buildCards();
     this.resize();
@@ -230,6 +239,7 @@ export class GalaxyEngine {
     const { width, height, aspect, focal } = this.rig;
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(width, height, false);
+    this.due = true; // that empties it
     this.shared.uPixel.value = this.pixelRatio;
     this.shared.uAspect.value = aspect;
     this.shared.uFocal.value = focal;
@@ -294,6 +304,7 @@ export class GalaxyEngine {
   setPaused(paused: boolean) {
     if (paused === this.paused) return;
     this.paused = paused;
+    this.usedAt = performance.now();
     if (paused) {
       this.stop();
       this.stopVideos();
@@ -301,6 +312,7 @@ export class GalaxyEngine {
       return;
     }
     // Before it is seen: its size may have changed, which empties it.
+    this.due = true;
     this.start();
     if (this.raf) {
       this.stop();
@@ -319,10 +331,32 @@ export class GalaxyEngine {
     this.rig.lean(0, 0);
   }
 
+  /** Beside a window: it neither leans with the pointer nor dims around what is pointed at. That would be all of the background. */
+  setCalm(calm: boolean) {
+    this.calm = calm;
+    this.near = false;
+    if (calm) this.rig.lean(0, 0);
+  }
+
   private comeBack(atOnce: boolean) {
     if (!this.opening) return;
     this.opening = false;
     if (lastPlace) this.rig.returnTo(lastPlace, atOnce);
+  }
+
+  /** Started behind a page: its pictures are handed to the graphics chip one by one, so it is there at once when it is seen. */
+  private warm(texture: THREE.Texture) {
+    if (!this.paused) return;
+    const cancel = whenIdle(() => {
+      if (this.disposed || !this.paused) return;
+      this.renderer.initTexture(texture);
+      if (!this.clips.clips.every(c => c.ready) || this.drawn.length) return;
+      this.playedAt = performance.now(); // no videos yet
+      this.due = true;
+      this.frame(this.playedAt);
+      this.stop();
+    });
+    this.cleanups.push(cancel);
   }
 
   private stopVideos() {
@@ -332,12 +366,16 @@ export class GalaxyEngine {
 
   private readonly frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame);
+    const { beside, idle, idleAfterMs } = GALAXY.pace;
+    const perSecond = this.calm && !this.near ? beside : now - this.usedAt > idleAfterMs ? idle : Infinity;
     const elapsed = now - this.last;
+    if (elapsed < 1000 / perSecond - 3 && !this.due) return;
     this.last = now;
+    this.due = false;
     // After a stall, carry on from where things were instead of jumping.
     const dt = Math.min(Math.max(this.even(elapsed), 0), 50) / 1000;
     this.time += dt;
-    this.adapt(elapsed);
+    if (perSecond === Infinity) this.adapt(elapsed);
 
     const { rig, shared } = this;
     rig.step(now, dt);
@@ -393,7 +431,7 @@ export class GalaxyEngine {
       else this.opened.set(k, next);
     }
     // Close up, distance does the dimming instead.
-    this.others += ((key && this.rig.level === 0 ? hover.others : 1) - this.others) * ease;
+    this.others += ((key && this.rig.level === 0 && !this.calm ? hover.others : 1) - this.others) * ease;
 
     // In the grid the project turns toward the pointer on it; close up, toward the pointer anywhere.
     const turn = this.turning.value;
@@ -542,7 +580,7 @@ export class GalaxyEngine {
       this.candidateSince = now;
     }
     // A moment's rest first, so crossing the grid does not set everything off; staying on one keeps it.
-    const rested = now - this.candidateSince >= GALAXY.hover.restMs;
+    const rested = now - this.candidateSince >= (this.calm ? GALAXY.hover.calmMs : GALAXY.hover.restMs);
     this.pointed = under && (rested || same(this.candidate, this.pointed)) ? this.candidate : null;
 
     // In the grid the text belongs to the project pointed at; close up, to the one you are at.
@@ -581,6 +619,7 @@ export class GalaxyEngine {
     };
 
     add<PointerEvent>(host, 'pointerdown', e => {
+      this.used();
       if (e.button !== 0 || (e.target as Element).closest('[data-gx-ui]')) return;
       this.lastTouch = e.pointerType === 'touch';
       this.pressed.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -599,8 +638,12 @@ export class GalaxyEngine {
     // Moves only record where the pointer is; the next frame reads it once.
     add<PointerEvent>(window, 'pointermove', e => {
       if (!this.front) return;
-      this.pointer = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
-      if (e.pointerType !== 'touch')
+      // Over a window it points at nothing here, but a drag that started here goes on.
+      const here = this.pressed.size > 0 || host.contains(e.target as Node);
+      if (here) this.used();
+      else this.near = false;
+      this.pointer = e.pointerType === 'touch' || !here ? null : { x: e.clientX, y: e.clientY };
+      if (e.pointerType !== 'touch' && !this.calm)
         this.rig.lean((e.clientX / this.rig.width) * 2 - 1, (e.clientY / this.rig.height) * 2 - 1);
       const p = this.pressed.get(e.pointerId);
       if (!p) return;
@@ -647,6 +690,7 @@ export class GalaxyEngine {
       e => {
         if ((e.target as Element).closest('[data-gx-scroll]')) return;
         e.preventDefault();
+        this.used();
         this.lastTouch = false;
         const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.rig.height : 1;
         const now = performance.now();
@@ -671,6 +715,7 @@ export class GalaxyEngine {
     });
     add<Gesture>(host, 'gesturechange', e => {
       e.preventDefault();
+      this.used();
       if (this.pressed.size) return;
       this.rig.zoomBy(Math.log2(e.scale / scale) * 1.1, e.clientX, e.clientY, performance.now());
       scale = e.scale;
@@ -680,6 +725,7 @@ export class GalaxyEngine {
 
     add<KeyboardEvent>(window, 'keydown', e => {
       if (this.host.closest('[inert]')) return; // search or a page is on top, and the keys are its
+      this.usedAt = performance.now();
       if (e.key === 'Escape') this.out();
       // Arrow keys step through the grid, unless they belong to something else on the page.
       const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -702,6 +748,11 @@ export class GalaxyEngine {
     const observer = new ResizeObserver(() => this.resize());
     observer.observe(host);
     this.cleanups.push(() => observer.disconnect());
+  }
+
+  private used() {
+    this.near = true;
+    this.usedAt = performance.now();
   }
 
   /** A click or tap that was not a drag. */
@@ -730,24 +781,33 @@ export class GalaxyEngine {
 
   /* ── For the controls around the canvas ───────────────────────────────── */
 
-  /** Bring the projects up out of the dark, once. */
+  /** Bring the projects up out of the dark, once. Behind a window they are there already; only what is still loading fades in. */
   wake() {
     if (this.wakeAt[0] < Infinity) return;
+    this.usedAt = performance.now();
+    if (this.calm) {
+      this.wakeAt.fill(this.time);
+      this.cards.forEach(({ mesh }, i) => (mesh.material.uniforms.uReady.value = this.clips.clips[i].ready ? 1 : 0));
+      return;
+    }
     galaxyProjects.forEach((_, i) => (this.wakeAt[i] = this.time + Math.random() * GALAXY.wake));
     if (this.rig.level === 0) this.rig.zoom = 0.3; // they drift back into place as they do
   }
 
   toProject(index: number) {
     this.lastTouch = false;
+    this.usedAt = performance.now();
     const { focus } = this.rig;
     this.rig.flyTo(1, nearestCopy(index, focus.x, focus.y));
   }
 
   in() {
+    this.usedAt = performance.now();
     if (this.rig.level === 0) this.rig.flyTo(1);
   }
 
   out() {
+    this.usedAt = performance.now();
     if (this.rig.level === 1) this.rig.flyTo(0);
   }
 
@@ -763,6 +823,7 @@ export class GalaxyEngine {
   }
 
   dispose() {
+    this.disposed = true;
     this.stop();
     for (const fn of this.cleanups) fn();
     this.clips.dispose();

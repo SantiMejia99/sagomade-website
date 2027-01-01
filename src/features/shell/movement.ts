@@ -1,4 +1,5 @@
 import { PHONE_MAX } from './layout';
+import type { Rect } from './window-rects';
 
 // How a page comes in and goes out: out of what was pressed and into its picture in the dock, or on a phone up from the
 // bottom and down again. Run by the browser itself (transform and opacity only), so a busy page does not make it stutter.
@@ -30,6 +31,8 @@ export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: re
 
 let press: { at: number; spot: Spot } | null = null;
 let byKey = false;
+/** Whether the last thing used was the keyboard. */
+export const isByKey = () => byKey;
 
 /** Moves focus, and shows where it went only to someone using the keyboard. Safari would show it after a tap or swipe too. */
 export function moveFocus(el: HTMLElement | null) {
@@ -64,26 +67,30 @@ export function watchPresses() {
   };
 }
 
-const shrunkTo = ({ x, y, w }: Spot) => {
-  const { innerWidth: width, innerHeight: height } = window;
-  const scale = Math.min(MOVE.largest, Math.max(MOVE.smallest, w / width));
-  return `translate(${x - (width * scale) / 2}px, ${y - (height * scale) / 2}px) scale(${scale})`;
+const shrunkTo = ({ x, y, w }: Spot, page: Rect) => {
+  const scale = Math.min(MOVE.largest, Math.max(MOVE.smallest, w / page.w));
+  return `translate(${x - (page.w * scale) / 2}px, ${y - (page.h * scale) / 2}px) scale(${scale})`;
 };
 
-const closed = () => {
-  const { innerWidth: width, innerHeight: height } = window;
+const closed = (page: Rect) => {
   const rest = (1 - MOVE.closeTo) / 2;
-  return `translate(${width * rest}px, ${height * rest}px) scale(${MOVE.closeTo})`;
+  return `translate(${page.x + page.w * rest}px, ${page.y + page.h * rest}px) scale(${MOVE.closeTo})`;
 };
 
 /** Where an interrupted movement was. */
 export type Shot = { transform: string; opacity: string };
 
+type Move = {
+  way: 'in' | 'minimise' | 'close';
+  path: string;
+  /** Where it lies if it is a window, or null for a full page. */
+  place: Rect | null;
+  from: Shot | null;
+  onDone: () => void;
+};
+
 /** Moves a page in or out, from where it is if it was moving already. Returns what stops it and tells where it got to. */
-export function movePage(
-  el: HTMLElement,
-  { way, path, from, onDone }: { way: 'in' | 'minimise' | 'close'; path: string; from: Shot | null; onDone: () => void }
-): () => Shot {
+export function movePage(el: HTMLElement, { way, path, place, from, onDone }: Move): () => Shot {
   const running: Animation[] = [];
   const run = (frames: Keyframe[], ms: number, easing = 'linear') => {
     const animation = el.animate(frames, { duration: ms, easing, fill: 'both' });
@@ -93,6 +100,8 @@ export function movePage(
   const still = prefersStill();
   const phone = window.innerWidth <= PHONE_MAX;
   const coming = way === 'in';
+  const there = place ? `translate(${place.x}px, ${place.y}px) scale(1)` : 'none';
+  const page = place ?? { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
   let main: Animation;
 
   if (still) {
@@ -109,11 +118,11 @@ export function movePage(
     const button = dockButton(path);
     const pressed = press && performance.now() - press.at < 1500 ? press.spot : null;
     const { ms, ease } = coming ? MOVE.in : button && way === 'minimise' ? MOVE.minimise : MOVE.close;
-    let away = closed();
-    if (coming && (pressed || button)) away = shrunkTo(pressed ?? spotOf(button!));
-    else if (way === 'minimise' && button) away = shrunkTo(spotOf(button));
+    let away = closed(page);
+    if (coming && (pressed || button)) away = shrunkTo(pressed ?? spotOf(button!), page);
+    else if (way === 'minimise' && button) away = shrunkTo(spotOf(button), page);
     main = run(
-      [{ transform: from?.transform ?? (coming ? away : 'none') }, { transform: coming ? 'none' : away }],
+      [{ transform: from?.transform ?? (coming ? away : there) }, { transform: coming ? there : away }],
       ms,
       ease
     );

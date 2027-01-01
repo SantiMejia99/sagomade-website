@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { arrange, land, type Layer } from './layers.ts';
-import { behind, isPage, NO_PAGES, pathOf, visit, type Leave, type Pages } from './pages-state.ts';
+import { behind, isPage, NO_PAGES, pathOf, reshape, visit, type Leave, type Pages } from './pages-state.ts';
 
-// The address table of docs/mrs/024-pages-over-home.md, row by row. Run by scripts/check.sh.
+// The address tables of docs/mrs/024-pages-over-home.md and 029-small-windows.md, row by row. Run by scripts/check.sh.
 
 const IDS = [1, 2, 3];
 const [A, B, C] = ['/projects/1', '/projects/2', '/about'];
@@ -70,7 +70,7 @@ test('back to the home minimises, and forward brings the page back', () => {
 });
 
 test('a shared link opens that page only', () => {
-  assert.deepEqual(opened(B), { front: B, open: [B], recent: [B], up: [B] });
+  assert.deepEqual(opened(B), { front: B, open: [B], recent: [B], up: [B], small: [] });
 });
 
 test('an unknown address is in front without a place in the dock', () => {
@@ -83,6 +83,40 @@ test('an unknown address is in front without a place in the dock', () => {
   assert.equal(behind(opened('/nowhere')), '/');
 });
 
+test('making the front page small or full again keeps its address', () => {
+  const small = reshape(opened(A, B), true);
+  assert.equal(small.front, B);
+  assert.deepEqual(small.small, [B]);
+  assert.equal(reshape(small, true), small);
+  assert.deepEqual(reshape(small, false).small, []);
+  assert.equal(reshape(NO_PAGES, true), NO_PAGES);
+  const nowhere = opened('/nowhere');
+  assert.equal(reshape(nowhere, true), nowhere);
+});
+
+test('a small window has windows and the home behind it, never a full page', () => {
+  const one = reshape(opened(A, B), true);
+  assert.equal(behind(one), '/');
+  const two = reshape(go(one, C), true);
+  assert.deepEqual(two.up, [B, C]);
+  assert.equal(behind(two), B);
+  assert.equal(behind(go(two, B)), C);
+  // A full page over them, put away again, shows them as they were.
+  const full = go(two, A);
+  assert.deepEqual(full.up, [B, C, A]);
+  assert.deepEqual(leave(full, 'minimise').up, [B, C]);
+  assert.equal(leave(full, 'minimise').front, C);
+  // One of them chosen in the dock instead: the full page goes there.
+  assert.deepEqual(go(full, B).up, [C, B]);
+});
+
+test('a small window stays one until it is closed', () => {
+  const small = reshape(opened(A), true);
+  assert.deepEqual(leave(small, 'minimise').small, [A]);
+  assert.deepEqual(go(go(small, '/'), A).small, [A]);
+  assert.deepEqual(go(leave(small, 'close'), A).small, []);
+});
+
 test('one page has one address, whatever its capitals and last slash', () => {
   assert.equal(pathOf('/About/'), '/about');
   assert.equal(pathOf('/'), '/');
@@ -91,7 +125,7 @@ test('one page has one address, whatever its capitals and last slash', () => {
 
 // --- Layers --------------------------------------------------------------------------------------------------------
 
-type Step = { pages: Pages; layers: Layer[] };
+type Step = { pages: Pages; layers: Layer[]; roomy?: boolean };
 const start: Step = { pages: NO_PAGES, layers: [] };
 const step = (
   s: Step,
@@ -102,8 +136,17 @@ const step = (
   const leaving = how !== undefined || pages.front === null;
   return {
     pages,
-    layers: arrange(s.layers, { before: s.pages, after: pages, instant, leaving, opening: 'dark' }),
+    layers: arrange(s.layers, { before: s.pages, after: pages, instant, leaving, opening: 'dark', roomy: true }),
   };
+};
+const shape = (s: Step, toSmall: boolean): Step => {
+  const pages = reshape(s.pages, toSmall);
+  const change = { before: s.pages, after: pages, instant: false, leaving: false, roomy: true } as const;
+  return { pages, layers: arrange(s.layers, { ...change, opening: 'dark' }) };
+};
+const room = (s: Step, roomy: boolean): Step => {
+  const change = { before: s.pages, after: s.pages, instant: true, leaving: false, roomy } as const;
+  return { pages: s.pages, layers: arrange(s.layers, { ...change, opening: 'dark' }) };
 };
 const done = (s: Step, path: string): Step => ({
   ...s,
@@ -152,11 +195,98 @@ test('back and forward change at once', () => {
   assert.deepEqual(at(step(start, C, { instant: true })), { [C]: 'base' });
 });
 
+/** A and B as small windows, B in front. */
+const windows = () => {
+  const a = shape(done(step(start, A), A), true);
+  return shape(done(step(a, B), B), true);
+};
+const over = (s: Step, path: string) => {
+  const z = Math.max(...s.layers.filter(l => l.at !== 'away').map(l => l.z));
+  return s.layers.find(l => l.path === path)!.z === z;
+};
+
+test('a page made small lies over the home, and grows back until it covers it', () => {
+  const small = shape(done(step(start, A), A), true);
+  assert.deepEqual(at(small), { [A]: 'up' });
+  const growing = shape(small, false);
+  assert.deepEqual(at(growing), { [A]: 'grow' });
+  assert.deepEqual(at(shape(growing, true)), { [A]: 'up' });
+  assert.deepEqual(at(done(growing, A)), { [A]: 'base' });
+});
+
+test('windows show together, and a full page hides them once it is there', () => {
+  const two = windows();
+  assert.deepEqual(at(two), { [A]: 'up', [B]: 'up' });
+  const full = step(two, C);
+  assert.deepEqual(at(full), { [A]: 'up', [B]: 'up', [C]: 'in' });
+  const there = done(full, C);
+  assert.deepEqual(at(there), { [A]: 'away', [B]: 'away', [C]: 'base' });
+  const out = step(there, B, { how: 'minimise' });
+  assert.deepEqual(at(out), { [A]: 'up', [B]: 'up', [C]: 'out' });
+  assert.ok(over(out, C));
+  // Growing one of them hides the other as well.
+  assert.deepEqual(at(done(shape(two, false), B)), { [A]: 'away', [B]: 'base' });
+});
+
+test('pressing a window brings it to the front without moving it', () => {
+  const raised = step(windows(), A);
+  assert.deepEqual(at(raised), { [A]: 'up', [B]: 'up' });
+  assert.ok(over(raised, A));
+});
+
+test('a window minimised, closed or brought back moves alone; the logo puts all away', () => {
+  const two = windows();
+  const out = step(two, A, { how: 'minimise' });
+  assert.deepEqual(at(out), { [A]: 'up', [B]: 'out' });
+  assert.deepEqual(at(step(done(out, B), B)), { [A]: 'up', [B]: 'in' });
+  assert.deepEqual(at(done(step(done(out, B), B), B)), { [A]: 'up', [B]: 'up' });
+  assert.deepEqual(at(step(two, '/')), { [A]: 'out', [B]: 'out' });
+});
+
+test('from a full page to a window in the dock: one goes out, the other comes in', () => {
+  const small = done(step(shape(done(step(start, A), A), true), '/'), A);
+  const full = done(step(small, B), B);
+  const back = step(full, A);
+  assert.deepEqual(at(back), { [A]: 'in', [B]: 'out' });
+  assert.ok(over(back, A));
+  assert.deepEqual(at(done(done(back, B), A)), { [A]: 'up', [B]: 'away' });
+});
+
+test('without room for windows the front one is full, and with room they are back', () => {
+  const none = room(windows(), false);
+  assert.deepEqual(at(none), { [A]: 'away', [B]: 'base' });
+  assert.deepEqual(at(room(none, true)), { [A]: 'up', [B]: 'up' });
+});
+
 test('there is never more than one page for the browser to scroll', () => {
-  const moves = [A, B, '/', C, 'minimise', B, 'close', A, '/nowhere', C, 'minimise', 'close', 'minimise'];
-  for (let seed = 0; seed < 64; seed++) {
+  const plain = [A, B, '/', C, 'minimise', B, 'close', A, '/nowhere', C, 'minimise', 'close', 'minimise'];
+  const mixed = [
+    A,
+    'small',
+    B,
+    'small',
+    A,
+    C,
+    B,
+    'full',
+    'small',
+    'minimise',
+    C,
+    'small',
+    '/nowhere',
+    A,
+    'close',
+    C,
+    'full',
+  ];
+  for (let seed = 0; seed < 128; seed++) {
+    const moves = seed < 64 ? plain : mixed;
     let s = start;
     moves.forEach((move, i) => {
+      if (move === 'small' || move === 'full') {
+        s = shape(s, move === 'small');
+        return;
+      }
       const how = move === 'minimise' || move === 'close' ? move : undefined;
       if (how && s.pages.front === null) return;
       s = step(s, how ? behind(s.pages) : move, { how });
@@ -167,6 +297,8 @@ test('there is never more than one page for the browser to scroll', () => {
     });
     for (const l of s.layers) s = { ...s, layers: land(s.layers, l.id) };
     const shown = s.layers.filter(l => l.at !== 'away').map(l => l.path);
-    assert.deepEqual(shown, s.pages.front === null ? [] : [s.pages.front]);
+    const { front, small, up } = s.pages;
+    const expected = front === null ? [] : small.includes(front) ? [...up] : [front];
+    assert.deepEqual(shown.sort(), expected.sort());
   }
 });
