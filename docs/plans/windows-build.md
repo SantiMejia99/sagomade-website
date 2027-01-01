@@ -1,12 +1,12 @@
 # Plan: build the windows, dock and launcher into the site
 
-**Status:** approved by the owner on 2026-12-29, with all six recommendations below. Covers section 1 of `experience-redesign.md`. Each step
+**Status:** all five steps are live since 2027-01-01. Approved by the owner on 2026-12-29, with all six recommendations below. Covers section 1 of `experience-redesign.md`. Each step
 becomes its own brief in `docs/mrs/` and its own PR. The owner sees each one on localhost before anything is pushed.
 
 The design is settled in the prototype (`/lab/windows`, notes in `src/features/windows/NOTES.md`): pages fill the screen, the logo and dock
 grow out of its top corners behind a hairline and shrink at rest, search is last in the dock, hovers use the logo's stripes, and the logo's
-own hover is Swap. The prototype is only on the owner's computer, on the local branch `claude/relaxed-mclean-dbd9d4`. Keep that branch until
-step 5 is merged.
+own hover is Swap. The prototype was never pushed and was deleted on 2027-01-01, after step 5; the owner's computer keeps it in the history of
+the local branch `claude/relaxed-mclean-dbd9d4`.
 
 ## Rule for addresses
 **The address always names the page in front.** `/` means the home is in front. This one rule decides everything else:
@@ -51,7 +51,7 @@ The brief replaces two points below: the front page keeps scrolling the document
 - **Done when:** every row of the address table works, also on a real iPhone and Android phone, where pages now scroll inside the shell
   (check the address bar, back swipe and pull to refresh).
 
-### 5. Small windows (medium, visible, desktop only): brief `docs/mrs/029-small-windows.md`, approved 2026-12-31
+### 5. Small windows (merged 2027-01-01, PRs 26 and 27): brief `docs/mrs/029-small-windows.md`
 - Shrink, drag, resize, stacking and the keyboard controls from the prototype. Then delete `/lab/windows` and what is unused.
 
 Steps 1 to 3 are useful even if the rest is never built. Steps 4 and 5 can each be undone by reverting one PR.

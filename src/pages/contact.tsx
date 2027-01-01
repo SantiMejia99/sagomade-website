@@ -37,7 +37,7 @@ export default function Contact() {
 
   return (
     <PageFrame>
-      <div className='min-h-screen bg-background'>
+      <div className='bg-background'>
         <main className='w-full mx-auto pt-32 pb-16 px-4 max-w-5xl'>
           {/* Hero Section */}
 

@@ -724,7 +724,8 @@ export class GalaxyEngine {
     add(host, 'gestureend', e => e.preventDefault());
 
     add<KeyboardEvent>(window, 'keydown', e => {
-      if (this.host.closest('[inert]')) return; // search or a page is on top, and the keys are its
+      if (e.defaultPrevented || this.host.closest('[inert]')) return; // search or a page is on top, and the keys are its
+      if (document.activeElement?.closest('.shell-page')) return; // or those of the small window that is being used
       this.usedAt = performance.now();
       if (e.key === 'Escape') this.out();
       // Arrow keys step through the grid, unless they belong to something else on the page.

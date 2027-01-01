@@ -153,7 +153,7 @@ export default function TypographyPlayground({ fontWeight = '400' }: { fontWeigh
       {/* Main Text Display Area - The rounded frame */}
       <div className='rounded-[80px] border border-gray-400/30 overflow-hidden'>
         <div
-          className={`min-h-[60vh] flex items-center justify-center p-8 transition-colors duration-300 ${colorMode === 'white' ? 'bg-black' : 'bg-white'}`}
+          className={`min-h-[60cqh] flex items-center justify-center p-8 transition-colors duration-300 ${colorMode === 'white' ? 'bg-black' : 'bg-white'}`}
         >
           <div
             ref={textRef}

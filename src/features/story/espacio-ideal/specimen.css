@@ -4,8 +4,8 @@
   --rule: rgb(255 255 255 / 0.14);
   --text: #fff;
   --soft: #9a9a9a;
-  /* All of it is seen at once: the words above it, the site's own bar and it share one screen. */
-  --high: clamp(500px, min(100svh - 220px, 46cqw), 700px);
+  /* All of it is seen at once: the words above it, the site's own bar and it share one screen, or one window (shell.css). */
+  --high: clamp(500px, min(100cqh - 220px, 46cqw), 700px);
   display: grid;
   overflow: hidden;
   border: 1px solid #2e2e2e;
@@ -19,7 +19,7 @@
 /* the sheet */
 .sp-stage {
   position: relative;
-  height: clamp(176px, 100svh - 436px, 320px);
+  height: clamp(176px, 100cqh - 436px, 320px);
   background: var(--sheet);
   color: var(--text);
   transition:

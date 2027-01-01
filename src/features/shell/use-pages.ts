@@ -5,14 +5,11 @@ import { arrange, land, type Layer, type Opening } from './layers';
 import { prefersStill } from './movement';
 import { behind, HOME, isPage, NO_PAGES, pathOf, reshape, visit, type Leave, type Pages } from './pages-state';
 import { forgetPlace } from './scroll-places';
+import { onResized } from './use-window-frame';
 import { hasRoom } from './window-rects';
 
 const PROJECT_IDS = projectsArray.map(p => p.id);
 
-const onResize = (notify: () => void) => {
-  window.addEventListener('resize', notify);
-  return () => window.removeEventListener('resize', notify);
-};
 const isRoomy = () => hasRoom({ w: window.innerWidth, h: window.innerHeight });
 
 type Shown = { location: unknown; roomy: boolean; pages: Pages; layers: Layer[]; leave?: Leave };
@@ -26,7 +23,7 @@ export function usePages() {
   const type = useNavigationType();
   const navigate = useNavigate();
   const path = pathOf(location.pathname);
-  const roomy = useSyncExternalStore(onResize, isRoomy);
+  const roomy = useSyncExternalStore(onResized, isRoomy);
 
   const [shown, setShown] = useState<Shown>(() => {
     const pages = visit(NO_PAGES, path, known(path));
@@ -85,8 +82,11 @@ export function usePages() {
 
   const { pages } = now;
   const putAway = useCallback(
-    (how: Leave['how']) => {
-      if (pages.front !== null) navigate(behind(pages), { state: { leave: { page: pages.front, how } } });
+    (how: Leave['how'], page = pages.front) => {
+      if (page === null) return;
+      const state = { leave: { page, how } };
+      if (page === pages.front) navigate(behind(pages), { state });
+      else navigate(pages.front ?? HOME, { state, replace: true }); // a window further back: the address stays
     },
     [navigate, pages]
   );

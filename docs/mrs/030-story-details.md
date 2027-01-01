@@ -1,8 +1,8 @@
 # MR 030: Details of the Espacio Ideal story
 
-**Status:** built, the owner looks at it on localhost · **Branch:** `main-site/story-details`
+**Status:** pushed for review · **Branch:** `main-site/story-details`
 **PR title:** Espacio Ideal: every chapter shows its proof, an impact dashboard, a glass edge
-**Written and built by:** orchestrator (Claude Code) · **Base:** `main` at `299065e` (PR 26)
+**Written and built by:** orchestrator (Claude Code) · **Base:** `main` at `d617a6b` (PR 27)
 
 ## Goal
 The last round on the pilot story before the next project. The phrases in the text should be easy and intentional to point at, and

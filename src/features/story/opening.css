@@ -25,7 +25,7 @@
   list-style: none;
 }
 .story-opening > div {
-  max-height: max(320px, 100svh - 160px);
+  max-height: max(320px, 100cqh - 160px); /* of the window, see shell.css */
 }
 @container (width >= 52rem) {
   .story-opening {

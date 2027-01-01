@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useInView } from '@/components/playground/use-in-view';
 import { prefersStill, usePicked } from '@/features/about/hooks';
+import { usePageScroller } from '@/lib/page-scroller';
 import { tailOf } from './tie';
 
 /** How the letters of a word move while its picture is out (telling.css). */
@@ -135,6 +136,7 @@ export default function Telling({ texts, named = false, pictures, counted = fals
     if (after) waiting.current = window.setTimeout(() => setOn(key), after);
     else setOn(key);
   };
+  const scroller = usePageScroller();
   const phrase = (key: number) => box.current!.querySelector<HTMLElement>(`[data-key="${key}"]`)!;
 
   useLayoutEffect(() => {
@@ -148,14 +150,15 @@ export default function Telling({ texts, named = false, pictures, counted = fals
     const { offsetWidth: w, offsetHeight: h, style } = card.current!;
     // Above the phrase; under it where there is no room above.
     const panel = box.current!.closest('[role=dialog] *')?.closest('.overflow-y-auto');
-    const ceiling = panel ? panel.getBoundingClientRect().top + 8 : HEADER;
+    const inside = panel ?? scroller; // the pop-up, or the small window, it must stay in
+    const ceiling = inside ? inside.getBoundingClientRect().top + 8 : HEADER;
     const above = top - h - APART > ceiling;
     const middle = word.left + word.width / 2 - home.left;
     const x = Math.max(0, Math.min(home.width - w, middle - w / 2));
     style.left = `${x}px`;
     style.top = `${(above ? top - h - APART : bottom + APART) - home.top}px`;
     style.setProperty('--from', above ? '8px' : '-8px');
-  }, [on]);
+  }, [on, scroller]);
 
   useEffect(() => {
     if (on === null) return;
