@@ -8,7 +8,6 @@ import {
   type PointerEvent,
 } from 'react';
 import { animate } from 'motion/react';
-import { holdHome, holdHomeFor } from '@/features/galaxy/rest';
 import type { Layer } from './layers';
 import { prefersStill } from './movement';
 import { awayFrom, readingAt, type Reading } from './reading-place';
@@ -145,7 +144,6 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
       put(windowShape(), text);
       return;
     }
-    holdHomeFor(250);
     const stop = run(
       NUDGE,
       t => put(mix(from, windowShape(), t), text),
@@ -229,10 +227,8 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
         scroller!.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
       };
       move(0);
-      const letGo = holdHome();
       const stop = run(CHANGE, move, () => {
         changing.current = null;
-        letGo();
         settle();
         put(to());
         onDone?.();
@@ -241,7 +237,6 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
         stop: () => {
           changing.current = null;
           stop();
-          letGo();
         },
       };
     },
@@ -303,11 +298,10 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
     const save = () => {
       if (changing.current || above.current) return;
       keepPlace(path, scroller.scrollTop);
-      if (small) holdHomeFor(150);
     };
     scroller.addEventListener('scroll', save, { passive: true });
     return () => scroller.removeEventListener('scroll', save);
-  }, [framed, at, path, scroller, small]);
+  }, [framed, at, path, scroller]);
 
   // The browser's own window is resized. Heard first, while the page still has the shape it had.
   useEffect(() => {
@@ -347,7 +341,6 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
     const dy = e.clientY - g.y;
     if (!g.moved && !dx && !dy) return;
     g.moved = true;
-    holdHomeFor(200);
     const { side, from } = g;
     if (!side) put({ rect: fitRect({ ...from, x: from.x + dx, y: from.y + dy }, screenNow()), bar: 1 });
     else put({ rect: resizeRect(from, side, dx, dy, screenNow()), bar: 1 }, g.reading);

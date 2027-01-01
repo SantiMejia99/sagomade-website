@@ -385,14 +385,27 @@
 }
 
 /* The section rail and the blur at the bottom belong to one of the two shapes. They rest on the way, and come back gently. */
-.shell-page-view :is(aside.fixed, .gradient-blur > div) {
+.shell-page-view :is(aside.fixed, .gradient-blur, .gradient-blur > div) {
   transition: opacity 0.25s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
-.shell-page-view[data-changing] :is(aside.fixed, .gradient-blur > div) {
-  visibility: hidden; /* blur that is only see-through still costs */
+.shell-page-view[data-changing] :is(aside.fixed, .gradient-blur) {
+  visibility: hidden;
   opacity: 0;
   transition: none;
+}
+
+/* In a window a plain fade: Chrome loses the soft edges of the blur inside round corners, and it costs a lot. */
+.shell-page[data-framed] .gradient-blur {
+  background: linear-gradient(transparent, #0d0d0d);
+}
+
+.shell-page[data-framed] .gradient-blur > div {
+  display: none;
 }
 
 /* Drawn once and only scaled while it goes from one shape to the other. */

@@ -543,3 +543,14 @@ layouts as on `main`, `scripts/check.sh: all passed`.
 **Checked:** `scripts/check.sh`: all passed. 30 unit tests pass. In a real Chrome window of 2304 x 1296 at 2x and 120 Hz, built site: drag, resize and scroll 180 of 180 frames on a project page; about page resize up to 4 late frames; full again 3 times with 0 missed; graphics chip with a window open 25% (was 71%), home alone 41% (was 67%). No blank frame in the recordings. Behaviour scripts for windows, keyboard, tablet, phone and reduced motion all ok.
 **Decisions:** the home rests during movement again, as the brief says. Text is set anew in the first frame of the movement, so its size steps a little there.
 **Open:** not checked in Safari. Part 3 of brief 029 waits for brief 028. Not pushed.
+
+## 2027-01-01 · Claude Code · Small window: no grey bar, a home that keeps moving, a lighter About
+
+**Asked:** make it as light as possible; the home seemed to stop while a window was moved; a blurred bar showed at the bottom of a window.
+**Did:**
+- The bar was the page's bottom blur, which appears with the section rail once a window is wide enough. Chrome loses the soft edges of masked backdrop blurs inside round corners. In a window it is a plain fade to the page colour now; a full page keeps the blur.
+- The home no longer holds still during movement. It is drawn 30 times a second beside a window, also while that is dragged, resized, scrolled or changes shape (this replaces the hold of the entry before; `galaxy/rest.ts` is gone, `whenIdle` is in `src/lib`).
+- About: its canvases are drawn 60 times a second instead of at the screen's rate, except the one somebody is at. The empty game board is drawn once and reused, the letters are drawn only when they moved, the sentence's canvas only while a word is on.
+**Checked:** `scripts/check.sh`: all passed. 30 unit tests pass. All behaviour scripts ok. Real Chrome, 2304 x 1296 at 2x, 120 Hz, built site: drag 180 of 180 frames on a project page and on About, scroll 1 late frame in 360; resize even on a project page, 2 to 9 late frames (17 to 18 ms) of 180 on About. Graphics chip: About 69% before, 39 to 54% now; a full project page at rest 0%; window open about 20%. The bar was reproduced first and is gone in the same recording. About's tiles looked at: game, letters, sentence.
+**Decisions:** the home stays alive while a window moves, as the owner asked; this changes decision 1 of brief 029.
+**Open:** getting the home ready behind a page loads about 230 KB more on screens that have room for windows. Not checked in Safari. Not pushed.

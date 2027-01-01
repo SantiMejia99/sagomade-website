@@ -54,6 +54,24 @@ export default memo(function Typeface() {
     return size;
   }, [w, h]);
 
+  const drawn = useRef(''); // what the canvas shows
+  const draw = () => {
+    const ctx = clean(canvas.current!, w, h);
+    ctx.font = `100px ${FAMILY}`;
+    for (const b of bodies.current) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.turn);
+      ctx.fillStyle = b.colour;
+      // The ink height of the letter is one unit.
+      const m = ctx.measureText(b.char);
+      const k = b.size / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+      ctx.translate(b.shape.draw.x * b.size, b.shape.draw.y * b.size);
+      ctx.scale(k, k);
+      ctx.fillText(b.char, 0, 0);
+      ctx.restore();
+    }
+  };
   const wake = useLoop(box, (seconds, still) => {
     if (!ready || !canvas.current || !w) return;
     if (!begun.current) {
@@ -88,20 +106,14 @@ export default memo(function Typeface() {
     };
     for (let i = still ? 150 : 1; i > 0; i--) run(bodies.current, world, pull.current, still ? 1 / 60 : seconds);
 
-    const ctx = clean(canvas.current, w, h);
-    ctx.font = `100px ${FAMILY}`;
-    for (const b of bodies.current) {
-      ctx.save();
-      ctx.translate(b.x, b.y);
-      ctx.rotate(b.turn);
-      ctx.fillStyle = b.colour;
-      // The ink height of the letter is one unit.
-      const m = ctx.measureText(b.char);
-      const k = b.size / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
-      ctx.translate(b.shape.draw.x * b.size, b.shape.draw.y * b.size);
-      ctx.scale(k, k);
-      ctx.fillText(b.char, 0, 0);
-      ctx.restore();
+    // Drawn only when something has moved that the eye can see.
+    const look = [w, h, window.devicePixelRatio]
+      .concat(bodies.current.flatMap(b => [b.x * 4, b.y * 4, b.turn * b.size * 2, b.size * 4].map(Math.round)))
+      .join();
+    const seen = look + bodies.current.map(b => b.char + b.colour).join();
+    if (seen !== drawn.current) {
+      drawn.current = seen;
+      draw();
     }
     if (still) return false;
     idle.current += seconds;

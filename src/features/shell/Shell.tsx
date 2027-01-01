@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { PageScreen, PageSlot } from '@/components/loading-screen';
 import { isLoadingShown } from '@/components/page-loading';
 import Home from '@/features/galaxy/galaxy-page'; // its 3D code loads later
-import { whenIdle } from '@/features/galaxy/rest';
+import { whenIdle } from '@/lib/when-idle';
 import { useIntroShowing } from '@/lib/intro';
 import '@/lib/leaving';
 import { usePageTitle } from '@/lib/use-page-title';

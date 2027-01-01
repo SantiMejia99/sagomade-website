@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { hash01, VOID } from '@/components/playground/void-config';
+import { whenIdle } from '@/lib/when-idle';
 import { ClipPool } from './clips';
 import { GALAXY } from './config';
-import { isHomeHeld, whenIdle } from './rest';
 import { CELL_H, CELL_W, cellX, cellY, CLIP_ASPECT, nearestCopy, projectAt, type Cell } from './layout';
 import { galaxyProjects } from './projects';
 import { Rig, type Level, type Place, type Projected } from './rig';
@@ -126,8 +126,6 @@ export class GalaxyEngine {
   /** The pointer is on the home itself, not on a window over it. */
   private near = false;
   private usedAt = 0;
-  /** How fast its own time runs: it gets going again gently after it was held. */
-  private pace = 1;
 
   private readonly cleanups: (() => void)[] = [];
   private readout: HTMLElement | null = null;
@@ -368,11 +366,6 @@ export class GalaxyEngine {
 
   private readonly frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame);
-    if (isHomeHeld(now) && !this.due && !this.pressed.size) {
-      this.last = now;
-      this.pace = 0;
-      return;
-    }
     const { beside, idle, idleAfterMs } = GALAXY.pace;
     const perSecond = this.calm && !this.near ? beside : now - this.usedAt > idleAfterMs ? idle : Infinity;
     const elapsed = now - this.last;
@@ -381,8 +374,7 @@ export class GalaxyEngine {
     this.due = false;
     // After a stall, carry on from where things were instead of jumping.
     const dt = Math.min(Math.max(this.even(elapsed), 0), 50) / 1000;
-    this.pace += (1 - this.pace) * (1 - Math.exp(-dt * 5));
-    this.time += dt * this.pace;
+    this.time += dt;
     if (perSecond === Infinity) this.adapt(elapsed);
 
     const { rig, shared } = this;

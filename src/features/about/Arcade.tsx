@@ -189,6 +189,7 @@ export default function Arcade({ product, onProduct }: Props) {
     return () => document.removeEventListener('pointerdown', listen);
   }, [means, letGo, box]);
 
+  const dots = useRef<HTMLCanvasElement | null>(null); // the empty board, drawn once
   const wake = useLoop(box, (seconds, still) => {
     const g = game.current;
     if (!g || !canvas.current) return;
@@ -240,6 +241,16 @@ export default function Arcade({ product, onProduct }: Props) {
       if (striped) for (let k = 0; k < size; k += 3) ctx.fillRect(x, y + k, size, Math.min(1.5, size - k));
       else ctx.fillRect(x, y, size, size);
     };
+    dots.current ??= document.createElement('canvas');
+    const layout = [w, h, columns, rows, cell].join();
+    if (dots.current.dataset.layout !== layout) {
+      dots.current.dataset.layout = layout;
+      const empty = clean(dots.current, w, h);
+      empty.fillStyle = '#464646';
+      for (let i = 0; i < now.length; i++)
+        empty.fillRect(left + ((i % columns) + 0.5) * cell - 1, top + (Math.floor(i / columns) + 0.5) * cell - 1, 2, 2);
+    }
+    ctx.drawImage(dots.current, 0, 0, w, h);
     const side = (k: number) => 2 + (cell - 2 - Math.max(2, cell * 0.12)) * k;
     const colour = (i: number, j: number) => (colours ? projects[(i + j * 3) % projects.length].colour : '#fff');
     for (let i = 0; i < now.length; i++) {
@@ -248,15 +259,12 @@ export default function Arcade({ product, onProduct }: Props) {
       // There at once, slow to fade: that leaves the trails.
       now[i] +=
         target > now[i] || (still && watching) ? target - now[i] : (target - now[i]) * Math.min(1, seconds * 11);
+      if (now[i] < 0.05) continue;
       const x = left + (i % columns) * cell;
       const y = top + Math.floor(i / columns) * cell;
       const size = side(now[i]);
       const off = (cell - size) / 2;
-      if (now[i] < 0.05) {
-        ctx.fillStyle = '#464646';
-        ctx.fillRect(x + cell / 2 - 1, y + cell / 2 - 1, 2, 2);
-        continue;
-      }
+      ctx.clearRect(x + cell / 2 - 1, y + cell / 2 - 1, 2, 2); // no dot between its stripes
       ctx.fillStyle = colour(i % columns, Math.floor(i / columns));
       square(x + off, y + off, size, kind[i] === 2);
     }
