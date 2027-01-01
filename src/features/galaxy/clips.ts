@@ -39,7 +39,7 @@ export class ClipPool {
   private disposed = false;
   uploads = 0;
 
-  constructor(projectIds: number[], anisotropy: number) {
+  constructor(projectIds: number[], anisotropy: number, onPoster: (texture: THREE.Texture) => void) {
     this.items = projectIds.map(id => {
       const texture = new ClipTexture();
       texture.flipY = false;
@@ -75,6 +75,7 @@ export class ClipPool {
         texture.image = poster;
         texture.needsUpdate = true;
         item.ready = true;
+        onPoster(texture);
       };
       poster.src = getProjectMedia(id)?.poster ?? '';
       return item;

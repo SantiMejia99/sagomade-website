@@ -42,6 +42,7 @@ export const GALAXY = {
   // Pointing at a project: it comes forward and turns toward the pointer, its text types out, the others dim.
   hover: {
     restMs: 90, // how long to rest on one first
+    calmMs: 260, // the same beside a small window, which the pointer is often on its way to
     rate: 9, // how fast it responds
     lift: 1.09, // how much bigger it gets
     turn: 0.24, // how far it turns, radians
@@ -65,6 +66,13 @@ export const GALAXY = {
   },
 
   dpr: { desktop: 2, phone: 1.5 },
+  // Drawings per second. Drawing costs the most of all it does, so a home that nobody touches is drawn less often than a
+  // fast screen can show. In use it is drawn for every frame.
+  pace: {
+    idle: 60,
+    idleAfterMs: 2000, // after the last move, scroll, press or key
+    beside: 30, // behind a small window, while the pointer is not on the home
+  },
   // Clips playing at once, and how often a clip's picture is refreshed (large / small on screen).
   clips: {
     desktop: 14,

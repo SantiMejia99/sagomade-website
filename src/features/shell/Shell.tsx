@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { PageScreen, PageSlot } from '@/components/loading-screen';
 import { isLoadingShown } from '@/components/page-loading';
 import Home from '@/features/galaxy/galaxy-page'; // its 3D code loads later
+import { whenIdle } from '@/lib/when-idle';
 import { useIntroShowing } from '@/lib/intro';
 import '@/lib/leaving';
 import { usePageTitle } from '@/lib/use-page-title';
 import { PHONE_MAX } from './layout';
-import { dockButton, moveFocus, watchPresses } from './movement';
+import { dockButton, isByKey, moveFocus, watchPresses } from './movement';
 import OpenPages, { type PageContent } from './OpenPages';
 import { HOME } from './pages-state';
 import { useScrollPlaces } from './scroll-places';
@@ -26,21 +27,46 @@ const POPUP = '[role="dialog"]';
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || t.matches('input, textarea, select'));
 
+/** What takes the focus for a page, so that the keys that scroll do so there. */
+const focusOf = (page: Element | null) =>
+  (page?.hasAttribute('data-framed')
+    ? page.querySelector<HTMLElement>('.shell-page-scroll')
+    : page) as HTMLElement | null;
+
 /** The whole site: the home, the open pages over it, and above them the logo, the dock and search. */
 export default function Shell({ Page }: { Page: PageContent }) {
-  const { pages, layers, leave, landed, putAway, go } = usePages();
+  const { pages, layers, leave, roomy, landed, putAway, go, setSmall } = usePages();
   const { front } = pages;
   const path = front ?? HOME;
   const navigate = useNavigate();
   usePageTitle();
 
   const base = layers.find(l => l.at === 'base')?.path ?? null;
+  /** The front page is a small window, so the home around it can be used. */
+  const windowed = layers.some(l => l.path === front && !l.closing && l.small);
+  const homeFree = front === null || windowed;
   useScrollPlaces(base ?? HOME);
   useEffect(watchPresses, []);
 
   // The home starts when it is first seen, and then stays.
   const [homeStarted, setHomeStarted] = useState(base === null);
-  if (base === null && !homeStarted) setHomeStarted(true);
+  if (front === null && base === null && !homeStarted) setHomeStarted(true);
+  // Where pages can be made small it gets ready behind the first page, once that has settled, so that it is there at once. If
+  // the page is made small before: after it has moved, because starting takes all the browser has.
+  useEffect(() => {
+    if (homeStarted || !roomy) return;
+    let cancel = () => {};
+    const timer = setTimeout(
+      () => {
+        cancel = whenIdle(() => setHomeStarted(true));
+      },
+      windowed ? 500 : 1200
+    );
+    return () => {
+      clearTimeout(timer);
+      cancel();
+    };
+  }, [homeStarted, windowed, roomy]);
   const [homePresses, setHomePresses] = useState(0);
   const openProject = useCallback((id: number) => navigate(`/projects/${id}`), [navigate]);
 
@@ -58,6 +84,9 @@ export default function Shell({ Page }: { Page: PageContent }) {
     if (front === null) setHomePresses(n => n + 1);
     else go(HOME);
   }, [front, go]);
+
+  const shrink = useCallback(() => setSmall(true), [setSmall]);
+  const fill = useCallback(() => setSmall(false), [setSmall]);
 
   const openSearch = useCallback(() => {
     opener.current = document.activeElement as HTMLElement | null;
@@ -92,9 +121,24 @@ export default function Shell({ Page }: { Page: PageContent }) {
       target =
         (window.innerWidth > PHONE_MAX && before && leave?.how !== 'close' ? dockButton(before) : null) ??
         dockRef.current!.querySelector<HTMLElement>('[data-search]');
-    } else target = document.querySelector<HTMLElement>('.shell-page[data-front]');
+    } else {
+      const page = document.querySelector('.shell-page[data-front]');
+      if (page?.contains(at)) return; // a window pressed or tabbed into
+      target = focusOf(page);
+    }
     moveFocus(target);
   }, [front, leave]);
+
+  // The button that changed the shape is gone. The keyboard goes on at the title bar, where the keys for a window are.
+  const wasWindowed = useRef({ front, windowed });
+  useEffect(() => {
+    const before = wasWindowed.current;
+    wasWindowed.current = { front, windowed };
+    if (before.front !== front || before.windowed === windowed) return;
+    const page = document.querySelector('.shell-page[data-front]');
+    const handle = windowed && isByKey() ? page?.querySelector<HTMLElement>('.shell-handle') : null;
+    moveFocus(handle ?? focusOf(page));
+  }, [front, windowed]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -151,17 +195,33 @@ export default function Shell({ Page }: { Page: PageContent }) {
           onLogo={onLogo}
           onGo={go}
           onPutAway={putAway}
+          onShrink={windowed || !roomy ? undefined : shrink}
+          windowed={windowed}
           onSearch={openSearch}
         />
         {homeStarted && (
-          <div className='shell-home' data-covered={base !== null || undefined} inert={front !== null}>
+          <div className='shell-home' data-covered={base !== null || undefined} inert={!homeFree}>
             <PageSlot path={HOME}>
-              <Home onOpen={openProject} paused={base !== null} front={front === null} presses={homePresses} />
+              <Home
+                onOpen={openProject}
+                paused={base !== null}
+                front={homeFree}
+                calm={windowed}
+                presses={homePresses}
+              />
             </PageSlot>
             <PageScreen path={HOME} front={front === null} landed away={base !== null} />
           </div>
         )}
-        <OpenPages layers={layers} front={front} onLanded={landed} Page={Page} />
+        <OpenPages
+          layers={layers}
+          front={front}
+          onLanded={landed}
+          onGo={go}
+          onPutAway={putAway}
+          onFull={fill}
+          Page={Page}
+        />
       </div>
       {searching && Panel && (
         <Panel

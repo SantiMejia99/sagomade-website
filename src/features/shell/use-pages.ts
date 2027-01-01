@@ -1,14 +1,21 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { projectsArray } from '@/components/playground/grid-data';
 import { arrange, land, type Layer, type Opening } from './layers';
 import { prefersStill } from './movement';
-import { behind, HOME, isPage, NO_PAGES, pathOf, visit, type Leave, type Pages } from './pages-state';
+import { behind, HOME, isPage, NO_PAGES, pathOf, reshape, visit, type Leave, type Pages } from './pages-state';
 import { forgetPlace } from './scroll-places';
+import { hasRoom } from './window-rects';
 
 const PROJECT_IDS = projectsArray.map(p => p.id);
 
-type Shown = { location: unknown; pages: Pages; layers: Layer[]; leave?: Leave };
+const onResize = (notify: () => void) => {
+  window.addEventListener('resize', notify);
+  return () => window.removeEventListener('resize', notify);
+};
+const isRoomy = () => hasRoom({ w: window.innerWidth, h: window.innerHeight });
+
+type Shown = { location: unknown; roomy: boolean; pages: Pages; layers: Layer[]; leave?: Leave };
 
 const known = (path: string) => isPage(path, PROJECT_IDS);
 export const isKnownPage = known;
@@ -19,14 +26,16 @@ export function usePages() {
   const type = useNavigationType();
   const navigate = useNavigate();
   const path = pathOf(location.pathname);
+  const roomy = useSyncExternalStore(onResize, isRoomy);
 
   const [shown, setShown] = useState<Shown>(() => {
     const pages = visit(NO_PAGES, path, known(path));
     const opening: Opening = prefersStill() ? 'quiet' : 'first';
     return {
       location,
+      roomy,
       pages,
-      layers: arrange([], { before: NO_PAGES, after: pages, instant: true, leaving: false, opening }),
+      layers: arrange([], { before: NO_PAGES, after: pages, instant: true, leaving: false, opening, roomy }),
     };
   });
 
@@ -39,6 +48,7 @@ export function usePages() {
     if (!instant && !shown.pages.open.includes(path)) forgetPlace(path); // a new page starts at its top
     now = {
       location,
+      roomy,
       pages,
       leave,
       layers:
@@ -50,12 +60,28 @@ export function usePages() {
               instant,
               leaving: leave !== undefined || pages.front === null,
               opening: instant || prefersStill() ? 'quiet' : 'dark',
+              roomy,
             }),
     };
+    setShown(now);
+  } else if (shown.roomy !== roomy) {
+    const { pages } = shown;
+    const same = { before: pages, after: pages, instant: true, leaving: false, opening: 'quiet' as const };
+    now = { ...shown, roomy, layers: arrange(shown.layers, { ...same, roomy }) };
     setShown(now);
   }
 
   const landed = useCallback((id: number) => setShown(s => ({ ...s, layers: land(s.layers, id) })), []);
+
+  /** Makes the front page a small window, or full again. The address stays. */
+  const setSmall = useCallback((small: boolean) => {
+    setShown(s => {
+      const pages = reshape(s.pages, small);
+      if (pages === s.pages || !s.roomy) return s;
+      const how = { before: s.pages, after: pages, instant: false, leaving: false, roomy: true } as const;
+      return { ...s, pages, leave: undefined, layers: arrange(s.layers, { ...how, opening: 'quiet' }) };
+    });
+  }, []);
 
   const { pages } = now;
   const putAway = useCallback(
@@ -71,5 +97,5 @@ export function usePages() {
     [navigate, pages]
   );
 
-  return { pages, layers: now.layers, leave: now.leave, landed, putAway, go };
+  return { pages, layers: now.layers, leave: now.leave, roomy, landed, putAway, go, setSmall };
 }

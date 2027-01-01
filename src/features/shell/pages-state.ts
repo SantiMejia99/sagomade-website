@@ -13,9 +13,11 @@ export type Pages = {
   recent: readonly string[];
   /** Those of them that are not minimised, front one last. */
   up: readonly string[];
+  /** Those of them that are small windows, minimised or not. The others are full. */
+  small: readonly string[];
 };
 
-export const NO_PAGES: Pages = { front: null, open: [], recent: [], up: [] };
+export const NO_PAGES: Pages = { front: null, open: [], recent: [], up: [], small: [] };
 
 export const HOME = '/';
 const KNOWN = [HOME, '/about', '/contact'];
@@ -36,21 +38,35 @@ const without = (list: readonly string[], path: string) => list.filter(p => p !=
 
 /** The state once the address is `path`. `known` is isPage()'s answer. */
 export function visit(pages: Pages, path: string, known: boolean, leave?: Leave): Pages {
-  let { open, recent, up } = pages;
+  let { open, recent, up, small } = pages;
   if (leave) up = without(up, leave.page);
   if (leave?.how === 'close') {
     open = without(open, leave.page);
     recent = without(recent, leave.page);
+    small = without(small, leave.page);
   }
-  if (path === HOME) return pages.front === null && !leave ? pages : { front: null, open, recent, up: [] };
+  if (path === HOME) return pages.front === null && !leave ? pages : { front: null, open, recent, up: [], small };
   if (path === pages.front && !leave) return pages;
-  if (!known) return { front: path, open, recent, up };
+  if (!known) return { front: path, open, recent, up, small };
+  up = [...without(up, path), path];
   return {
     front: path,
     open: open.includes(path) ? open : [...open, path],
     recent: [...without(recent, path), path],
-    up: [...without(up, path), path],
+    up: small.includes(path) ? onlySmall(up, small) : up,
+    small,
   };
+}
+
+// Around a small window the home shows, so the full pages behind it count as put away.
+const onlySmall = (up: readonly string[], small: readonly string[]) => up.filter(p => small.includes(p));
+
+/** The state once the front page is made a small window, or full again. The address stays. */
+export function reshape(pages: Pages, toSmall: boolean): Pages {
+  const { front, open, up } = pages;
+  if (front === null || !open.includes(front) || pages.small.includes(front) === toSmall) return pages;
+  const small = toSmall ? [...pages.small, front] : without(pages.small, front);
+  return { ...pages, small, up: toSmall ? onlySmall(up, small) : up };
 }
 
 /** Where minimising or closing the front page leads: the page that was behind it, or the home. */

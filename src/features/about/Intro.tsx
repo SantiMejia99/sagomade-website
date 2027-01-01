@@ -64,7 +64,6 @@ export default function Intro({ onProject, onProduct }: Props) {
   const wake = useLoop(box, (seconds, still) => {
     if (!canvas.current || !w) return;
     const s = now.current;
-    const ctx = clean(canvas.current, w, h);
     if (on !== null && s.n !== on) {
       if (s.n >= 0) move(s.n, () => ({}));
       Object.assign(s, { n: on, t: 0, k: 0 });
@@ -84,7 +83,8 @@ export default function Intro({ onProject, onProduct }: Props) {
     s.t = still ? PICTURE : s.t + seconds;
     if (touch.current.is && on !== null && s.t > TAPPED) setOn(null);
 
-    if (s.n >= 0 && s.k > 0) {
+    const ctx = s.n >= 0 ? clean(canvas.current, w, h) : null; // empty already while no word is on
+    if (ctx && s.k > 0) {
       const { scene } = WORDS[s.n];
       // The text behind it makes room, softly: only the shadow of a block that is far outside.
       const ratio = Math.min(2, window.devicePixelRatio || 1);

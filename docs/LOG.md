@@ -478,6 +478,82 @@ first frames; without that the whole button flashes. The canvas is emptied at re
 **Open:** Not pushed; the owner looks at the finished branch first. Not checked in Safari, Firefox or on a real phone. Download My Catalogue no longer stands out as the main button. The samples stay on the local
 branches `claude/button-style-sample` and `claude/relaxed-mclean-dbd9d4`.
 
+## 2026-12-31 · builder (Claude Code) · Brief 029: pages as small windows
+**Asked:** Owner missed the third window button in the dock (make smaller), then: "Write the brief".
+**Did:** Wrote `docs/mrs/029-small-windows.md` (step 5 of the windows plan) from the prototype, today's shell and the pages. Plan: step 3 marked merged, step 5 points to the brief.
+**Checked:** Read what the site does now: only one page can show at a time (`layers.ts`), the home is `inert` behind any page, and contact, 404, the loading screen and `about.css` still measure the screen.
+The section rail and the reading effects of MR 028's article already follow the page; the article's picture sizes do not.
+**Decisions:** None by the owner yet. The number is 029 because 028 is the Espacio Ideal article on `main-site/story-espacio-ideal`.
+**Open:** The owner approves the brief and its three decisions. The pages part waits for MR 028, which changes the same file.
+
+## 2026-12-31 · Claude Code (builder) · Step 5, first version: one page as a small window
+
+**Asked:** "Approve and build" for brief 029, all three decisions as written. Show a first version on localhost before adding several windows.
+**Did:** Parts 1 and 2 of the brief, on `main-site/small-windows`, local only.
+- State: `pages-state.ts` keeps which open pages are small, `layers.ts` can show several at once, `window-rects.ts` has sizes and places. 13 new tests.
+- `use-window-frame.ts`: shrink, full again, drag, resize from eight sides, arrow keys. `reading-place.ts` holds the paragraph at the top. One element for both shapes, so nothing
+  is rebuilt. `Shell.tsx`, `OpenPages.tsx`, `SystemBar.tsx` (the middle button), `movement.ts`, `shell.css` follow.
+- The home stays alive around a window and rests while one moves (`engine.ts`: the pointer over a window points at nothing in the home).
+**Checked:** 30 tests. In headless Chrome against a build: every action by mouse and keyboard, tablet by touch, phone, 404, reduced motion, shared link, Deep Dive, typed text, back,
+too small a screen and back; console clean. Frames at 1440 px on projects 1 and 2 and About, one window: none over 20 ms for shrink, drag, resize and grow. The 14 project pages
+have every part in the same place as on `main` at 1440 and 375 px. First load +3.6 KB script, +0.4 KB styles, compressed.
+**Decisions:** The home waits to start until a page from a shared link has finished shrinking. After shrinking, a mouse user's keys scroll the page; a keyboard user lands on the title bar.
+**Open:** Part 3: several windows with care (two work already), pages at small widths, Tab order; waits for MR 028. Safari and a real tablet not tried. The dock grows under a resting pointer:
+after about 0.2 s the middle button has moved and Close lies there; the live dock moves the same way.
+
+## 2026-12-31 · Claude Code (builder) · Step 5: the small window no longer flickers
+
+**Asked:** Owner, after trying the first version: "it flickers a lot when using make smaller button, when moving around the window, when interacting with it, feels broken".
+**Did:** On `main-site/small-windows`, local only. Causes, found by recording the frames shown:
+- The page was laid out again for every width on the way, so its columns, pictures and bottom blur jumped. Now it is laid out once, for where it goes, and scaled there, while a copy of the old
+  layout dissolves over it (`use-window-frame.ts`). In a small window the columns follow every pixel of a resize.
+- The home stopped and started with every drag, leaned with the pointer and dimmed all projects but the one passed over. Beside a window it now keeps running, stays level and does not dim
+  (`setCalm` in `engine.ts`).
+- One movement interrupting another moved the text: motion's `stop()` can send one more update. Late updates are dropped.
+**Checked:** Frames recorded again in headless Chrome for shrink, drag, resize and the pointer over and around the window; shrink and full again in Safari on a simulated iPad, plus one finger drag. All window
+tests again (mouse, keyboard, touch, phone, reduced motion, shared link, typed text), 30 unit tests, `scripts/check.sh: all passed`. The 14 project pages lie as on `main` at 1440 and 375 px.
+Frames at 1440 px: projects 1 and 2 none over 20 ms; About one or two of 33 to 50 ms as a change starts.
+**Decisions:** Differs from decision 1 of brief 029: the home no longer rests while a window is dragged or resized, because the stopping and starting was part of the flicker. The owner still has to confirm.
+**Open:** Not tried in the owner's own Chrome window. Part 3 as before.
+
+## 2026-12-31 · Claude Code (builder) · Step 5: the flicker, second round
+
+**Asked:** Owner: "still flickers, it was working way before, why is it broken now? also when I hit the middle button, it also triggered the project load animation".
+**Did:** On `main-site/small-windows`, local only. Seen in a real Chrome window on a page opened by its own link; the checks before used headless Chrome, started at the home and skipped the start-up screen.
+- The home started behind the window with its start-up screen, which covered everything. Behind a window it now only fades in (`use-boot.ts`, `wake` in `engine.ts`).
+- The dissolving copy of the page from the round before was too heavy: the screen went black for a moment, with pauses up to 0.3 s. It is gone. The page is only scaled.
+- The blur at the bottom showed as a grey band while the page changed shape. It rests until the page has arrived.
+- At the top of a page what is in the middle of the screen keeps its place as the change starts, and slides over.
+- About: the game started again with its growing squares at every new size; now it is there at once (`Arcade.tsx`, two lines).
+**Checked:** Real Chrome windows, 1440 x 900: projects 2 and 3 and About by their own link as a first visit, and shrink, drag, resize, scroll, pointer over and around, full again on project 3. No blank frame;
+nothing over 20 ms on project 3 except two frames of up to 42 ms while scrolling, as in the first version; About at times one frame of 42 ms as it shrinks. All window tests, 30 unit tests, the 28 page
+layouts as on `main`, `scripts/check.sh: all passed`.
+**Decisions:** As before, the home keeps running while a window moves (differs from decision 1 of the brief); the owner still has to confirm.
+**Open:** Not looked at again in Safari since this round. The title of a page takes its new size in the first frame. The game starts a new round when the window changes size. Part 3 as before.
+
+## 2027-01-01 · Claude Code · Small window: smooth on a large screen, home there from the start
+
+**Asked:** the small window still felt laggy and glitchy, the home was black until the movement ended, it got worse with use, and the site felt slow.
+**Did:**
+- Cause: the home drew 120 times a second all the time. On a large 2x screen that alone kept the graphics chip about 67% busy, and a moving window had to share it.
+- `galaxy/rest.ts`: the home holds still while a window moves, changes shape or is scrolled, and starts again gently. It draws every frame only while it is used, 60 a second after 2 s untouched, 30 a second beside a window the pointer is on (`GALAXY.pace`).
+- The home gets ready behind a full page once the browser is idle (not on phones, no videos), so it is there from the first frame of the movement. The start-up screen still waits for the first real visit to the home.
+- From full to window and back, the page is laid out once and only scaled, starting with its column as wide as it was. Laying it out again on every frame left a frame without content on a large screen.
+- The blur at the bottom is hidden, not only see-through, during the movement.
+**Checked:** `scripts/check.sh`: all passed. 30 unit tests pass. In a real Chrome window of 2304 x 1296 at 2x and 120 Hz, built site: drag, resize and scroll 180 of 180 frames on a project page; about page resize up to 4 late frames; full again 3 times with 0 missed; graphics chip with a window open 25% (was 71%), home alone 41% (was 67%). No blank frame in the recordings. Behaviour scripts for windows, keyboard, tablet, phone and reduced motion all ok.
+**Decisions:** the home rests during movement again, as the brief says. Text is set anew in the first frame of the movement, so its size steps a little there.
+**Open:** not checked in Safari. Part 3 of brief 029 waits for brief 028. Not pushed.
+
+## 2027-01-01 · Claude Code · Small window: no grey bar, a home that keeps moving, a lighter About
+
+**Asked:** make it as light as possible; the home seemed to stop while a window was moved; a blurred bar showed at the bottom of a window.
+**Did:**
+- The bar was the page's bottom blur, which appears with the section rail once a window is wide enough. Chrome loses the soft edges of masked backdrop blurs inside round corners. In a window it is a plain fade to the page colour now; a full page keeps the blur.
+- The home no longer holds still during movement. It is drawn 30 times a second beside a window, also while that is dragged, resized, scrolled or changes shape (this replaces the hold of the entry before; `galaxy/rest.ts` is gone, `whenIdle` is in `src/lib`).
+- About: its canvases are drawn 60 times a second instead of at the screen's rate, except the one somebody is at. The empty game board is drawn once and reused, the letters are drawn only when they moved, the sentence's canvas only while a word is on.
+**Checked:** `scripts/check.sh`: all passed. 30 unit tests pass. All behaviour scripts ok. Real Chrome, 2304 x 1296 at 2x, 120 Hz, built site: drag 180 of 180 frames on a project page and on About, scroll 1 late frame in 360; resize even on a project page, 2 to 9 late frames (17 to 18 ms) of 180 on About. Graphics chip: About 69% before, 39 to 54% now; a full project page at rest 0%; window open about 20%. The bar was reproduced first and is gone in the same recording. About's tiles looked at: game, letters, sentence.
+**Decisions:** the home stays alive while a window moves, as the owner asked; this changes decision 1 of brief 029.
+**Open:** getting the home ready behind a page loads about 230 KB more on screens that have room for windows. Not checked in Safari. Not pushed.
 ## 2026-12-31 · orchestrator (Claude Code) · MR 028: Espacio Ideal told as an article
 **Asked:** Owner, over four rounds on localhost: project pages that read like an article and feel "alive and interactive but with a purpose", each one unique, with the graphics of the Figma file as code. Last round:
 no image reveals, Deep Dives back in their own chapters as the small button, more interactions in the text. Then: "Yes, keep going".
@@ -509,3 +585,13 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 **Asked:** Owner: "Push it".
 **Did:** `scripts/check.sh: all passed` on top of `edf80de`; pushed `main-site/story-espacio-ideal` and opened the pull request.
 **Open:** The owner tries the preview on a phone and says when to merge. Then: remove `font-playground.tsx` if the owner agrees, and choose the next project.
+
+## 2027-01-01 · Claude Code · Small windows: with the Espacio Ideal article, pull request
+
+**Asked:** push brief 029's parts 1 and 2.
+**Did:** merged `main` (the Espacio Ideal article) and made the article as smooth in a window as the other pages.
+- `--window` and `--corner` are no longer handed down to the page inside (`@property`, not inherited). Every frame set the style of every element in the page again, 14 ms each time in the article.
+- The article's own column is used for the size it starts with (`.story-chapter`).
+- What is being read stays the same element until somebody scrolls. Where columns regroup, small and full again moved the page by a row.
+**Checked:** `scripts/check.sh`: all passed. 32 unit tests pass. Article from full to window and back at 2304 x 1296, 2x, 120 Hz: 1 to 3 late frames, before about 22; once a single 142 ms pause. The place comes back exactly (2600 to 2600). Behaviour scripts ok; one line in them still names another paragraph in the article, because two lie side by side on the reading line there.
+**Open:** part 3 of the brief (several windows with care, narrow widths, heights that measure the screen, Tab order) can start now that brief 028 is on `main`. Not checked in Safari.
