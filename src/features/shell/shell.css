@@ -372,7 +372,6 @@
   border-radius: 0 0 var(--corner) var(--corner);
   background: #0d0d0d; /* for the blur at the bottom, which sees no further than this */
   transform: translateZ(0);
-  transform-origin: 0 0;
 }
 
 .shell-page[data-framed] .shell-page-scroll {
@@ -385,19 +384,20 @@
   scrollbar-color: rgb(244 239 233 / 0.25) transparent;
 }
 
-/* It is scaled while it goes from full to a window or back: drawn once, not again for every size on the way. */
-.shell-page-view[data-changing] {
-  will-change: transform;
-}
-
-/* The blur at the bottom has to be worked out anew in every frame, and shows as a grey band on the way. It rests. */
-.shell-page-view .gradient-blur > div {
+/* The section rail and the blur at the bottom belong to one of the two shapes. They rest on the way, and come back gently. */
+.shell-page-view :is(aside.fixed, .gradient-blur > div) {
   transition: opacity 0.25s ease-out;
 }
 
-.shell-page-view[data-changing] .gradient-blur > div {
+.shell-page-view[data-changing] :is(aside.fixed, .gradient-blur > div) {
+  visibility: hidden; /* blur that is only see-through still costs */
   opacity: 0;
   transition: none;
+}
+
+/* Drawn once and only scaled while it goes from one shape to the other. */
+.shell-page-view[data-changing] > .shell-page-scroll {
+  will-change: transform;
 }
 
 /* A window needs no room at its top for the logo and dock. */

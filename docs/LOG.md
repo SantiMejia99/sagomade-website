@@ -530,3 +530,16 @@ nothing over 20 ms on project 3 except two frames of up to 42 ms while scrolling
 layouts as on `main`, `scripts/check.sh: all passed`.
 **Decisions:** As before, the home keeps running while a window moves (differs from decision 1 of the brief); the owner still has to confirm.
 **Open:** Not looked at again in Safari since this round. The title of a page takes its new size in the first frame. The game starts a new round when the window changes size. Part 3 as before.
+
+## 2027-01-01 · Claude Code · Small window: smooth on a large screen, home there from the start
+
+**Asked:** the small window still felt laggy and glitchy, the home was black until the movement ended, it got worse with use, and the site felt slow.
+**Did:**
+- Cause: the home drew 120 times a second all the time. On a large 2x screen that alone kept the graphics chip about 67% busy, and a moving window had to share it.
+- `galaxy/rest.ts`: the home holds still while a window moves, changes shape or is scrolled, and starts again gently. It draws every frame only while it is used, 60 a second after 2 s untouched, 30 a second beside a window the pointer is on (`GALAXY.pace`).
+- The home gets ready behind a full page once the browser is idle (not on phones, no videos), so it is there from the first frame of the movement. The start-up screen still waits for the first real visit to the home.
+- From full to window and back, the page is laid out once and only scaled, starting with its column as wide as it was. Laying it out again on every frame left a frame without content on a large screen.
+- The blur at the bottom is hidden, not only see-through, during the movement.
+**Checked:** `scripts/check.sh`: all passed. 30 unit tests pass. In a real Chrome window of 2304 x 1296 at 2x and 120 Hz, built site: drag, resize and scroll 180 of 180 frames on a project page; about page resize up to 4 late frames; full again 3 times with 0 missed; graphics chip with a window open 25% (was 71%), home alone 41% (was 67%). No blank frame in the recordings. Behaviour scripts for windows, keyboard, tablet, phone and reduced motion all ok.
+**Decisions:** the home rests during movement again, as the brief says. Text is set anew in the first frame of the movement, so its size steps a little there.
+**Open:** not checked in Safari. Part 3 of brief 029 waits for brief 028. Not pushed.

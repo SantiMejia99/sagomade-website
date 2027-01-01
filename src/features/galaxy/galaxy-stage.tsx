@@ -77,14 +77,13 @@ export default function GalaxyStage({ onOpen, onFail, lit, paused, front, calm, 
     };
   }, [onFail, build]);
 
-  // Dark while the site boots; the projects come up as the boot screen opens.
-  useEffect(() => {
+  useLayoutEffect(() => engineRef.current?.setCalm(calm), [calm, build]);
+  // Dark while the site boots; the projects come up as the boot screen opens. Before the first drawing that is seen.
+  useLayoutEffect(() => {
     if (lit) engineRef.current?.wake();
   }, [lit, build]);
-
   useLayoutEffect(() => engineRef.current?.setPaused(paused), [paused, build]);
   useLayoutEffect(() => engineRef.current?.setFront(front), [front, build]);
-  useLayoutEffect(() => engineRef.current?.setCalm(calm), [calm, build]);
 
   // The logo, pressed while already home: back out to all projects.
   const answered = useRef(presses);

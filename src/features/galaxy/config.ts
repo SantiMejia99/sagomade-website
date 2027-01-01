@@ -66,6 +66,13 @@ export const GALAXY = {
   },
 
   dpr: { desktop: 2, phone: 1.5 },
+  // Drawings per second. Drawing costs the most of all it does, so a home that nobody touches is drawn less often than a
+  // fast screen can show. In use it is drawn for every frame.
+  pace: {
+    idle: 60,
+    idleAfterMs: 2000, // after the last move, scroll, press or key
+    beside: 30, // behind a small window, while the pointer is not on the home
+  },
   // Clips playing at once, and how often a clip's picture is refreshed (large / small on screen).
   clips: {
     desktop: 14,

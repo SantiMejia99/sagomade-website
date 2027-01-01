@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { PageScreen, PageSlot } from '@/components/loading-screen';
 import { isLoadingShown } from '@/components/page-loading';
 import Home from '@/features/galaxy/galaxy-page'; // its 3D code loads later
+import { whenIdle } from '@/features/galaxy/rest';
 import { useIntroShowing } from '@/lib/intro';
 import '@/lib/leaving';
 import { usePageTitle } from '@/lib/use-page-title';
@@ -50,12 +51,22 @@ export default function Shell({ Page }: { Page: PageContent }) {
   // The home starts when it is first seen, and then stays.
   const [homeStarted, setHomeStarted] = useState(base === null);
   if (front === null && base === null && !homeStarted) setHomeStarted(true);
-  // Behind a page that was just made small: once it has moved there, because starting takes all the browser has.
+  // Where pages can be made small it gets ready behind the first page, once that has settled, so that it is there at once. If
+  // the page is made small before: after it has moved, because starting takes all the browser has.
   useEffect(() => {
-    if (homeStarted || !windowed) return;
-    const timer = setTimeout(() => setHomeStarted(true), 600);
-    return () => clearTimeout(timer);
-  }, [homeStarted, windowed]);
+    if (homeStarted || !roomy) return;
+    let cancel = () => {};
+    const timer = setTimeout(
+      () => {
+        cancel = whenIdle(() => setHomeStarted(true));
+      },
+      windowed ? 500 : 1200
+    );
+    return () => {
+      clearTimeout(timer);
+      cancel();
+    };
+  }, [homeStarted, windowed, roomy]);
   const [homePresses, setHomePresses] = useState(0);
   const openProject = useCallback((id: number) => navigate(`/projects/${id}`), [navigate]);
 

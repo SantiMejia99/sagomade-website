@@ -41,7 +41,7 @@ type HomeProps = Omit<StageProps, 'onFail' | 'lit'>;
 export default function Home(props: HomeProps) {
   const reducedMotion = useSyncExternalStore(subscribeMotion, () => motionQuery().matches);
   const [failed, setFailed] = useState(() => !hasWebGL());
-  const { booting, lit, open, done } = useBoot(props.calm);
+  const { booting, lit, open, done } = useBoot(props.paused, props.calm);
   const fail = useCallback(() => setFailed(true), []);
 
   if (reducedMotion || failed)

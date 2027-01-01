@@ -25,15 +25,21 @@ export function shouldBoot() {
 }
 
 /**
- * State for a page that boots first: `booting` shows the screen, `lit` turns true as it starts to open. `behind`: it starts
- * behind a window, which the screen would cover, so it does not boot.
+ * State for a page that boots first: `booting` shows the screen, `lit` turns true as it starts to open. `covered`: another page
+ * lies over it, and it waits to be seen. `behind`: it is seen around a window, which the screen would cover, so it does not boot.
  */
-export function useBoot(behind = false) {
-  const [booting, setBooting] = useState(() => !behind && shouldBoot());
-  const [lit, setLit] = useState(!booting);
+export function useBoot(covered: boolean, behind: boolean) {
+  const first = () => (covered ? 'waiting' : !behind && shouldBoot() ? 'booting' : 'done');
+  const [stage, setStage] = useState<'waiting' | 'booting' | 'opening' | 'done'>(first);
+  if (stage === 'waiting' && !covered) setStage(first());
   const open = () => {
     sessionStorage.setItem(SEEN, 'true');
-    setLit(true);
+    setStage('opening');
   };
-  return { booting, lit, open, done: () => setBooting(false) };
+  return {
+    booting: stage === 'booting' || stage === 'opening',
+    lit: stage === 'opening' || stage === 'done',
+    open,
+    done: () => setStage('done'),
+  };
 }
