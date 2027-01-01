@@ -12,13 +12,23 @@ const SCREENS = [
 test('new windows are wholly in view, below the logo and dock, each in another place', () => {
   for (const s of SCREENS)
     for (const wide of [false, true]) {
-      const rects = [0, 1, 2, 3, 4].map(n => firstRect(n, s, wide));
+      const rects: Rect[] = [];
+      for (let n = 0; n < 7; n++) rects.push(firstRect(rects, s, wide));
       for (const r of rects) {
         assert.ok(r.x >= WINDOW.apart && r.x + r.w <= s.w - WINDOW.apart, JSON.stringify({ s, r }));
         assert.ok(r.y >= WINDOW.top + WINDOW.apart && r.y + r.h <= s.h - WINDOW.apart, JSON.stringify({ s, r }));
       }
       assert.notDeepEqual(rects[0], rects[1]);
     }
+});
+
+test('a new window takes the place of one that was closed or moved, never on top of another', () => {
+  const s = SCREENS[1];
+  const [a, b] = [firstRect([], s, false), firstRect([firstRect([], s, false)], s, false)];
+  assert.equal(b.y - a.y, WINDOW.step);
+  assert.deepEqual(firstRect([b], s, false), a);
+  assert.deepEqual(firstRect([{ ...a, x: a.x + 300 }], s, false), a);
+  assert.equal(firstRect([a], s, true).y, b.y); // About is wider, its title bar would cover the other's
 });
 
 test('the title bar stays within reach on every screen, and the place comes back with the room', () => {

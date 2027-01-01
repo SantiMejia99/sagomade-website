@@ -57,10 +57,23 @@ function run(how: typeof CHANGE | typeof NUDGE, onUpdate: (t: number) => void, o
   };
 }
 
+/** What the pages do when the browser's own window is resized, while they still have the shape they had. */
+const refits = new Set<() => void>();
+/** Calls back after them, in this order on purpose: what they have read must be known before anything renders again. */
+export function onResized(notify: () => void) {
+  const onResize = () => {
+    for (const refit of refits) refit();
+    notify();
+  };
+  window.addEventListener('resize', onResize);
+  return () => window.removeEventListener('resize', onResize);
+}
+
+/** Where the windows are, also those that are minimised, by the id of their layer. */
+const places = new Map<number, Rect>();
+
 type Options = {
   layer: Layer;
-  /** How many windows there were before this one. */
-  nth: number;
   onLanded: (id: number) => void;
 };
 
@@ -68,7 +81,7 @@ type Options = {
  * A page as a window: how it gets there from full and back, and moving and resizing it. All of it is written straight to the
  * elements, so nothing renders while it moves. While `framed`, the page has its own scroll container.
  */
-export function useWindowFrame({ layer, nth, onLanded }: Options) {
+export function useWindowFrame({ layer, onLanded }: Options) {
   const { id, path, at, small, instant } = layer;
   const pageRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -89,10 +102,7 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
   const gesture = useRef<{ side: string; x: number; y: number; from: Rect; reading?: Reading; moved: boolean } | null>(
     null
   );
-  const first = useRef(nth);
-  useLayoutEffect(() => {
-    first.current = nth;
-  }, [nth]);
+  useEffect(() => () => void places.delete(id), [id]);
 
   const put = useCallback(
     (next: Shape, reading?: Reading) => {
@@ -112,22 +122,25 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
 
   const windowShape = useCallback((): Shape => {
     const screen = screenNow();
-    wanted.current ??= firstRect(first.current, screen, path === '/about');
+    wanted.current ??= firstRect([...places.values()], screen, path === '/about');
+    places.set(id, wanted.current);
     return { rect: fitRect(wanted.current, screen), bar: 1 };
-  }, [path]);
+  }, [id, path]);
 
   /**
    * What is read. At the top of the page that is its top: only what is further down is held by its paragraph. As long as
    * nobody scrolls it stays the same one, because in another shape others can lie beside it.
    */
-  const reading = useCallback(() => {
-    if (!scroller || scroller.scrollTop + above.current <= 0) return;
-    const line = lineOf(shape.current!);
+  const readAt = useCallback((line: number) => {
     const last = lastRead.current;
     if (!last?.el.isConnected || Math.abs(awayFrom(last, line)) > 1.5)
       lastRead.current = readingAt(bodyRef.current!, line);
     return lastRead.current!;
-  }, [scroller]);
+  }, []);
+  const reading = useCallback(() => {
+    if (!scroller || scroller.scrollTop + above.current <= 0) return;
+    return readAt(lineOf(shape.current!));
+  }, [scroller, readAt]);
 
   /** The page's content fills its window again, also after a change that was stopped on the way. */
   const settle = useCallback(() => {
@@ -221,6 +234,7 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
         inset: `${-over}px auto auto 0`,
         width: `${size.w}px`,
         height: `${over + size.h + under}px`,
+        paddingBottom: `${over + under}px`, // what measures the window's height, see shell.css, keeps its size
         transformOrigin: `0 ${over}px`,
       });
       above.current = over;
@@ -251,11 +265,12 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
   useLayoutEffect(() => {
     const wasHidden = hidden.current;
     hidden.current = at === 'away';
+    // Kept for a window that shows again only once there is room for it, or as a full page.
     const text = crossing.current;
-    crossing.current = null;
+    if (at !== 'away') crossing.current = null;
 
     if (!framed) {
-      if (!shape.current) return;
+      if (!shape.current && !text) return;
       shape.current = null;
       for (const name of ['transform', 'width', 'height', '--window']) pageRef.current!.style.removeProperty(name);
       // The browser window got too small for windows: the document takes over at the same paragraph.
@@ -308,7 +323,7 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
     return () => scroller.removeEventListener('scroll', save);
   }, [framed, at, path, scroller]);
 
-  // The browser's own window is resized. Heard first, while the page still has the shape it had.
+  // The browser's own window is resized.
   useEffect(() => {
     if (at !== 'up' && at !== 'base') return;
     let room = hasRoom(screenNow());
@@ -319,13 +334,13 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
         room = next;
         const line = shape.current ? lineOf(shape.current) : READ_AT;
         const scrolled = shape.current ? scroller!.scrollTop : window.scrollY;
-        crossing.current = scrolled > 0 ? readingAt(bodyRef.current!, line) : null;
+        crossing.current = scrolled > 0 ? readAt(line) : null;
         if (!scrolled) keepPlace(path, 0);
       } else if (at === 'up' && shape.current && !changing.current) put(windowShape(), reading());
     };
-    window.addEventListener('resize', refit, true);
-    return () => window.removeEventListener('resize', refit, true);
-  }, [at, path, scroller, put, windowShape, reading]);
+    refits.add(refit);
+    return () => void refits.delete(refit);
+  }, [at, path, scroller, put, windowShape, reading, readAt]);
 
   /* ── Moving and resizing. `side`: an edge or corner, or '' for the title bar ── */
 
@@ -355,6 +370,7 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
     gesture.current = null;
     if (!g?.moved) return;
     wanted.current = shape.current!.rect;
+    places.set(id, wanted.current);
   };
   const drag = (side: string) => ({
     onPointerDown: begin(side),

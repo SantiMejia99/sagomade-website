@@ -1,7 +1,7 @@
 // Which pages are open, and which one is in front. The browser's address is the only source: every change goes through it,
 // and visit() turns the new address into the new state. No imports, so that `node --test` can run it as it is.
 
-/** Leaving the front page by one of its buttons. Travels with the navigation, as the history entry's state. */
+/** Putting a page away, mostly the one in front, by one of its buttons. Travels with the navigation, as the history entry's state. */
 export type Leave = { page: string; how: 'minimise' | 'close' };
 
 export type Pages = {

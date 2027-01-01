@@ -73,7 +73,7 @@
 
 /* the picture: it grows out of its phrase, and the text behind it makes room, softly */
 .tl-picture {
-  --pic: clamp(112px, 30vw, 168px);
+  --pic: clamp(112px, 30cqw, 168px);
   position: absolute;
   z-index: 5;
   color: #fff;

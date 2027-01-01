@@ -14,7 +14,7 @@ import { PageScreen, PageSlot } from '@/components/loading-screen';
 import { forgetPage } from '@/components/page-loading';
 import { PageScrollerContext } from '@/lib/page-scroller';
 import type { Layer } from './layers';
-import { isByKey, movePage, type Shot } from './movement';
+import { isByKey, moveFocus, movePage, type Shot } from './movement';
 import { nameOf } from './names';
 import type { Leave } from './pages-state';
 import { placeOf } from './scroll-places';
@@ -25,7 +25,7 @@ export type PageContent = ComponentType<{ path: string }>;
 type Actions = {
   onLanded: (id: number) => void;
   onGo: (path: string) => void;
-  onPutAway: (how: Leave['how']) => void;
+  onPutAway: (how: Leave['how'], path: string) => void;
   onFull: () => void;
 };
 
@@ -39,29 +39,22 @@ const EDGES = ['n', 'e', 's', 'w', 'ne', 'se', 'sw', 'nw'];
  * windows lie over the home, each with its own scrolling.
  */
 export default function OpenPages({ layers, front, ...rest }: Props) {
-  const small = layers.filter(l => l.small);
   return (
     <div className='shell-pages'>
       {layers.map(layer => (
-        <OpenPage
-          key={layer.id}
-          layer={layer}
-          front={layer.path === front && !layer.closing}
-          nth={Math.max(0, small.indexOf(layer))}
-          {...rest}
-        />
+        <OpenPage key={layer.id} layer={layer} front={layer.path === front && !layer.closing} {...rest} />
       ))}
     </div>
   );
 }
 
-type OpenPageProps = Actions & { layer: Layer; front: boolean; nth: number; Page: PageContent };
+type OpenPageProps = Actions & { layer: Layer; front: boolean; Page: PageContent };
 
-const OpenPage = memo(function OpenPage({ layer, front, nth, Page, ...actions }: OpenPageProps) {
+const OpenPage = memo(function OpenPage({ layer, front, Page, ...actions }: OpenPageProps) {
   const { id, path, at, small, opening } = layer;
   const { onLanded, onGo, onPutAway, onFull } = actions;
   useState(() => forgetPage(path)); // what an earlier one at this address reported
-  const frame = useWindowFrame({ layer, nth, onLanded });
+  const frame = useWindowFrame({ layer, onLanded });
   const { framed, scroller, pageRef: ref, place } = frame;
   const filled = useFilled(opening !== 'dark');
   const moving = at === 'in' || at === 'out';
@@ -83,7 +76,23 @@ const OpenPage = memo(function OpenPage({ layer, front, nth, Page, ...actions }:
   usePausedVideos(ref, at === 'away');
 
   const still = at === 'base' || at === 'up';
-  const raise = !front && at === 'up' ? () => onGo(path) : undefined;
+  const asked = useRef(-Infinity);
+  const raise = () => {
+    if (front || at !== 'up' || performance.now() - asked.current < 300) return; // a press also brings focus
+    asked.current = performance.now();
+    onGo(path);
+  };
+  // Only the page in front can be full, so a window further back gets there first.
+  const wantsFull = useRef(false);
+  const fill = () => {
+    if (front) return onFull();
+    wantsFull.current = true;
+    raise();
+  };
+  useEffect(() => {
+    if (front && wantsFull.current) onFull();
+    wantsFull.current = false;
+  }, [front, onFull]);
 
   return (
     <div
@@ -97,8 +106,15 @@ const OpenPage = memo(function OpenPage({ layer, front, nth, Page, ...actions }:
       inert={!front && at !== 'up'}
       tabIndex={-1}
       style={{ zIndex: layer.z }}
-      onPointerDownCapture={raise}
-      onFocusCapture={() => isByKey() && raise?.()} // a press raises it already
+      onPointerDownCapture={e => {
+        if (!(e.target as Element).closest('[data-puts-away]')) raise();
+      }}
+      onFocusCapture={e => {
+        if (front || at !== 'up' || !isByKey()) return;
+        // The Tab key goes from one window to the next, but from the dock or the home to the one in front.
+        if ((e.relatedTarget as Element | null)?.closest('.shell-page')) raise();
+        else moveFocus(document.querySelector('.shell-page[data-front] .shell-handle'));
+      }}
     >
       {framed && (
         <header className='shell-titlebar' inert={!small}>
@@ -107,9 +123,9 @@ const OpenPage = memo(function OpenPage({ layer, front, nth, Page, ...actions }:
             className='shell-handle'
             aria-label={`${nameOf(path)} window. Arrow keys move it, Shift and arrow keys resize it, Enter fills the screen.`}
             {...frame.drag('')}
-            onDoubleClick={onFull}
+            onDoubleClick={fill}
             onKeyDown={e => {
-              if (e.key === 'Enter' && !e.repeat) onFull();
+              if (e.key === 'Enter' && !e.repeat) fill();
               else frame.onArrow(e);
             }}
           >
@@ -118,19 +134,21 @@ const OpenPage = memo(function OpenPage({ layer, front, nth, Page, ...actions }:
           <button
             type='button'
             className='shell-btn'
+            data-puts-away
             aria-label={`Minimise ${nameOf(path)}`}
-            onClick={() => onPutAway('minimise')}
+            onClick={() => onPutAway('minimise', path)}
           >
             <Minus aria-hidden />
           </button>
-          <button type='button' className='shell-btn' aria-label={`Show ${nameOf(path)} full screen`} onClick={onFull}>
+          <button type='button' className='shell-btn' aria-label={`Show ${nameOf(path)} full screen`} onClick={fill}>
             <Maximize2 aria-hidden />
           </button>
           <button
             type='button'
             className='shell-btn'
+            data-puts-away
             aria-label={`Close ${nameOf(path)}`}
-            onClick={() => onPutAway('close')}
+            onClick={() => onPutAway('close', path)}
           >
             <X aria-hidden />
           </button>

@@ -11,7 +11,7 @@
   container-type: inline-size;
   max-width: 1760px;
   margin-inline: auto;
-  padding: 72px clamp(16px, 3.3vw, 64px) 64px;
+  padding: 72px clamp(16px, 3.3%, 64px) 64px; /* of the page, which can be a small window */
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
@@ -350,7 +350,7 @@
 /* 26 letters and a key to take one back: 9 x 3, 14 x 2 or one row */
 .about-keys {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 4px;
   margin-top: 16px;
 }

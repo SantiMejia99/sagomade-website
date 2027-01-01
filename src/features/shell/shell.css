@@ -391,6 +391,7 @@
   border-radius: 0 0 var(--corner) var(--corner);
   background: #0d0d0d; /* for the blur at the bottom, which sees no further than this */
   transform: translateZ(0);
+  container-type: size; /* `cqh` in a page is a part of its window's height, and of the screen's where it is full */
 }
 
 .shell-page[data-framed] .shell-page-scroll {
@@ -429,6 +430,7 @@
 
 /* Drawn once and only scaled while it goes from one shape to the other. */
 .shell-page-view[data-changing] > .shell-page-scroll {
+  container-type: size;
   will-change: transform;
 }
 
