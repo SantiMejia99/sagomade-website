@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { PageButton } from '@/components/ui/page-button';
 import { CloseIcon, OpenIcon } from '@/components/ui/page-button-icons';
@@ -9,9 +9,11 @@ interface DetailDialogProps {
     title: string;
     content: string;
   };
+  /** Shown in place of the item's own text. */
+  children?: ReactNode;
 }
 
-export function DetailDialog({ item }: DetailDialogProps) {
+export function DetailDialog({ item, children }: DetailDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   // Going back takes the page away at once, and the pop-up with it.
   const [cut, setCut] = useState(false);
@@ -52,10 +54,12 @@ export function DetailDialog({ item }: DetailDialogProps) {
                   <CloseIcon />
                 </PageButton>
               </div>
-              <div
-                className='text-muted-foreground/60 leading-relaxed text-base [&>strong]:text-foreground [&>strong]:font-bold whitespace-pre-wrap'
-                dangerouslySetInnerHTML={{ __html: item.content }}
-              />
+              {children ?? (
+                <div
+                  className='text-muted-foreground/60 leading-relaxed text-base [&>strong]:text-foreground [&>strong]:font-bold whitespace-pre-wrap'
+                  dangerouslySetInnerHTML={{ __html: item.content }}
+                />
+              )}
             </DialogPanel>
           </div>
         </Dialog>

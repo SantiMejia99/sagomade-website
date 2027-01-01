@@ -249,6 +249,25 @@ export function ChapterScrubber({
     }
   };
 
+  // A finger never "leaves" the way a mouse does, so after a touch the rail lets go by itself, once its label has been read.
+  const letGoRef = React.useRef(0);
+  React.useEffect(() => () => window.clearTimeout(letGoRef.current), []);
+  const letGo = () => {
+    hoveringRef.current = false;
+    focusedRef.current = null;
+    buttonsRef.current.find(button => button === document.activeElement)?.blur();
+    rawStrength.set(0);
+    setEngaged(false);
+  };
+
+  // A finger that slid along the rail goes to the chapter it stopped at; one that only tapped does so with its click.
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse') return;
+    letGoRef.current = window.setTimeout(letGo, 1200);
+    const pressed = buttonsRef.current.indexOf((event.target as Element).closest('button'));
+    if (pressed !== activeRef.current) onSelect?.(chapters[activeRef.current], activeRef.current);
+  };
+
   const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
       focusedRef.current = null;
@@ -291,10 +310,12 @@ export function ChapterScrubber({
         aria-label={label}
         aria-orientation='vertical'
         aria-activedescendant={engaged ? optionId(activeIndex) : undefined}
-        className='flex w-full flex-col'
+        className='flex w-full touch-none flex-col'
         // A clicked tick keeps focus, and so the rail engaged; measure again on every new hover.
         onPointerEnter={measureRoom}
+        onPointerDown={() => window.clearTimeout(letGoRef.current)}
         onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerLeave}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}

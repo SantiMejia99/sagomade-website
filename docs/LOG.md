@@ -554,3 +554,34 @@ layouts as on `main`, `scripts/check.sh: all passed`.
 **Checked:** `scripts/check.sh`: all passed. 30 unit tests pass. All behaviour scripts ok. Real Chrome, 2304 x 1296 at 2x, 120 Hz, built site: drag 180 of 180 frames on a project page and on About, scroll 1 late frame in 360; resize even on a project page, 2 to 9 late frames (17 to 18 ms) of 180 on About. Graphics chip: About 69% before, 39 to 54% now; a full project page at rest 0%; window open about 20%. The bar was reproduced first and is gone in the same recording. About's tiles looked at: game, letters, sentence.
 **Decisions:** the home stays alive while a window moves, as the owner asked; this changes decision 1 of brief 029.
 **Open:** getting the home ready behind a page loads about 230 KB more on screens that have room for windows. Not checked in Safari. Not pushed.
+## 2026-12-31 · orchestrator (Claude Code) · MR 028: Espacio Ideal told as an article
+**Asked:** Owner, over four rounds on localhost: project pages that read like an article and feel "alive and interactive but with a purpose", each one unique, with the graphics of the Figma file as code. Last round:
+no image reveals, Deep Dives back in their own chapters as the small button, more interactions in the text. Then: "Yes, keep going".
+**Did:** New in `src/features/story/`: the shared parts (`Chapter`, `Telling`, `story.css`) and `espacio-ideal/`. `projects-page.tsx` shows a story for the projects in `STORIES`, so far only 2. Merged `main` with PR 24
+and used `PageButton` throughout. Raised the text in the Process calendar from 13 to 15 px, with more room between the cards than the design. Brief: `docs/mrs/028-story-espacio-ideal.md`.
+**Checked:** Headless Chrome on the built site, 340 to 1920 px: 24 phrases, pop-up, rail, Tab, touch, reduced motion, 60 frames a second. The other 13 projects are the same as on `main` at 390 and 1440 px.
+Safari on an iPhone simulator (iOS 18.6): opening, phrases, pop-up, rail, playground.
+**Decisions:** The rail's anchors sit on the chapter, not on its title: a sticky title moves, and jumping up landed at the end of the chapter. In Safari the rail kept its label over the text after a tap, so after a
+touch it now lets go by itself. One phrase stirs now and then, only while on screen, to show that the underlined words react.
+**Open:** Not pushed; the owner looks at the finished branch first. Not checked in Safari on a Mac, in Firefox or on a real phone. The old tester `font-playground.tsx` is no longer shown anywhere and can go if the owner agrees.
+
+## 2026-12-31 · orchestrator (Claude Code) · MR 028: even text, no widows, a new opening
+**Asked:** Owner: "ensure widows are not a thing", body text of one size that uses the full width, a page that is not heavy on the left, less room above the title, and an opening whose picture is not cut off.
+**Did:** Two text sizes instead of six (`--read`, `--note` in `story.css`). The article runs to the right edge. `tie.ts` with tests: the last words of every text stay on one line. In Problem and Process the names stand
+above their text, not beside it as in the design, because there they broke into single words. New `Opening.tsx`: title and categories in the chapters' left columns, the whole picture in the others.
+**Checked:** Headless Chrome, nine widths from 340 to 1920 px: no widows on the page or in the pop-ups, no sideways scroll, all 24 phrases, rail, motion, reduced motion. The other 13 projects are the same as on `main`.
+**Decisions:** `text-wrap: pretty` alone left widows and is not known everywhere, so the tail is tied in the text itself. The picture keeps its proportions: a wide crop would cut into the font window in it.
+**Open:** Not pushed. The other project pages still have widows; each gets this with its own story.
+
+## 2026-12-31 · orchestrator (Claude Code) · MR 028: smaller text, more room
+**Asked:** Owner: "a bit more vertical space, feels too tight", the fonts "too large, at least on my laptop"; the size of the project details under the first picture "looks good".
+**Did:** All text is 16 px (`--body`), with smaller titles. From 68rem the parts of a chapter stand side by side on the four columns of the details; between 52 and 68rem beside the title in one column; under that below it.
+The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), and the Process calendar with them.
+**Checked:** As in the entry above, also at 1100 px: no widows, no sideways scroll, all 24 phrases, rail, motion. `scripts/check.sh: all passed`.
+**Decisions:** Columns, because 16 px over the full width is some 115 letters to a line. The chapter title no longer follows the reader on a laptop: the columns are too short for it.
+**Open:** Not pushed; the owner looks first.
+
+## 2026-12-31 · orchestrator (Claude Code) · MR 028: pushed for review
+**Asked:** Owner: "Push it".
+**Did:** `scripts/check.sh: all passed` on top of `edf80de`; pushed `main-site/story-espacio-ideal` and opened the pull request.
+**Open:** The owner tries the preview on a phone and says when to merge. Then: remove `font-playground.tsx` if the owner agrees, and choose the next project.
