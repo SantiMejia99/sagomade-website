@@ -41,7 +41,7 @@ const mix = (a: Shape, b: Shape, t: number): Shape => {
 
 /** How wide the page's content is on screen: its column, or all of it where it has none. */
 function columnOf(body: HTMLElement) {
-  const column = body.querySelector<HTMLElement>('.page-column, .about-grid') ?? body;
+  const column = body.querySelector<HTMLElement>('.page-column, .about-grid, .story-chapter') ?? body;
   const { paddingLeft, paddingRight } = getComputedStyle(column);
   const { width } = column.getBoundingClientRect();
   return (width / column.offsetWidth) * (column.offsetWidth - parseFloat(paddingLeft) - parseFloat(paddingRight));
@@ -83,6 +83,7 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
   const wanted = useRef<Rect | null>(null); // where it was put, also when the screen is too small for that now
   const hidden = useRef(true);
   const crossing = useRef<Reading | null>(null);
+  const lastRead = useRef<Reading | null>(null);
   const changing = useRef<{ stop: () => void } | null>(null);
   const above = useRef(0); // px of the page kept ready above what its window shows, while it changes shape
   const gesture = useRef<{ side: string; x: number; y: number; from: Rect; reading?: Reading; moved: boolean } | null>(
@@ -115,14 +116,18 @@ export function useWindowFrame({ layer, nth, onLanded }: Options) {
     return { rect: fitRect(wanted.current, screen), bar: 1 };
   }, [path]);
 
-  /** Read at the top of the page stays there: only what is further down is held by its paragraph. */
-  const reading = useCallback(
-    () =>
-      scroller && scroller.scrollTop + above.current > 0
-        ? readingAt(bodyRef.current!, lineOf(shape.current!))
-        : undefined,
-    [scroller]
-  );
+  /**
+   * What is read. At the top of the page that is its top: only what is further down is held by its paragraph. As long as
+   * nobody scrolls it stays the same one, because in another shape others can lie beside it.
+   */
+  const reading = useCallback(() => {
+    if (!scroller || scroller.scrollTop + above.current <= 0) return;
+    const line = lineOf(shape.current!);
+    const last = lastRead.current;
+    if (!last?.el.isConnected || Math.abs(awayFrom(last, line)) > 1.5)
+      lastRead.current = readingAt(bodyRef.current!, line);
+    return lastRead.current!;
+  }, [scroller]);
 
   /** The page's content fills its window again, also after a change that was stopped on the way. */
   const settle = useCallback(() => {

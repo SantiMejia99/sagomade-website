@@ -308,6 +308,25 @@
 /* ── A page as a small window ──
    --window goes from 0, the whole screen, to 1. Place and size come from use-window-frame.ts. */
 
+/* Not handed down to the page inside, which would set the style of everything in it again for every frame. */
+@property --window {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --corner {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.shell-page[data-framed] > *,
+.shell-titlebar > * {
+  --window: inherit;
+  --corner: inherit;
+}
+
 .shell-page[data-framed] {
   --corner: calc(var(--window, 1) * 16px);
 

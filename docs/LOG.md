@@ -585,3 +585,13 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 **Asked:** Owner: "Push it".
 **Did:** `scripts/check.sh: all passed` on top of `edf80de`; pushed `main-site/story-espacio-ideal` and opened the pull request.
 **Open:** The owner tries the preview on a phone and says when to merge. Then: remove `font-playground.tsx` if the owner agrees, and choose the next project.
+
+## 2027-01-01 · Claude Code · Small windows: with the Espacio Ideal article, pull request
+
+**Asked:** push brief 029's parts 1 and 2.
+**Did:** merged `main` (the Espacio Ideal article) and made the article as smooth in a window as the other pages.
+- `--window` and `--corner` are no longer handed down to the page inside (`@property`, not inherited). Every frame set the style of every element in the page again, 14 ms each time in the article.
+- The article's own column is used for the size it starts with (`.story-chapter`).
+- What is being read stays the same element until somebody scrolls. Where columns regroup, small and full again moved the page by a row.
+**Checked:** `scripts/check.sh`: all passed. 32 unit tests pass. Article from full to window and back at 2304 x 1296, 2x, 120 Hz: 1 to 3 late frames, before about 22; once a single 142 ms pause. The place comes back exactly (2600 to 2600). Behaviour scripts ok; one line in them still names another paragraph in the article, because two lie side by side on the reading line there.
+**Open:** part 3 of the brief (several windows with care, narrow widths, heights that measure the screen, Tab order) can start now that brief 028 is on `main`. Not checked in Safari.
