@@ -609,3 +609,163 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 **Checked:** `scripts/check.sh`: all passed; 34 unit tests. Chrome: five windows (stacking, back, forward, putting away), three windows from 1920 to 700 px and back (sizes and places exact), a full page in front (0 drawings and 0 videos behind), all 14 projects, About and contact at 940, 600 and 360 px (no sideways scroll, nothing cut). Three windows at 2304 x 1296, 2x, 120 Hz: dragging, resizing and scrolling with at most 1 late frame in 180. First-load script +0.4 KB compressed. Safari on an iPad simulator, both ways up: shrink, drag, resize, scroll, two windows, close the one behind, full again.
 **Decisions:** Tab does not visit a window that comes earlier in the page than the one in front; those are reached with Shift and Tab, or from the dock.
 **Open:** the owner tries it on localhost; nothing pushed. Not checked: Safari on a Mac, and Lighthouse. The Toolbox line in About loses a few pixels of its second line at 360 px, on phones too.
+
+## 2026-12-28 · builder (Claude Code) · Windows, dock and launcher prototype (local only)
+**Asked:** Build section 1 of `docs/plans/experience-redesign.md` as a local prototype at `/lab/windows`: pages as windows, Cmd/Ctrl + K launcher, dock that settles into the corners, two idle variants. New files only, commit locally, no push, no PR.
+**Did:** Added `src/features/windows/` and one lazy, dev-only route in `src/App.tsx`. Existing pages, grid and navigation unchanged. Notes, assumptions, owner questions and what the real build must change: `src/features/windows/NOTES.md`.
+`scripts/check.sh` -> lint clean, build ok, privacy clean (283 files), "all passed (no tests exist)".
+Browser (dev server), 1440x900 and 375x812: open, drag, resize, minimise and restore with scroll position, full screen, launcher, both variants, up to 15 windows, keyboard only, phone sheets. Reduced motion checked by faking the media query. `/` and `/projects/3` still work with today's navigation.
+**Decisions:** The route exists only on the dev server, so a later merge would not expose it; the build still emits an unused `WindowsLab` chunk. The prototype swaps React Router's internal navigation context so the unchanged grid cards open windows; this must not ship.
+**Open:** Owner picks variant A or B and answers the questions in the notes. Not tested on a real phone; performance not measured. The plan file is not on this branch (it is in `8783af3`).
+
+## 2026-12-28 · builder (Claude Code) · Windows prototype brought up to PR 10
+**Asked:** Merge main (PR 10) into the prototype branch and re-check it against the plan. Still local only.
+**Did:** `git merge origin/main`, no conflicts. The plan file matches the version the prototype was built from. The prototype now uses `sago-logo-96.webp`.
+`scripts/check.sh` -> "all passed (no tests exist)", privacy clean (541 files). Browser at 1440x900 and 375x812: open, minimise, restore to the same scroll position, no sideways overflow, 0 console errors.
+**Decisions:** Left `image.tsx` alone and recorded the finding in `src/features/windows/NOTES.md`: image `sizes` follow the screen, so on a 2x display a 746 px image in a window loads the 3125 px file where the 1600 px copy would do.
+**Open:** Same as the prototype entry above; the plan file is now on this branch.
+
+## 2026-12-29 · builder (Claude Code) · Windows prototype, second round after owner feedback
+**Asked:** Owner: drop the old button style; pages open full; no gap at the bar, which should blend into any page; consistent icon and button sizes and spacing; project images not cut off by circles; the Centre / Corners switch does not work. Local only.
+**Did:** Pages open over the whole screen and fade out under a bar without a background; window buttons moved into the bar. One button style (40 px, 10 px radius, no outlines), also applied to the pages' own buttons, only inside the prototype. Project images are now transparent cutouts (`src/features/windows/make-thumbs.mjs`).
+The switch had no visible effect below about 1000 px because "Centre" spanned a fixed 960 px; it now measures the logo and dock. Fixed a stale screen width when the browser is resized while loading.
+`scripts/check.sh` -> "all passed (no tests exist)". Browser at 1440, 1068 and 375 px: open, shrink, drag, minimise, restore, close, Esc, launcher, both variants; 0 console errors.
+**Decisions:** The new button style is a proposal; the owner said only what to drop. Live pages are untouched. The phone pull-down gesture was removed with the title bar.
+**Open:** Questions in `src/features/windows/NOTES.md`. Not tested on a real phone; reduced motion not retested this round; performance not measured.
+
+## 2026-12-29 · builder (Claude Code) · Windows prototype, third round: screen and control panel
+**Asked:** Owner likes the interaction. Wants the logo and dock to feel like a container: a subtle line so the content reads as a TV and the bar as its control panel; hovers more in brand; search in the corner instead of About; a polished logo with options for a small hover. Local only.
+**Did:** One animated line frames the content and folds around the logo and dock (`screen-path.ts`). Search is last, in the corner. Button hovers close like the logo's stripes; tooltips use the grid's readout style. Logo redrawn as a vector for small sizes with four hover options on the lab switch: Swap, Turn, Signal, Levels.
+`scripts/check.sh` -> "all passed (no tests exist)". Browser at 1440 and 375 px: both bar variants, window mode, launcher, keyboard, faked reduced motion for the bar; all four logo effects checked frame by frame.
+**Decisions:** The small logo has 8 stripes per letter instead of 21 so they stay sharp; the original file is untouched. The live site is unchanged.
+**Open:** Owner picks the bar variant and the logo hover. Not tested on a real phone; performance not measured.
+
+## 2026-12-29 · builder (Claude Code) · Windows prototype: Swap chosen as the logo hover
+**Asked:** Owner picked Swap from the four logo hovers.
+**Did:** Swap is now the logo's only hover; Turn, Signal, Levels and their switch are removed. The Centre/Corners switch stays.
+`scripts/check.sh` -> "all passed (no tests exist)". Browser at about 1068 px: hover in and out, and both bar variants.
+**Decisions:** Logo hover is Swap (owner). The dropped options can be found in commit `2764b65`.
+**Open:** Centre or Corners. Not tested on a real phone; performance not measured.
+
+## 2026-12-29 · builder (Claude Code) · Windows prototype: Corners chosen for the bar
+**Asked:** Owner picked Corners over Centre.
+**Did:** The logo and dock always grow in their own corners. Centre, the switch and the code only they needed are removed. Fixed keyboard focus after closing a page: it goes to Search again (it broke when Search moved to the end of the dock).
+`scripts/check.sh` -> "all passed (no tests exist)". Browser at 1440, about 1068 and 375 px: in use and at rest, window mode, minimise and close, focus after each.
+**Decisions:** Bar behaviour is Corners (owner). Centre can be found in commit `8013a60`.
+**Open:** The questions left in `src/features/windows/NOTES.md`. Not tested on a real phone; performance not measured.
+
+## 2026-12-29 · builder (Claude Code) · Plan for building the windows into the site
+**Asked:** Owner asked for the plan after settling the prototype's design.
+**Did:** Wrote `docs/plans/windows-build.md`: five steps, one address rule, limits, six decisions. Checked against the code, PR 11 and the local plan branch.
+Measured in the prototype: 42 home videos keep playing behind a full page; Page Down does nothing after a page opens, and works once the scroll area has focus; 18 KB script and 3 KB styles compressed (development build).
+**Decisions:** None made; the plan is a proposal. The prototype was not changed.
+**Open:** Owner approves the plan and its six decisions. `main-site/redesign-plan` (local) has a newer `experience-redesign.md`; that file was left alone here.
+
+## 2026-12-29 · builder (Claude Code) · Windows plan approved, brief for step 1 written
+**Asked:** Owner approved `docs/plans/windows-build.md` with all six recommendations.
+**Did:** Recorded the approval and decisions in the plan. Wrote `docs/mrs/017-pages-any-container.md`. Measured today's page widths at seven sizes for it.
+Two corrections found while checking: the page width comes from the `#root` rule in `App.css`, so that rule moves into the pages; the grid's "tab is hidden" path empties the grid, so it cannot be used to pause the home.
+**Decisions (owner):** no pixel wipe; back to the home minimises; small logo with 8 stripes; reading keys do not wake the bar; dock shows open pages only; new button style on the whole site.
+**Open:** PR 11 is still open and comes first. Step 1 has not been started.
+
+## 2026-12-29 · builder (Claude Code) · PR 11 merged
+**Asked:** Owner: "Merge PR 11".
+**Did:** Read the full diff. By script: every image field in all 14 projects points to the same file as before, no listed file is missing. `scripts/check.sh` passed on a clean copy.
+The lockfile adds `@isaacs/nonrecursive-glob-match`: development only, needed by `minimatch`, same author, checksum matches the registry.
+Squash-merged as `c7314af`; Vercel deployed it. Live, projects 1, 2, 3, 7, 8 at 375 and 1280 px: no broken images, Impact pop-ups show the Impact text; the 404 page has no image.
+Merged `main` into `claude/relaxed-mclean-dbd9d4` (local).
+**Decisions:** Branch `main-site/content-cleanup` was left on GitHub.
+**Open:** `docs/mrs/017-pages-any-container.md` can start. Found live, not from PR 11: `/projects/2` is 258 px too wide at 375 px (the type tester).
+
+## 2026-12-29 · builder (Claude Code) · Windows prototype: a dock, not a window
+**Asked:** Owner: lines more subtle, maybe thinner, "so it feels truly like a dock, not a big window at the bottom and then nav separated"; smooth transition when hovered.
+**Did:** Removed the outline around the screen; pages fill it. Only a 0.5 px hairline remains, curving around the logo and dock into the screen's edges, faint at rest and brighter in use. Growing takes 0.6 s and shrinking 0.9 s, without a bounce; button hovers are slower too.
+Browser at 1440 and 375 px, console clean. Prototype only.
+**Decisions:** This replaces the "TV" outline of the third round.
+**Open:** Owner has not judged it yet.
+
+## 2026-12-29 · builder (Claude Code) · Windows prototype: even spacing in the dock
+**Asked:** Owner: the space around "About" and the search button is tighter toward the container's left border; space it evenly, keep the hover.
+**Did:** The dock kept 10 px to the screen's edge but 5 px to its own border, and the logo the same in reverse. Both now use one value on both sides, equal to the space above and
+below: 8 px in use, 6 px at rest (4 px on phones). Measured at 1440 px: left 8.3, around the divider 8 and 8, right 8, top 8. 375 px and an open page checked, console clean.
+**Open:** Prototype only; step 2 of the build takes these values.
+
+## 2026-12-29 · builder (Claude Code) · MR 017 merged (PR 13)
+**Asked:** Owner: "Merge step 1 first" (before the sidebar's PR 12).
+**Did:** Vercel green, `main` unchanged, squash-merged at the checked commit `c769116` -> `b1c2718`. Live site after the deploy, headless Chrome at 375, 820 and 1440 px: home, projects 1, 2
+and 13, About, Contact and an unknown address have the widths in the brief, 0 broken images, 0 errors. Home videos play; the rail reaches its last section.
+**Open:** PR 12 now needs `main` merged in; notes on the conflict are in the shared session notes. This prototype branch does not have `main` merged in: its page patches in
+`windows.css` were written for the old page layout, so that is part of step 2 or 4. Safari, Firefox and a real phone still not checked.
+
+## 2026-12-29 · builder (Claude Code) · Brief for step 2: logo, dock and search
+**Asked:** Owner: "Write step 2's brief".
+**Did:** Wrote `docs/mrs/018-logo-dock-search.md`. Checked on the live site first: jumping from a scrolled project straight to another opens the second one about 3,800 px down.
+Search would make that common, so the fix is in the brief.
+**Decisions:** Proposed, not approved: one tap instead of two on phones, and Contact listed in search.
+**Open:** Owner approves or changes the brief. Nothing built or pushed.
+
+## 2026-12-29 · builder (Claude Code) · MR 018 merged (PR 16)
+**Asked:** Owner: "Push and merge".
+**Did:** Vercel green, no conflicts, squash-merged at the checked commit `120924c` -> `b152248`; `main` is identical to the tested branch. The branch's own log entries (build, line
+removed, smaller resting logo) are in `main`. Live site after the deploy, headless Chrome at 1440 and 375 px: resting size, About, search, opening a project from search and one tap on a
+phone work, 0 errors.
+**Open:** Step 4 takes the dock from `src/features/shell/` in `main`, not from this prototype, which still draws the line and the larger resting logo. Safari on a Mac, Firefox and a real
+phone still not checked. `public/sago-logo-96.webp` and its `vercel.json` rule are unused.
+
+## 2026-12-30 · builder (Claude Code) · PR 19 merged: larger resting dock
+**Asked:** Owner: look at the work of the session above and merge PR 19 when it fits.
+**Did:** Squash-merged PR 19 as `48dd9f6`, at the commit that was tested. PR 20 (project loading screen) was left open; the owner decides on it in its own session.
+**Checked:** PR 19 alone and PRs 19 and 20 combined: the dock behaviour checks pass on both, same dock sizes. The live site serves the tested build; dock, search and one tap on a phone size work, no errors.
+**Open:** PR 20 now conflicts on GitHub, only in `docs/LOG.md`. Merging `main` into its branch locally resolves it (union driver). Not checked in Safari, Firefox or on a real phone.
+
+## 2026-12-30 · builder (Claude Code) · Brief 024: pages open over the home
+**Asked:** Owner: "Windows first", so step 4 of the windows plan comes before step 3.
+**Did:** Wrote `docs/mrs/024-pages-over-home.md` and noted the new order in the plan. Nothing built.
+**Decisions:** Pages keep scrolling the document instead of a container inside the shell, because the new home is fixed to the screen; this removes the plan's main phone risk.
+Found while reading the home's code: it accepts only one opening per visit (`GalaxyEngine.opening`) and zooms out on every address change; both must change once it stays alive.
+**Open:** The owner approves the brief and its two decisions (terminal on the growing page; open pages in search on phones). PR 20 has to be merged first.
+
+## 2026-12-30 · builder (Claude Code) · MR 024 merged: pages open over the home
+**Asked:** Owner: "Push it", then "Merge when green".
+**Did:** Pushed `main-site/pages-over-home`, opened PR 23, waited for Vercel and squash-merged it (`6add5c8`). `main` is identical to the tested commit.
+**Checked:** Live site: both addresses serve the tested build. A project opened by click, minimised, brought back at its scroll place, Back, close and logo work; a shared project link at 375 px loads no 3D code
+and closes to the home; unknown addresses answer 404. No page errors.
+**Open:** Not checked in Safari on a Mac, in Firefox or on a real phone. Plan steps 3 (one button style) and 5 (small windows) are left. `/lab/windows` stays on the local prototype branch until step 5.
+
+## 2026-12-31 · Claude Code (builder session) · Button hover options at /lab/buttons
+**Asked:** The owner likes the retro feel of the buttons but finds the stripe hover odd to look at; wants a couple of options that take the retro style further.
+**Did:** New dev-only page `/lab/buttons` (`src/features/buttons-lab/`, one lazy route in `src/App.tsx`): racing stripes, echo, pixels, and the current hover to compare. Slow motion and "Play all" on the page.
+**Checked:** `tsc -b` and eslint clean; 40 buttons react to the pointer and return; no sideways scroll at 375 px; reduced motion changes the fill at once; no console errors. Chrome only.
+**Decisions:** A fourth idea (bands rising from the bottom) was dropped: halfway through it cut the words into slices, the same problem as the current hover.
+**Open:** The owner picks a direction; then brief 027 on `main-site/button-style` gets the chosen hover. Local commits only, nothing pushed.
+
+## 2026-12-31 · builder (Claude Code) · MR 027 merged: one button style
+**Asked:** Owner: "Push it", then "Merge when green".
+**Did:** Pushed `main-site/button-style`, opened PR 24, and squash-merged it once both Vercel checks passed (`edf80de`). `main` is identical to the tested commit.
+**Checked:** Live site: hover, pop-up, Escape, the tester and the download work on the desktop; at 375 and 320 px the tester no longer overlaps and a tap opens the pop-up. Unknown addresses answer 404. No page errors. One phone check
+right after the release found no buttons after 6 seconds; three more loads were ready in about 2 seconds. Cause not found.
+**Open:** Not checked in Safari, Firefox or on a real phone. Plan step 5 (small windows) is left; `/lab/windows` and `/lab/buttons` stay on the local prototype branch until then.
+
+## 2027-01-01 · builder (Claude Code) · MR 029, parts 1 and 2 merged: small windows
+**Asked:** Owner: "Push it", then "Merge when green".
+**Did:** Pushed `main-site/small-windows`, opened PR 26, and squash-merged it once Vercel's check passed (`299065e`). `main` is identical to the tested commit.
+**Checked:** Live site, desktop: Espacio Ideal, a project page and About shrink to a window and fill the screen again, with the home behind them. Phone size: pages stay full, no middle button, the home is not loaded in advance. No page errors. Chrome only.
+**Open:** Part 3 of brief 029 (several windows with care, narrow widths, heights that measure the screen, Tab order). Safari not checked. `/lab/windows` and `/lab/buttons` stay on the local prototype branch until the owner says so.
+
+## 2027-01-01 · builder (Claude Code) · MR 029, part 3 merged: windows plan finished
+**Asked:** Owner: "Push it", then "Merge when green".
+**Did:** Pushed `main-site/windows-together`, opened PR 27, and squash-merged it once Vercel's check passed (`f7caa52`). `main` is identical to the tested commit.
+**Checked:** Live site, Chrome: five windows, buttons of a window further back, back and forward, Tab and arrow keys, phone size. No page errors. Safari on an iPad simulator: the window has its title bar.
+**Open:** All five steps of `docs/plans/windows-build.md` are live; the plan does not say so yet for step 5. Safari on a Mac not checked. `/lab/windows` and `/lab/buttons` stay on the local prototype branch until the owner says so.
+
+## 2027-01-01 · builder (Claude Code) · Window and button prototypes deleted
+**Asked:** Owner: "Delete prototypes".
+**Did:** On the local prototype branch only: removed `src/features/windows/`, `src/features/buttons-lab/` and the routes `/lab/windows` and `/lab/buttons`. `src/App.tsx` is back to what it was before them. They were never on `main` or GitHub.
+**Decisions:** Removed in a commit, so the last version can be read at `6d916b5` for as long as this branch exists. The log, briefs and plan stay.
+**Open:** The local branch `claude/button-style-sample` (button samples on the real pages) was not part of the request and is still there. `docs/plans/windows-build.md` still names the prototype.
+
+## 2027-01-01 · builder (Claude Code) · Windows log entries added to main, plan marked done
+**Asked:** Owner: "Push the log".
+**Did:** Added the 22 entries above this one, from "Windows, dock and launcher prototype" (2026-12-28) to "Window and button prototypes deleted" (2027-01-01). They were only on the owner's computer, so they stand here out of date order.
+`docs/plans/windows-build.md` now says that step 5 and the whole plan are done and that the prototype is deleted. No code changed.
+**Open:** The log is well past 400 lines; older entries should move to `docs/log-archive/`. Small windows are not checked in Safari on a Mac.
