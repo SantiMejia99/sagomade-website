@@ -45,7 +45,7 @@
 - Safari on iOS 18 has no `text-wrap: pretty`; `tie.ts` prevents widows.
 - `git add` new files before `scripts/check.sh`, or the privacy scan misses them.
 - Not tested: a real phone or tablet, Safari on a Mac, Firefox.
-- `docs/LOG.md` is over 900 lines; the rule is about 400. Archive at the next cleanup.
+- `docs/LOG.md` is about 860 lines; the rule is about 400. Archive at the next cleanup.
 
 ## Recommended model and effort for the next session
 - opus, high: a new visual idea, hover and motion work, more than 10 files. Step down to sonnet, medium once the direction is approved and the brief is written.
