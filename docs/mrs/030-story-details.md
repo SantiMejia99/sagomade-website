@@ -12,6 +12,9 @@ Second round (2027-01-01), after the owner looked: Vision, Research and Solution
 Impact should be "like a dashboard", with the improvements shown as data; the pictures should be spread through the article; the
 blur at the bottom should react better and look like glass.
 
+Third round (2027-01-01): the panel "Its own typeface" dark like the rest; the traced drawing tighter and with closed shapes; the
+font playground on one screen; the two photos in Solution aligned; even distances between the sections.
+
 ## In scope
 - Vision: the name in everyday fonts beside its own typeface, the words under each. Research: three findings beside one stage
   that shows what each was seen in. Solution: every claim stands with its figure or photo.
@@ -31,6 +34,7 @@ blur at the bottom should react better and look like glass.
 - [x] A phrase can be pointed at over the whole height of its line. Escape closes the picture and not the page.
 - [x] No widows and no sideways scroll from 340 to 1920 px; 60 frames a second; reduced motion respected.
 - [x] The other 13 projects keep their layout and text.
+- [x] The font playground fits the screen under the site's bar, from a phone (390 x 664) to a large display.
 - [x] No number on the dashboard is invented: letters, lines and sizes come from the font file, the likeness to Arial was measured.
 - [x] The glass does not cost frames, goes away at the end of a page, and is a plain fade in a small window.
 

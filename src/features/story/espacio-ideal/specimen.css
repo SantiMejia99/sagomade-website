@@ -1,83 +1,58 @@
 /* The place to try the typeface. After the "Variable Type Specimen" by Emirhan Albayrak on 21st.dev, for a font whose lines move. */
 .sp {
-  --sheet: #161616;
+  --sheet: var(--card);
   --rule: rgb(255 255 255 / 0.14);
   --text: #fff;
   --soft: #9a9a9a;
-  --thumb: #fff;
-  --on-thumb: #0d0d0d;
+  /* All of it is seen at once: the words above it, the site's own bar and it share one screen. */
+  --high: clamp(500px, min(100svh - 220px, 46cqw), 700px);
+  display: grid;
   overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 28px;
+  border: 1px solid #2e2e2e;
+  border-radius: 8px;
   background: var(--sheet);
   color: var(--text);
-  font-size: var(--body);
+  font-size: 14px;
   user-select: none;
-  transition:
-    background-color 0.4s,
-    color 0.4s;
-}
-.sp[data-paper] {
-  --sheet: #f0eee9;
-  --rule: rgb(0 0 0 / 0.16);
-  --text: #0d0d0d;
-  --soft: #66635d;
-  --thumb: #0d0d0d;
-  --on-thumb: #fff;
-}
-/* The page's own buttons are light; on paper they are the same thing in negative. */
-.sp[data-paper] .pb {
-  filter: invert(1);
-}
-
-.sp header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  padding: 20px;
-}
-.sp-tile {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-}
-.sp-tile svg {
-  height: 24px;
-}
-.sp header p {
-  display: grid;
-  flex: 1;
-  min-width: 11em;
-  margin: 0;
-  line-height: 1.35;
-}
-.sp header strong {
-  font-size: 18px;
-}
-.sp header p span,
-.sp footer p,
-.sp-ways {
-  color: var(--soft);
-}
-.sp-styles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 /* the sheet */
 .sp-stage {
   position: relative;
-  height: clamp(260px, 44cqw, 560px);
+  height: clamp(176px, 100svh - 436px, 320px);
+  background: var(--sheet);
+  color: var(--text);
+  transition:
+    background-color 0.4s,
+    color 0.4s;
+}
+.sp-stage[data-paper] {
+  --sheet: #f0eee9;
+  --rule: rgb(0 0 0 / 0.16);
+  --text: #0d0d0d;
+  --soft: #66635d;
 }
 .sp-stage svg {
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+.sp-hint,
+.sp-size {
+  position: absolute;
+  bottom: 16px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--soft);
+  pointer-events: none;
+}
+.sp-hint {
+  left: 20px;
+}
+.sp-size {
+  right: 20px;
+  font-variant-numeric: tabular-nums;
 }
 .sp-guide {
   position: absolute;
@@ -138,63 +113,97 @@
   outline: none;
 }
 
-/* the pad and the sliders */
+/* the styles, the pad and the sliders */
 .sp-tools {
   display: grid;
-  border-block: 1px solid var(--rule);
+  gap: 16px;
+  min-width: 0;
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--rule);
 }
-.sp-side,
-.sp-axes {
-  padding: 20px;
+.sp-styles {
+  display: flex;
+  gap: 8px;
+  margin-inline: -20px;
+  padding-inline: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .sp-pad {
-  padding: 34px 36px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 150px;
+  padding: 30px 32px 12px;
   border: 1px solid var(--rule);
-  border-radius: 18px;
+  border-radius: 8px;
   cursor: grab;
   touch-action: none;
 }
 .sp-pad:active {
   cursor: grabbing;
 }
+.sp-pad p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px -18px 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.sp-pad b {
+  margin-left: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
 .sp-field {
   position: relative;
-  height: clamp(150px, 17cqw, 210px);
 }
 .sp-field span {
   position: absolute;
   translate: -50% -50%;
 }
 .sp-field svg {
-  height: 18px;
+  height: 14px;
+}
+/* only for the keyboard; the ring shows on the knob */
+.sp-field input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 .sp-field .sp-thumb {
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  background: var(--thumb);
-  color: var(--on-thumb);
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--text);
+  color: #0d0d0d;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 }
-.sp-thumb svg {
-  height: 28px;
+.sp-field input:focus-visible ~ .sp-thumb {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
-.sp-ways {
-  display: flex;
-  justify-content: space-between;
-  margin: 10px 2px 0;
+.sp-thumb svg {
+  height: 22px;
 }
 .sp-axes {
   display: grid;
-  gap: 18px;
-  align-content: space-between;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
 }
 .sp-axes label {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px;
+  gap: 2px 8px;
+  line-height: 1.4;
   color: var(--soft);
 }
 .sp-axes output {
@@ -203,7 +212,7 @@
   color: var(--text);
 }
 .sp-axes input {
-  --knob: 20px;
+  --knob: 18px;
   grid-column: 1 / -1;
   width: 100%;
   height: 24px;
@@ -230,22 +239,53 @@
   border-radius: 50%;
   background: var(--sheet);
 }
-.sp footer {
+.sp-ends {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 20px;
 }
-.sp footer p {
-  flex: 1 0 15rem;
-  margin: 0;
-}
-@container (width >= 52rem) {
+/* a tablet: the sheet above, the pad beside the rest */
+@container (40rem <= width < 60rem) {
   .sp-tools {
-    grid-template-columns: 1.15fr 1fr;
+    grid-template: auto 1fr auto / 1fr 1fr;
+    gap: 16px 20px;
+  }
+  .sp-pad {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    min-height: 220px;
+  }
+  .sp-styles {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
   }
   .sp-axes {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+}
+/* a laptop: everything that can be set stands beside the sheet */
+@container (width >= 60rem) {
+  .sp {
+    grid-template-columns: minmax(0, 1fr) 348px;
+    height: var(--high);
+  }
+  .sp-stage {
+    height: auto;
+  }
+  .sp-tools {
+    grid-template-rows: auto 1fr auto auto;
+    border-top: 0;
     border-left: 1px solid var(--rule);
+    padding: 20px;
+  }
+  .sp-styles {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+  .sp-axes {
+    grid-template-columns: 1fr;
   }
 }

@@ -262,7 +262,6 @@
     --u: calc(100cqw / 1700);
     /* down the calendar; a little roomier than the design, so that the text can be read */
     --v: max(1.1px, 1.25 * var(--u));
-    height: calc(850 * var(--v));
     touch-action: pan-y pinch-zoom;
   }
   .ei-months {
@@ -350,12 +349,12 @@
     opacity: 1;
   }
   .ei-time ol {
-    display: block;
+    display: flow-root;
   }
   .ei-step {
     position: absolute;
     left: calc(var(--x) * var(--u));
-    top: calc(var(--y) * var(--v));
+    top: calc((var(--y) - 72) * var(--v));
     width: calc(var(--w) * var(--u));
     display: grid;
     grid-template-columns: auto 1fr;
@@ -374,6 +373,12 @@
   }
   .ei-marker {
     display: block;
+  }
+  /* the last one holds the calendar open, so that it ends where the work does */
+  .ei-step:last-child {
+    position: relative;
+    top: 0;
+    margin-top: calc((var(--y) - 72) * var(--v));
   }
   .ei-time[data-pointed] .ei-step[data-told]:not([data-on]) {
     opacity: 0.5;

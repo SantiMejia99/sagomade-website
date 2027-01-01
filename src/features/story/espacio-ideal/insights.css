@@ -103,7 +103,8 @@
 }
 .in-structure path {
   stroke: #e6e6e6;
-  stroke-width: 2.5;
+  stroke-width: 2;
+  stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
@@ -115,12 +116,12 @@
 }
 .in[data-seen] .in-structure path {
   stroke-dashoffset: 0;
-  animation: in-trace 1s calc(0.2s + var(--i) * 45ms) cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  animation: in-trace 1s calc(0.2s + var(--i) * 28ms) cubic-bezier(0.5, 0, 0.2, 1) backwards;
 }
 .in[data-seen] .in-structure circle {
   transform: none;
   animation:
-    in-meet 0.5s calc(1.4s + var(--i) * 35ms) var(--ease) backwards,
+    in-meet 0.5s calc(1.4s + var(--i) * 20ms) var(--ease) backwards,
     in-beat 3.2s calc(3.6s + var(--i) * 90ms) ease-in-out infinite;
 }
 @keyframes in-trace {

@@ -37,6 +37,10 @@
 .story-figure {
   container-type: inline-size;
 }
+/* a photo fills its frame; index.css gives it its own height */
+.story figure img {
+  height: 100%;
+}
 
 /* ── A chapter: its title, and its words beside or under it ── */
 .story-chapter {

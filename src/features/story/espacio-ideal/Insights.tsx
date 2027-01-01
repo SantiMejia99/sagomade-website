@@ -11,75 +11,144 @@ import Word from './Word';
 /** How long each finding has the stage, until somebody points at one. */
 const TURN = 7000;
 
-/** The lines of the architect's drawing, traced: from x, y to x, y, in the px of the scan. */
-const TRACED = [
-  [866, 203, 1283, 12],
-  [866, 203, 863, 855],
-  [1283, 5, 1302, 690],
-  [866, 222, 966, 247],
-  [966, 247, 1288, 132],
-  [966, 247, 963, 808],
-  [893, 340, 1278, 232],
-  [893, 340, 898, 448],
-  [893, 340, 966, 362],
-  [966, 362, 1278, 292],
-  [895, 445, 1285, 398],
-  [1275, 232, 1280, 400],
-  [785, 632, 970, 622],
-  [970, 622, 1305, 652],
-  [785, 632, 1245, 705],
-  [798, 672, 1245, 742],
-  [1245, 705, 1305, 692],
-  [1245, 700, 1250, 965],
-  [1105, 760, 1245, 790],
-  [1105, 760, 1103, 908],
-  [1103, 908, 1255, 965],
-  [1105, 815, 1240, 840],
-  [863, 855, 963, 808],
-  [963, 808, 1103, 846],
-  [1318, 0, 1352, 1003],
-  [658, 297, 866, 205],
-  [658, 297, 653, 690],
-  [272, 230, 658, 297],
-  [243, 0, 272, 230],
-  [272, 230, 240, 600],
-  [380, 288, 640, 332],
-  [380, 288, 355, 615],
-  [640, 332, 638, 613],
-  [355, 615, 638, 613],
-  [185, 788, 748, 732],
-  [185, 885, 750, 812],
-  [190, 755, 187, 885],
-  [748, 695, 746, 820],
-  [345, 772, 340, 862],
-  [490, 756, 487, 846],
-  [622, 742, 620, 828],
-  [748, 812, 863, 855],
-] as const;
-
-/** Where two of them meet, if they do; an end that stops just short still counts. */
-function meeting([ax, ay, bx, by]: readonly number[], [cx, cy, dx, dy]: readonly number[]) {
-  const [rx, ry, sx, sy] = [bx - ax, by - ay, dx - cx, dy - cy];
-  const cross = rx * sy - ry * sx;
-  if (Math.abs(cross) / (Math.hypot(rx, ry) * Math.hypot(sx, sy)) < 0.12) return [];
-  const t = ((cx - ax) * sy - (cy - ay) * sx) / cross;
-  const u = ((cx - ax) * ry - (cy - ay) * rx) / cross;
-  const [slackT, slackU] = [10 / Math.hypot(rx, ry), 10 / Math.hypot(sx, sy)];
-  const on = t > -slackT && t < 1 + slackT && u > -slackU && u < 1 + slackU;
-  return on ? [[ax + t * rx, ay + t * ry]] : [];
-}
-const MEETINGS = TRACED.flatMap((a, i) => TRACED.slice(i + 1).flatMap(b => meeting(a, b))).filter(
-  ([x, y], i, all) => all.findIndex(([px, py]) => Math.hypot(px - x, py - y) < 16) === i
-);
+/** The corners of the architect's drawing, in the px of the scan. Lines share them, so that every shape closes. */
+const CORNERS = {
+  // the room: ceiling, the two upright edges, the floor
+  a: [243, 0],
+  b: [272, 229],
+  c: [658, 297],
+  d: [866, 203],
+  e: [1283, 0],
+  f: [237, 703],
+  g: [150, 205],
+  // the window: frame, glass and the bar between
+  ka: [379, 287],
+  kb: [641, 332],
+  kc: [638, 616],
+  kd: [354, 618],
+  la: [389, 301],
+  lb: [626, 342],
+  lc: [621, 603],
+  ld: [368, 606],
+  ma: [514, 322.6],
+  mb: [506, 604.4],
+  // the bench: the seat, its front and three divisions
+  na: [189, 758],
+  nb: [654, 680],
+  nc: [745, 706],
+  nd: [189, 787],
+  ne: [746, 731],
+  nf: [187, 884],
+  ng: [747, 810],
+  oa: [344, 771.4],
+  ob: [341, 863.6],
+  oc: [492, 756.5],
+  od: [489, 844.1],
+  oe: [622, 743.5],
+  of: [620, 826.8],
+  // the cupboard under the ceiling
+  pa: [866, 222],
+  pb: [966, 247],
+  pc: [1287.1, 133],
+  pd: [1284.4, 46],
+  // the shelf
+  qa: [893, 342],
+  qb: [1290.2, 232],
+  qc: [1295.4, 398],
+  qd: [896, 443],
+  qe: [966, 361],
+  qf: [1292, 288],
+  qg: [966, 434.3],
+  qh: [966, 457],
+  qi: [1296, 417],
+  qj: [966, 321.8],
+  // the desk
+  ra: [797, 634],
+  rb: [964, 623],
+  rc: [1303.3, 650],
+  rd: [1304.6, 692],
+  re: [1244, 699],
+  rf: [799, 671],
+  rg: [1246, 742],
+  rh: [1305.9, 734],
+  ri: [864.5, 629.6],
+  rj: [864, 681.3],
+  rk: [961, 696.7],
+  // the floor behind it
+  sa: [863, 855],
+  sb: [963, 808],
+  sc: [1104, 847],
+  // the drawers
+  ta: [1104, 758],
+  tb: [1243, 786],
+  tc: [1251, 962],
+  td: [1104, 908],
+  te: [1175, 730.7],
+  tf: [1307, 770],
+  tg: [1312, 930],
+  th: [1104, 816],
+  ti: [1245.4, 840],
+  // the side of the room
+  ua: [1313.9, 987.5],
+  ub: [1352, 1003],
+  uc: [1313, 0],
+  ud: [1400, 981],
+} as const;
+type Corner = keyof typeof CORNERS;
+/** The shapes, each from corner to corner. */
+const ROOM = [
+  'a b f',
+  'g b c d',
+  'c nb',
+  'ka kb kc kd ka',
+  'la lb lc ld la',
+  'ma mb',
+  'na f nb nc na',
+  'na nf ng nc',
+  'nd ne',
+  'oa ob',
+  'oc od',
+  'oe of',
+  'd e ua',
+  'd pa pd',
+  'pa pb pc',
+  'pa ri',
+  'pb qj',
+  'qh rb',
+  'qa qb',
+  'qa qd qc',
+  'qa qe qf',
+  'qe qg',
+  'qd qh qi',
+  'ra rb rc',
+  'ra re rd',
+  'ra rf rg rh',
+  're rg',
+  'rj sa',
+  'rk sb',
+  'ng sa sb sc',
+  'ta tb tc td ta',
+  'th ti',
+  'ta te',
+  'tb tf',
+  'tc tg',
+  'uc ub',
+  'tc ub ud',
+].map(shape => shape.split(' ') as Corner[]);
+/** Line by line, in the order in which a hand would draw them. */
+const TRACED = ROOM.flatMap(shape => shape.slice(1).map((to, i) => [shape[i], to] as const));
+/** Where the drawing runs off the sheet nothing meets. */
+const OPEN: Corner[] = ['a', 'e', 'g', 'uc', 'ud'];
+const MEETINGS = (Object.keys(CORNERS) as Corner[]).filter(name => !OPEN.includes(name)).map(name => CORNERS[name]);
 
 const Structure = (
   <svg className='in-structure' viewBox='150 0 1250 1040' preserveAspectRatio='xMidYMid slice' fill='none'>
     <image href='/projects/espacio-ideal-typeface/espacio-sketch.webp' width='1571' height='1118' />
-    {TRACED.map(([x, y, to, down], i) => (
-      <path key={i} d={`M${x} ${y}L${to} ${down}`} pathLength={1} style={{ '--i': i } as CSSProperties} />
+    {TRACED.map(([from, to], i) => (
+      <path key={i} d={`M${CORNERS[from]}L${CORNERS[to]}`} pathLength={1} style={{ '--i': i } as CSSProperties} />
     ))}
     {MEETINGS.map(([x, y], i) => (
-      <circle key={i} cx={x} cy={y} r='7' style={{ '--i': i } as CSSProperties} />
+      <circle key={i} cx={x} cy={y} r='4.5' style={{ '--i': i } as CSSProperties} />
     ))}
   </svg>
 );

@@ -51,9 +51,7 @@
 }
 .vi-own {
   --lines: 0;
-  border-color: #f0eee9;
-  background: #f0eee9;
-  color: #0d0d0d;
+  color: #fff;
   transition: --lines 0.5s var(--ease);
 }
 [data-seen] .vi-own {
@@ -62,9 +60,6 @@
 }
 [data-seen] .vi-own:hover {
   transition-duration: 0.25s;
-}
-.vi-own .vi-label {
-  color: #66635d;
 }
 .vi-name {
   display: grid;
