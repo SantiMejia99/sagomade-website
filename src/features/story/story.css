@@ -59,6 +59,17 @@
 .story-more {
   margin-top: 20px;
 }
+/* a title on top of a figure has its button across from it */
+.story-chapter:not([data-words]) header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.story-chapter:not([data-words]) .story-more {
+  margin: 0;
+}
 @container (width >= 52rem) {
   .story-chapter[data-words] {
     display: grid;
@@ -139,15 +150,6 @@
 .story-end {
   display: flex;
   justify-content: center;
-}
-.story-pair {
-  display: grid;
-  gap: 16px;
-}
-@container (width >= 48rem) {
-  .story-pair {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .story *,

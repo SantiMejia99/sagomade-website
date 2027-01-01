@@ -6,7 +6,7 @@ import { watchPicture } from '@/components/page-loading';
 import { Image } from '@/components/ui/image';
 import TypographyPlayground from '@/components/ui/font-playground';
 import projectData from '@/data/projectData.json';
-import { ProgressiveBlur } from '@/components/ui/progressive-blur';
+import { GlassEdge } from '@/components/ui/glass-edge';
 import { PageButton } from '@/components/ui/page-button';
 import { DownloadIcon, ExpandIcon } from '@/components/ui/page-button-icons';
 import { DetailDialog } from '@/components/ui/detail-dialog';
@@ -659,10 +659,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
           </main>
         </PageFrame>
       )}
-      {/* Blur overlay */}
-      {wide && (
-        <ProgressiveBlur position='bottom' height='10%' className='fixed bottom-0 left-0 right-0 pointer-events-none' />
-      )}
+      {wide && <GlassEdge />}
     </div>
   );
 }

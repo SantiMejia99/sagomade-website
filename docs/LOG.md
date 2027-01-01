@@ -604,3 +604,14 @@ The three distances grew by about 30 percent at 1440 px (259, 121 and 63 px), an
 - What is being read stays the same element until somebody scrolls. Where columns regroup, small and full again moved the page by a row.
 **Checked:** `scripts/check.sh`: all passed. 32 unit tests pass. Article from full to window and back at 2304 x 1296, 2x, 120 Hz: 1 to 3 late frames, before about 22; once a single 142 ms pause. The place comes back exactly (2600 to 2600). Behaviour scripts ok; one line in them still names another paragraph in the article, because two lie side by side on the reading line there.
 **Open:** part 3 of the brief (several windows with care, narrow widths, heights that measure the screen, Tab order) can start now that brief 028 is on `main`. Not checked in Safari.
+
+## 2027-01-01 · orchestrator (Claude Code) · MR 030, second round: chapters with their proof, impact dashboard, glass edge
+**Asked:** Owner: Vision, Research and Solution "feel empty", copy the overview and are hard to follow; Impact "a lot more performative, like a dashboard"; should the imagery be spread; the bottom blur with a "better reaction, glass-like".
+**Did:** Merged `main` (PR 26). (1) `Vision.tsx`, `Insights.tsx`, `Alphabet.tsx` with `solution.css`: each of the three chapters has its own layout, and the words stand with what shows them.
+(2) `Impact.tsx`, `measures.ts`: before and after. 26 letters, 636 lines, the finest line at any size (0.75 percent of the height), and on average 73 percent different from Arial.
+(3) Photos: the poster after Process, signage and letterhead in Solution.
+(4) `glass-edge.tsx` replaces `progressive-blur.tsx`: three soft blurs, an SVG displacement map that curls the page at the rim (Chrome only; elsewhere the blur and the light), more bend with the speed of scrolling, a light that follows the mouse.
+(5) `Letter.tsx` lays four lines at a time: 662 animations at once dropped frames when the alphabet and the specimen were both on screen.
+**Checked:** Chrome 340 to 1920 px: widows 0, no sideways scroll; 60 fps with at most one or two late frames (33 ms); reduced motion, keyboard, touch, phrases; in a small window; the other 13 projects load with text and images, no errors, glass looked at on project 3 only. iPhone Safari (simulator): Vision, Research, Impact.
+**Decisions:** Likeness = shared area over the area of both, letters set to one height on one middle, Arial from macOS. The catalogue and website photos are not shown as uses of the typeface: it is not visible in them. Their results (33 to 46 percent) belong to those projects and are not claimed here.
+**Open:** Not pushed; the owner looks first. Not tested: the glass in Safari on a Mac and in Firefox, a real phone or tablet.

@@ -413,6 +413,9 @@
   height: 52%;
   max-width: 92%;
 }
+.ei-cell[data-on]:not(:hover) {
+  background: #1d1d1d;
+}
 .ei-cell:not(.ei-file):hover {
   background: #fff;
   color: #0d0d0d;
@@ -420,7 +423,8 @@
 .ei-file {
   grid-column: span 2;
   aspect-ratio: auto;
-  font-size: clamp(13px, 2cqw, 26px);
+  font-size: clamp(12px, 2.9cqi, 26px);
+  text-align: center;
   font-weight: 700;
 }
 @container (width >= 46rem) {
